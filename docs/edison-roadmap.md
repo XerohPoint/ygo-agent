@@ -177,7 +177,9 @@ a Dark Panther repeat. A stale reason effect that Gold Sarcophagus reached in le
 An outer search over legal decks, scored by playing the gauntlet: fast surrogate
 filters candidates, then successive halving spends games on survivors. Exit:
 recovers or beats known-good lists on fresh seeds, and generated decks are checked
-by production legality validation.
+by production legality validation. **Started November 17, 2026** with [evidence and a plan](edison-deckbuilder.md):
+network-against-network play sees one bad card as about two points, a deck's score depends heavily on its pilot, and
+stage 1 searches only the 225 cards the networks know.
 
 ### M5 — Side-deck advisor
 

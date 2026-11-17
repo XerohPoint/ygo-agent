@@ -1,0 +1,122 @@
+{
+ "builds": 747,
+ "archetypes_with_10_or_more": 21,
+ "builds_in_them": 588,
+ "sd_of_build_rates": {
+  "pilot": 0.0942,
+  "base": 0.0976,
+  "mirror": 0.1707,
+  "face": 0.1324
+ },
+ "sd_within_archetype": {
+  "pilot": 0.0457,
+  "base": 0.0481,
+  "mirror": 0.0633,
+  "face": 0.0477
+ },
+ "sampling_se_per_build": {
+  "pilot_504_games": 0.0185,
+  "mirror_168_games": 0.0361
+ },
+ "reliability_split_half": {
+  "pilot": 0.947,
+  "base": 0.951,
+  "mirror": 0.961,
+  "face": 0.973
+ },
+ "reliability_within_archetype": {
+  "pilot": 0.791,
+  "base": 0.814,
+  "mirror": 0.737,
+  "face": 0.804
+ },
+ "one_optimizer_reliability": {
+  "pilot_1702": 0.896,
+  "within": 0.637
+ },
+ "between_optimizers_pilot": {
+  "1702_1703": 0.91,
+  "1702_1704": 0.888,
+  "within_1702_1703": 0.715
+ },
+ "pilot_vs_base": {
+  "pearson": 0.948,
+  "spearman": 0.913,
+  "within_archetype": 0.874
+ },
+ "pilot_vs_mirror": {
+  "pearson": 0.47,
+  "within_archetype": 0.485
+ },
+ "pilot_vs_being_faced": {
+  "pearson": 0.407,
+  "within_archetype": 0.444
+ },
+ "mirror_vs_being_faced": {
+  "pearson": 0.935,
+  "within_archetype": 0.778
+ },
+ "placement": {
+  "builds_with_one": 747,
+  "pilot_vs_placement_share_spearman": 0.034,
+  "within_archetype": 0.02,
+  "winners_first_place": 79,
+  "pilot_first_place": 0.7609,
+  "pilot_others": 0.7554,
+  "mirror_first_place": 0.5299,
+  "mirror_others": 0.5139
+ },
+ "surrogate_ridge_on_card_counts": {
+  "cards": 581,
+  "pilot/random_10_fold": {
+   "lambda": 10,
+   "r2": 0.861,
+   "pearson": 0.928,
+   "spearman": 0.905,
+   "within_archetype_pearson": 0.766
+  },
+  "pilot/leave_archetype_out": {
+   "lambda": 3,
+   "r2": 0.656,
+   "pearson": 0.81,
+   "spearman": 0.834,
+   "within_archetype_pearson": 0.649
+  },
+  "base/random_10_fold": {
+   "lambda": 10,
+   "r2": 0.868,
+   "pearson": 0.932,
+   "spearman": 0.914,
+   "within_archetype_pearson": 0.778
+  },
+  "base/leave_archetype_out": {
+   "lambda": 3,
+   "r2": 0.708,
+   "pearson": 0.842,
+   "spearman": 0.86,
+   "within_archetype_pearson": 0.64
+  },
+  "mirror/random_10_fold": {
+   "lambda": 10,
+   "r2": 0.927,
+   "pearson": 0.963,
+   "spearman": 0.959,
+   "within_archetype_pearson": 0.759
+  },
+  "mirror/leave_archetype_out": {
+   "lambda": 10,
+   "r2": 0.698,
+   "pearson": 0.845,
+   "spearman": 0.82,
+   "within_archetype_pearson": 0.709
+  },
+  "pilot/archetype_mean_baseline_random_10_fold": {
+   "r2": 0.612,
+   "pearson": 0.784
+  }
+ },
+ "decisions_per_game": {
+  "pilot": 153.8,
+  "mirror": 178.9
+ }
+}

@@ -22,10 +22,11 @@ The goal is three tools for the Edison format (the March 2010 list), in this ord
 
 **Update, November 16, 2026.** M3 Stage B is done and met, so M3's exit is met; the report is
 [edison-heldout.md](edison-heldout.md#stage-b-lists-with-cards-no-training-list-plays). Retraining for unknown cards
-was not shown to help. Local `edison` holds the Stage B commits and is ahead of `origin/edison`; nothing was pushed.
+was not shown to help. `edison` was pushed to `origin/edison` at `90d8a69` on November 16 with the owner's approval.
 The Stage B search check ran too (+30.5 points over the bare network); `edison_search` now loads code list v2 with
-`--code-list v2`, and the r5 binary is `1ab4aac9`. Nothing is running. The open question is which networks M4 builds
-on. The rest of this section is as written on November 12.
+`--code-list v2`, and the r5 binary is `1ab4aac9`. M4 started on November 17: evidence and plan are in
+[edison-deckbuilder.md](edison-deckbuilder.md), and it builds on the retrained networks. The rest of this section is
+as written on November 12.
 
 - **Branch:** `edison` at `e21b7cd`. It was pushed to `origin/edison` (the owner's fork on GitHub) on November 11. The
   working tree is clean apart from the untracked `.claude/`. `main` is the upstream project; do not build on it.
