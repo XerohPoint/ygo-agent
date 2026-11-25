@@ -8,9 +8,10 @@ recovers or beats known-good lists on fresh seeds, with every generated deck pas
 
 ## What the evidence says
 
-Three studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
+Four studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
 second played 105,840 new games on development seeds. The third asks what, short of playing every candidate, can
-tell which card in a deck is wrong. Scripts are in `tools/edison/deckbuilder/` and summaries in
+tell which card in a deck is wrong. The fourth played 129,024 more games to see whether play can pick the right
+swaps from a short list. Scripts are in `tools/edison/deckbuilder/` and summaries in
 [`tests/edison/reports/m4-evidence-2026-11-17/`](../tests/edison/reports/m4-evidence-2026-11-17/).
 
 ### From the Stage B games: 747 builds against the heuristic
@@ -83,6 +84,51 @@ One of the 42,336 games replayed for the held-card study ended differently from 
 decisions against 122, a different winner). The two loops evaluate the network one decision at a time and in batches.
 The cause was not traced.
 
+### Screening: can play pick the right swaps from a short list?
+
+Four of the lists damaged with three known cards were chosen before any result: Blackwing, Diva Hero Beat, Gladiator
+Beast and Machina Control. Each got 16 single-copy swaps from the nearest placed lists, with near lists left out as
+above. 48 versions of each list carried a random handful of those swaps, 2.7 on average, and every version met every
+training list in both seats on shared seeds: 672 games a version, 129,024 in all, none void. A least-squares fit of
+version score on the swaps carried gives each swap a value, with a standard error of 0.8 points.
+
+The three best swaps that fit together were then applied, and the repaired list played on the sensitivity study's
+seeds, which the screening never used, with all three networks. 1,008 games a list.
+
+| List | Undamaged | Damaged | Repaired | Repaired − damaged | Repaired − undamaged | Sum of the applied estimates |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Blackwing | 44.4% | 40.5% | 51.7% | +11.2 (8.7 to 13.8) | +7.2 (4.6 to 10.1) | +11.7 |
+| Diva Hero Beat | 65.8% | 54.4% | 65.1% | +10.7 (7.7 to 13.7) | −0.7 (−3.1 to 1.7) | +11.5 |
+| Gladiator Beast | 31.5% | 28.7% | 36.4% | +7.7 (5.4 to 10.3) | +5.0 (1.7 to 8.1) | +9.3 |
+| Machina Control | 69.4% | 57.9% | 61.9% | +4.0 (1.3 to 6.7) | −7.4 (−10.7 to −4.2) | +8.4 |
+
+- **Screening orders swaps well enough to act on.** Estimates run from −4 to +6 points. Swaps that put an original
+  card back in a planted card's place average +3.8, +3.2 and +1.0 points in the three lists that were offered any;
+  swaps that touch no planted card average +1.4, +1.0 and 0.0. All four repaired lists beat their damaged versions
+  on seeds the screening never saw.
+- **Effects add up.** Fitted without one version, the model predicts that version's score to within 0.9 to 1.4
+  points, about the noise in one version's score. The sum of the applied estimates predicted the confirmed gain in
+  three lists and overshot in Machina Control, where both applied swaps cut the same card.
+- **Repair is not restoration.** Only 3 of the 11 applied swaps put an original card back where a planted one sat.
+  The screen often preferred to cut a card the original list plays: Book of Moon in Blackwing, Trap Stun in Gladiator
+  Beast, Dust Tornado in Machina Control. The repaired Blackwing and Gladiator Beast lists still hold one and three
+  planted cards and beat their undamaged originals. That is a statement about this pilot: the network gets little
+  from those cards. It is not advice to a person.
+- **When the proposer misses, play cannot make up for it.** For Machina Control the proposer named the right cards to
+  add and never offered a planted card to cut. It ranked whole swaps by the sum of a cut's and an add's score, so
+  Dust Tornado, at two copies where the neighbours play few, took 10 of the 16 places. Ranked on their own, the
+  three planted cards are among the six highest cuts in all four lists.
+- **The saving in games was modest.** Measuring 16 swaps one at a time to the same precision would take about one
+  and a half times as many games. Versions carried under three swaps each, so most games said nothing about most
+  swaps.
+- **A swap's value splits into its cut and its add.** A model with one value per card cut and one per card added (9
+  to 13 values in place of 16) predicts a left-out version as well as the per-swap model in three lists (1.2, 1.0 and
+  0.9 points against 1.4, 1.0 and 0.9) and a little worse in Machina Control (1.3 against 1.1). Cuts and adds can
+  therefore be screened as separate factors, many to a version.
+
+This is four lists on development seeds, with one kind of damage. The two lists that beat their originals do so in
+the network's hands against the network.
+
 ## What follows for the design
 
 1. **The score.** A deck's game-1 win rate when a retrained network pilots it against the field, with the same
@@ -99,11 +145,14 @@ The cause was not traced.
    of its own, and M5 needs the same wider pilot.
 5. **Search.** Proposals come from the nearest placed lists, with held-card win rates as a second opinion on what
    to cut. Play then screens them and confirms the winners:
-   - *Screen many swaps at once.* The damage was close to additive (one copy −1.9, three −6.3, six −10.8), so versions
-     of a list that each carry a random handful of the proposed swaps can be played and the score regressed on which
-     swaps each carried. That estimates every swap from every game, where one-at-a-time comparison spends 2,000
-     games a side on each. This is the plan's main untested step.
-   - *Confirm* the swaps that screen well against the current list on shared seeds, then again on fresh ones.
+   - *Propose cuts and adds separately.* A short list of cards to cut and a short list of cards to add, each ranked
+     on its own, so that one over-played card cannot crowd out the rest.
+   - *Screen them as separate factors.* Each version of the list cuts a random set of the proposed cuts and adds an
+     equal number of the proposed adds; the score is regressed on which cuts and adds each version carried. The
+     screening study supports both halves of this, additivity and the split into cut and add, but ran the per-swap
+     form with few swaps a version. The denser form is not yet tested.
+   - *Confirm* the changes that screen well against the current list on seeds the screening did not use. The sum of
+     screened estimates overstates a gain a little, so the confirmed figure is the one reported.
 6. **Exit test,** to be fixed in a protocol before its games:
    - *Recover:* the builder is handed damaged versions of known lists and a fixed budget; its output must score
      close to the undamaged list on fresh seeds. The proposer is denied the original and every list near it, and
@@ -135,7 +184,12 @@ python tools/edison/deckbuilder/attribution.py analyze
 python tools/edison/deckbuilder/critic.py run --workers 12
 python tools/edison/deckbuilder/critic.py analyze
 python tools/edison/deckbuilder/prior_neighbours.py
+python tools/edison/deckbuilder/screen.py build
+python tools/edison/deckbuilder/screen.py run --workers 15
+python tools/edison/deckbuilder/screen.py analyze
+python tools/edison/deckbuilder/screen.py confirm --workers 15
 ```
 
-Sensitivity seeds are 89800000 to 89803527, and the held-card study replays them. The value study deals from
-89820000. Large output is in `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
+Sensitivity seeds are 89800000 to 89803527; the held-card study replays them and the screening study's repaired
+lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89835375. Large
+output is in `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
