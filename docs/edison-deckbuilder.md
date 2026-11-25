@@ -8,10 +8,11 @@ recovers or beats known-good lists on fresh seeds, with every generated deck pas
 
 ## What the evidence says
 
-Four studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
+Five studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
 second played 105,840 new games on development seeds. The third asks what, short of playing every candidate, can
 tell which card in a deck is wrong. The fourth played 129,024 more games to see whether play can pick the right
-swaps from a short list. Scripts are in `tools/edison/deckbuilder/` and summaries in
+swaps from a short list, and the fifth played 258,048 on a second form of that screen. Scripts are in
+`tools/edison/deckbuilder/` and summaries in
 [`tests/edison/reports/m4-evidence-2026-11-17/`](../tests/edison/reports/m4-evidence-2026-11-17/).
 
 ### From the Stage B games: 747 builds against the heuristic
@@ -129,6 +130,47 @@ seeds, which the screening never used, with all three networks. 1,008 games a li
 This is four lists on development seeds, with one kind of damage. The two lists that beat their originals do so in
 the network's hands against the network.
 
+### One round with cuts and adds as separate factors
+
+The second form acts on the screening study's faults. For eight known-card-damaged lists, fixed before any result
+and including the four above, the proposer names eight cards to cut and eight known cards to add, each ranked on its
+own. Each of 48 versions cuts two to four of the proposed cuts and adds as many of the proposed adds. Games per list
+are the same as before, 32,256, so 64 possible swaps are covered where 16 were. 258,048 games, none void. The best
+cut is paired with the best add, the second with the second, up to four pairs, while a pair's estimate is more than
+twice its standard error. The repaired lists were scored as before, on seeds no screening used.
+
+| List | Undamaged | Damaged | Repaired | Repaired − damaged | Repaired − undamaged | Sum of the applied estimates |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Blackwing | 44.4% | 40.5% | 51.7% | +11.2 (8.4 to 14.0) | +7.2 (4.5 to 10.0) | +9.8 |
+| Blackwing (second list) | 52.4% | 50.2% | 59.9% | +9.7 (6.9 to 12.8) | +7.5 (4.5 to 10.7) | +9.7 |
+| Diva Hero Beat | 65.8% | 54.4% | 65.5% | +11.1 (8.1 to 14.1) | −0.3 (−2.9 to 2.3) | +12.4 |
+| Frog Monarch | 48.5% | 43.8% | 50.2% | +6.5 (3.7 to 9.1) | +1.7 (−1.7 to 5.0) | +8.0 |
+| Gladiator Beast | 31.4% | 28.7% | 37.3% | +8.6 (5.8 to 11.6) | +5.9 (2.7 to 8.8) | +12.2 |
+| Hero Frog | 56.5% | 48.5% | 57.7% | +9.2 (5.8 to 12.6) | +1.3 (−1.8 to 4.5) | +14.8 |
+| Machina Control | 69.3% | 57.9% | 68.0% | +10.0 (7.1 to 12.9) | −1.4 (−3.9 to 1.3) | +13.6 |
+| Vayu Turbo | 52.4% | 49.3% | 57.0% | +7.7 (4.7 to 10.8) | +4.7 (1.2 to 8.1) | +8.8 |
+| Mean | | | | +9.3 (8.2 to 10.3) | +3.3 (1.1 to 5.5) | +11.2 |
+
+- **Every list was repaired in one round.** The damage cost 5.9 points on average and the round won back 9.3. Four
+  repaired lists beat their undamaged originals with a range above zero, and the other four are level with theirs.
+- **The proposer no longer misses.** All 24 planted cards were among the proposed cuts, and 20 of the 23 cards they
+  had replaced were among the proposed adds. Machina Control, which the first form left 7.4 points short, came back
+  to within 1.4.
+- **Play ranks the planted cards high, not first.** Thirteen of the 24 planted cards were among their list's three
+  best cuts, where chance gives nine, and 13 of the 23 applied cuts were planted cards. A planted card's cut is worth
+  1.4 points on average against −0.1 for the other proposed cuts. The rest of the gain came from cutting cards the
+  original list plays and the network uses badly, and from adds the original does not play, Gorz the Emissary of
+  Darkness and Raiza the Storm Monarch most often.
+- **Estimates overstate the gain by about a fifth** (11.2 predicted, 9.3 confirmed), as picking the best of noisy
+  estimates must. Hero Frog overshot most, 14.8 against 9.2.
+- **Additivity strains as versions change more cards.** A left-out version is predicted to within 1.2 to 2.2 points,
+  against 0.9 to 1.4 when versions changed under three cards. A swap's standard error stayed at 0.8 points, so this
+  form buys four times the coverage for the same games, not more precision.
+
+Eight lists, one kind of damage, development seeds. The confirmation seeds have now been read twice for four of the
+lists; the changes between the two forms came from the screening games, not from those seeds. The exit test uses
+seeds nothing has read.
+
 ## What follows for the design
 
 1. **The score.** A deck's game-1 win rate when a retrained network pilots it against the field, with the same
@@ -148,11 +190,12 @@ the network's hands against the network.
    - *Propose cuts and adds separately.* A short list of cards to cut and a short list of cards to add, each ranked
      on its own, so that one over-played card cannot crowd out the rest.
    - *Screen them as separate factors.* Each version of the list cuts a random set of the proposed cuts and adds an
-     equal number of the proposed adds; the score is regressed on which cuts and adds each version carried. The
-     screening study supports both halves of this, additivity and the split into cut and add, but ran the per-swap
-     form with few swaps a version. The denser form is not yet tested.
+     equal number of the proposed adds; the score is regressed on which cuts and adds each version carried. One round
+     of this repaired all eight lists it was tried on.
    - *Confirm* the changes that screen well against the current list on seeds the screening did not use. The sum of
-     screened estimates overstates a gain a little, so the confirmed figure is the one reported.
+     screened estimates overstates a gain by about a fifth, so the confirmed figure is the one reported.
+   - *Repeat* from the confirmed list while a round still confirms a gain. More than one round, a start from an
+     undamaged list, and vanilla damage are not yet tried.
 6. **Exit test,** to be fixed in a protocol before its games:
    - *Recover:* the builder is handed damaged versions of known lists and a fixed budget; its output must score
      close to the undamaged list on fresh seeds. The proposer is denied the original and every list near it, and
@@ -188,8 +231,13 @@ python tools/edison/deckbuilder/screen.py build
 python tools/edison/deckbuilder/screen.py run --workers 15
 python tools/edison/deckbuilder/screen.py analyze
 python tools/edison/deckbuilder/screen.py confirm --workers 15
+python tools/edison/deckbuilder/screen_factors.py build
+python tools/edison/deckbuilder/screen_factors.py run --workers 15
+python tools/edison/deckbuilder/screen_factors.py analyze
+python tools/edison/deckbuilder/screen_factors.py confirm --workers 15
 ```
 
 Sensitivity seeds are 89800000 to 89803527; the held-card study replays them and the screening study's repaired
-lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89831343. Large
-output is in `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
+lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89831343 for
+the first form and 89840000 to 89842687 for the second. Large output is in
+`/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
