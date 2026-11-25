@@ -8,11 +8,12 @@ recovers or beats known-good lists on fresh seeds, with every generated deck pas
 
 ## What the evidence says
 
-Seven studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
+Eight studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
 second played 105,840 new games on development seeds. The third asks what, short of playing every candidate, can
 tell which card in a deck is wrong. The fourth played 129,024 more games to see whether play can pick the right
 swaps from a short list, and the fifth played 258,048 on a second form of that screen. The sixth ran that second
-form from two other starting points, 516,096 games, and the seventh replayed its built lists with other pilots.
+form from two other starting points, 516,096 games, and the seventh replayed its built lists with other pilots. The eighth ran a second round from the
+fifth's repaired lists, 272,160 games.
 Scripts are in
 `tools/edison/deckbuilder/` and summaries in
 [`tests/edison/reports/m4-evidence-2026-11-17/`](../tests/edison/reports/m4-evidence-2026-11-17/).
@@ -256,6 +257,52 @@ M1's networks, and the scripted heuristic, each on both sides. 1,008 games a lis
   human uses well. The built lists are better for players who cannot use a Book of Moon; nothing here says they are
   better lists.
 
+### Does a second round add anything?
+
+The builder proper, `builder.py`, repeats the round: propose, screen, pick, then confirm the picked candidate
+against the current list on seeds the screening did not use, and keep it only if the whole 95% range of its gain is
+above zero. A list whose round picks nothing, or whose candidate is not kept, is finished. Its first study started
+from the eight lists the known-card round had repaired, so this is their second round. 258,048 screening games and
+14,112 confirmation games, none void. An independent review of the code found three defects, fixed while this
+round's screening played and before its pick. None touched this round's games; the worst would have had a later
+round screen on seeds an earlier round confirmed on.
+
+| List | Changes picked | Current | Candidate | Confirmed gain | Sum of estimates | Kept |
+| --- | --- | ---: | ---: | --- | ---: | --- |
+| Blackwing | Solemn Judgment → Dimensional Prison; Shire, Lightsworn Spirit (planted) → Gorz; Book of Moon → Dimensional Prison | 50.3% | 56.3% | +5.9 (3.4 to 8.2) | +10.5 | yes |
+| Blackwing (second list) | none cleared the margin | | | | | finished |
+| Diva Hero Beat | Heavy Storm → Deep Sea Diva; Gladiator Beast Murmillo (planted) → Dimensional Prison; Phoenix Wing Wind Blast → E - Emergency Call | 63.1% | 68.9% | +5.8 (2.6 to 9.2) | +8.4 | yes |
+| Frog Monarch | Salvage → Junk Synchron | 52.4% | 54.3% | +1.9 (0.0 to 3.8) | +2.8 | no |
+| Gladiator Beast | Shrink → Gladiator Beast Darius; Starlight Road → Gladiator Beast Retiari | 37.6% | 40.4% | +2.8 (−0.2 to 5.7) | +5.1 | no |
+| Hero Frog | Raigeki Break → Elemental HERO Ocean | 59.4% | 61.6% | +2.2 (0.0 to 4.5) | +3.3 | yes, see below |
+| Machina Control | Reckless Greed (planted) → D.D. Warrior Lady | 65.9% | 70.4% | +4.6 (2.6 to 6.6) | +2.1 | yes |
+| Vayu Turbo | Solemn Judgment → Lyla, Lightsworn Sorceress; Vortex Trooper (planted) → Caius the Shadow Monarch | 59.4% | 61.6% | +2.2 (−1.2 to 5.6) | +4.4 | no |
+
+- **A second round adds about a third of what the first did.** Seven lists had a candidate and their confirmed
+  gains average +3.6 points (2.5 to 4.9), or +3.2 over all eight with the eighth counted as zero, against +9.3 in
+  the first round. Three are clear gains of 4.6 to 5.9
+  points. The other four are gains of 1.9 to 2.8 that 1,008 games a list cannot tell from zero.
+- **Estimates overstate more as gains shrink.** Confirmed gains were about two thirds of the screened estimates
+  (3.6 against 5.2), where the first round's were five sixths.
+- **Play is done with the planted cards.** Eleven of the 24 were still in the lists and the proposer offered all
+  eleven as cuts again. Four were picked. Cutting any of the other seven for the average proposed add screened at
+  −0.7 to −0.2 points: the network does as well with Dark Grepher or Breaker the Magical Warrior as with what the
+  proposer would put in their place. Three of the four picked cuts were in kept lists, so 16 of the 24 planted
+  cards are gone after two rounds.
+- **The other cuts are the same kind as before:** Solemn Judgment twice, Heavy Storm, Book of Moon, Phoenix Wing
+  Wind Blast, Raigeki Break. These are cards that reward timing or cost a card to use, and the adds are again
+  Dimensional Prison, Gorz and monsters.
+- **The keep rule was decided by rounding noise for two lists.** Frog Monarch and Hero Frog each had a range whose
+  lower end is zero exactly. The code compared it with zero unrounded, and floating-point residue kept Hero Frog
+  (4e-18) and refused Frog Monarch (−1e-17). The bound is now rounded first, which refuses both. This round's record
+  stands as played, so Hero Frog went on to a further round it should not have had.
+- **Confirmation is too short for second-round gains.** The paired standard error of a confirmed gain at 1,008
+  games a list is 1.0 to 1.7 points, so a real gain of 2 points is refused more often than kept. Confirmation costs
+  a sixteenth of a round's screening; the exit protocol should play three times as many confirmation games.
+
+The kept lists were not replayed against their undamaged originals on shared seeds, so this study gives no second-
+round figure for that comparison. Development seeds, and the same eight lists as before.
+
 ## What follows for the design
 
 1. **The score.** A deck's game-1 win rate when a retrained network pilots it against the field, with the same
@@ -279,8 +326,8 @@ M1's networks, and the scripted heuristic, each on both sides. 1,008 games a lis
      of this repaired all eight lists it was tried on.
    - *Confirm* the changes that screen well against the current list on seeds the screening did not use. The sum of
      screened estimates overstates a gain by about a fifth, so the confirmed figure is the one reported.
-   - *Repeat* from the confirmed list while a round still confirms a gain. One round has been tried from damaged and
-     undamaged lists; more than one has not.
+   - *Repeat* from the confirmed list while a round still confirms a gain. A second round from repaired lists added
+     about a third of the first round's gain, and the gain was clear for three of the eight lists.
 6. **Transfer.** A built list's gain is also measured with a pilot that took no part in building it: M1's networks,
    and the heuristic. A gain that vanishes there is the pilot's habit, not the deck's strength, and is reported as
    such. For the eight lists built so far the gains held with both.
@@ -332,8 +379,18 @@ python tools/edison/deckbuilder/transfer.py run --workers 15
 python tools/edison/deckbuilder/transfer.py analyze
 ```
 
+The eighth, where the middle line is one round and is repeated until no list is still being built:
+
+```
+python tools/edison/deckbuilder/builder.py dev-k3-second init
+for step in build "screen --workers 15" pick "confirm --workers 15"; do python tools/edison/deckbuilder/builder.py dev-k3-second $step; done
+python tools/edison/deckbuilder/builder.py dev-k3-second report
+```
+
 Sensitivity seeds are 89800000 to 89803527; the held-card study replays them and the screening study's repaired
 lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89831343 for
 the first form, 89840000 to 89842687 for the second, 89850000 to 89852687 from vanilla damage and 89860000 to
-89862687 from the undamaged lists. The transfer study uses 89870000 to 89879071. Large output is in
+89862687 from the undamaged lists. The transfer study uses 89870000 to 89879071. The builder study's
+first round screens on 89880000 to 89882687 and confirms on 89890000 to 89891343; each later round starts 20,000
+further on in both. Large output is in
 `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
