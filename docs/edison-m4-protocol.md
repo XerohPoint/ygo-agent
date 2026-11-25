@@ -1,7 +1,7 @@
 # M4 exit protocol: does the builder recover and not harm known lists?
 
-**Draft, November 25, 2026. Not frozen, and no game of this test has been played.** Three things are still open and
-are marked **OPEN**: the round cap, the budget, and whether the archetype-denied arm is played. When they are settled
+**Draft, November 25, 2026. Not frozen, and no game of this test has been played.** Two things are still open and
+are marked **OPEN**: the budget, and whether the archetype-denied arm is played. When they are settled
 this file and the runner are hashed into a manifest before the first game, as in [M2](edison-m2-protocol.md) and
 [M3](edison-m3b-protocol.md).
 
@@ -35,9 +35,10 @@ study and are made before freezing:
   3,024 games each. *Changed:* three times the development study's games, because 1,008 could not resolve a
   2-point gain. The candidate is kept only if the whole 95% range of its gain is above zero. *Changed:* the bound is
   rounded to six places before the comparison.
-- **Repeat** from a kept candidate. A list is finished when a round picks nothing, its candidate is not kept, or the
-  round cap is reached. **OPEN: the cap.** Two or three; a third development round is playing as this is written and
-  settles it.
+- **Repeat** from a kept candidate. A list is finished when a round picks nothing, its candidate is not kept, or it
+  has had two rounds. In development the first round gave 9.3 points and the second 3.6; a third gave about 3 points
+  to two of the four lists that reached it, which is not worth five more hours here. The report says which builds
+  were still being kept when the cap stopped them.
 
 Pilot: the three sealed Stage B networks (`checkpoint-2560`, optimizers 1702, 1703, 1704, code list v2), the same
 network on both sides. Simulator: the certified r5 module.
@@ -65,10 +66,13 @@ all 21, and all 21 are the field. What is new to the builder is the lists themse
 After every build has finished, on a block of seeds no step has read. For each list its original **O**, its damaged
 version **D**, the list built from the damaged version **R** and the list built from the original **U** each play
 every training list in both seats with all three networks, 24 seeds a pairing, on shared seeds: 3,024 games a deck,
-157,248 in all. A built list equal to its start is not replayed; its difference is zero.
+157,248 in all. A built list that holds the same cards as its start, artworks aside, is not replayed; its difference
+is zero.
 
-A list's difference is the mean over its 42 pairing cells. An arm's figure is the mean over the 13 lists, with a
-95% range from 10,000 resamples of the lists.
+A list's difference is the mean over its 42 pairing cells, with a 95% range from 5,000 resamples of the cells. An
+arm's figure is the mean over the 13 lists, with a 95% range by Student's t on the 13 differences: the lists are the
+sample, and with 13 of them a resampled range would be a little too narrow. Every bound is compared with its bar
+after rounding to six places.
 
 ## Verdict
 
@@ -80,13 +84,16 @@ A list's difference is the mean over its 42 pairing cells. An arm's figure is th
 3. **Does no harm.** The lower end of the range of mean U − O is above −1.0 point, and at most one of the 13 lists has
    U − O with a range wholly below zero (ranges within a list resample its 42 cells).
 4. **Legal.** Every deck written by any step, 26 starts, every version, every candidate and every built list, passes
-   production's deck check. The build stops on the first refusal, and a refusal is a failed test, not a rerun.
+   production's deck check. The build stops on the first refusal and records it; the runner will not resume, and the
+   analysis then gives `M4_EXIT_NOT_MET` on this line alone. Every deck is checked again at the analysis.
 
 A builder that changed nothing would pass line 3 and fail line 1. One that swapped cards blindly would fail line 3.
 
-**Void and missing games.** The analysis refuses to run with a cell missing or void. A void cell is replayed on its
-own seeds by the resumable runner; if it is void again the test is reported `INCOMPLETE` with the cell named, and no
-verdict is given.
+**Void and missing games.** No step reads a round, and the analysis gives no verdict, with a cell missing, void or
+short of its games. The runner's `retry` step marks a void result in its journal and the next run replays that cell
+once on its own seeds; a cell void a second time makes the test `INCOMPLETE`, reported with the cell named and no
+verdict. Replayed cells are listed in the report. A missing or void cell in the transfer reading leaves the verdict
+standing and is reported in that reading's place.
 
 ## Readings
 
@@ -116,7 +123,8 @@ All unread: no file in the repository uses a seed in these blocks.
 | Final evaluation | 90700000 |
 | Transfer | 90720000 |
 
-Development seeds for M4 were 89800000 to 89911343 and are not used again.
+Development seeds for M4 were 89800000 to 89911175 and are not used again. The rehearsal plays on 89320000 to
+89369999, which nothing else uses.
 
 ## What a pass would not claim
 
@@ -134,17 +142,43 @@ At the measured 27 games a second on 15 workers:
 | --- | ---: | ---: |
 | Round 1, 26 builds | 995,904 | 10.2 |
 | Round 2, if every build continues | 995,904 | 10.2 |
-| Round 3, if allowed, about half the builds | 460,000 | 4.7 |
 | Final evaluation | 157,248 | 1.6 |
 | Transfer | 78,624 | 0.8 |
 
-**OPEN: the budget.** About 23 hours with a cap of two rounds and 28 with three, at full use of the machine. It can
-be paused and resumed at any cell.
+**OPEN: the budget.** About 23 hours at full use of the machine, less for every build that finishes in one round.
+It can be paused and resumed at any cell.
 
 ## Before freezing
 
-1. Add the two arms, the fresh damage draw, the confirmation size, the cap and the final evaluation to the runner.
-2. Independent review of the new code.
-3. A rehearsal of every step end to end on development lists and development seeds, at a small size.
-4. Check that each of the 26 starts passes production legality and has at least four proposals of each kind.
-5. Hash this file and the runner into a manifest, commit it, and only then play.
+1. **Done.** The runner, [`exit_test.py`](../tools/edison/deckbuilder/exit_test.py), drives `builder.py` through both
+   arms and holds the fresh damage draw, the final evaluation, the transfer reading and the analysis.
+2. **Done.** An independent review found 13 defects, none in the seeds, the cells or the verdict lines' logic. The
+   ones that mattered: a legality refusal would have left no verdict; the manifest left out the card database, the
+   card scripts and the Python around the simulator, and was checked once for a 20-hour run; a void transfer cell
+   would have blocked the verdict; bounds were rounded to four places before being compared with their bars; and the
+   rehearsal would not have reached a second round. All are fixed.
+3. **Done.** A rehearsal of every step end to end on two development lists at a small size, 39,816 games,
+   with a keep rule that keeps everything so that the second round, the cap and every final deck were exercised.
+   Its report matched an independent recount of the journal, and its ten batches of games used ten separate seed
+   ranges. Three failures were staged: a legality refusal gave `M4_EXIT_NOT_MET` on that line and the build refused
+   to resume; a voided final cell gave `INCOMPLETE`, and after `retry` its replay returned the same 2 games as the
+   first play; a missing transfer cell left the verdict standing.
+4. **Done without creating the test's state.** Each of the 26 starts passes production legality and gets eight cuts
+   and eight adds.
+5. Settle the open items, create the starts, hash this file, the runner and everything the test runs into
+   `m4-exit-manifest.json`, commit it alone, and only then play. The runner checks the manifest before every batch
+   of games and before the analysis.
+
+## Commands
+
+```
+P="python tools/edison/deckbuilder/exit_test.py"
+$P starts                # the 26 starting lists, checked. No games
+$P freeze                # then commit tools/edison/deckbuilder/m4-exit-manifest.json alone
+$P build --workers 15    # both arms, round by round; resumable
+$P final --workers 15
+$P transfer --workers 15
+$P analyze
+```
+
+`--rehearsal` on any step but `freeze` runs the small version under its own directory.

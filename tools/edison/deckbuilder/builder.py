@@ -9,7 +9,8 @@ One round, for each list still being built:
             network rotating by opponent and playing both sides
   pick      regress version score on the cuts and adds carried; pair best cut with best add, up to 4 pairs, while a
             pair's estimate exceeds twice its standard error. That is the candidate
-  confirm   the candidate and the current list on a second block of seeds with all three networks, 1,008 games each.
+  confirm   the candidate and the current list on a second block of seeds with all three networks, 1,008 games each
+            unless the study names another size.
             The candidate replaces the current list only if the whole 95% range of its gain is above zero. A list
             whose round picks nothing, or whose candidate is not confirmed, is finished.
 
@@ -25,7 +26,7 @@ dev-k3-second's first round compared the bound with zero unrounded. Two lists ha
 residue accepted Hero Frog (4e-18) and refused Frog Monarch (-1e-17). The bound is now rounded to six places first, which
 refuses both; that round's record stands as played.
 
-Studies so far are development studies. Nothing here is a test of a predeclared rule.
+The studies named in this file are development studies. exit_test.py adds the two studies of the predeclared exit test.
 
   python tools/edison/deckbuilder/builder.py STUDY init
   python tools/edison/deckbuilder/builder.py STUDY build | screen | pick | confirm     (one round, in this order)
@@ -39,6 +40,7 @@ import argparse  # noqa: E402
 from collections import Counter  # noqa: E402
 import json  # noqa: E402
 from pathlib import Path  # noqa: E402
+import random  # noqa: E402
 import sys  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -56,10 +58,13 @@ import decks as deck_registry  # noqa: E402
 F.REVISED = True  # artwork ids count as one card, and a second copy can be proposed
 BLOCK = 10000     # seeds a round owns in each of a study's two blocks
 MIN_FACTORS = 4   # fewer proposed cuts or adds than this cannot fill 48 distinct versions
+KEEP = 0.0        # a candidate is kept when the lower end of its gain's 95% range is above this
 SEATS = (0, 1)
 
 # start: where round 1's lists come from. ("level", x) is the sensitivity study's version x of each list;
-# ("screen_factors", x) is the list screen_factors.py --level x ended with, so that this study's first round is a second.
+# ("screen_factors", x) is the list screen_factors.py --level x ended with, so that this study's first round is a second;
+# ("damage", tag, count) is a fresh draw of count planted cards. A study may also name "out", "report", "confirm_seeds"
+# and "cap". exit_test.py adds the exit test's two studies.
 STUDIES = {
     "dev-k3-second": {"lists": F.LISTS, "start": ("screen_factors", "k3"), "screen_seed": 89880000, "confirm_seed": 89890000},
 }
@@ -68,9 +73,11 @@ STUDIES = {
 class Study:
     def __init__(self, name):
         self.name, self.spec = name, STUDIES[name]
-        self.out = S.OUT.parent / "builder" / name
+        self.out = Path(self.spec["out"]) if "out" in self.spec else S.OUT.parent / "builder" / name
         self.state_path = self.out / "state.json"
-        self.report = ROOT / f"tests/edison/reports/m4-evidence-2026-11-17/builder-{name}.json"
+        self.report = Path(self.spec["report"]) if "report" in self.spec else ROOT / f"tests/edison/reports/m4-evidence-2026-11-17/builder-{name}.json"
+        self.confirm_seeds = self.spec.get("confirm_seeds", S.GAMES)  # seeds a pairing; every network plays them all
+        self.cap = self.spec.get("cap")                               # rounds a list may take, or None
         training = S.training()
         self.lists = [training[i] for i in self.spec["lists"]]
 
@@ -95,22 +102,78 @@ class Study:
         return [name for name in self.lists if state["lists"][name]["building"]]
 
 
+def damage(made, name, tag, count):
+    """The list with count Main Deck places given known, unrestricted cards it does not play, taken from the other
+    training lists. A function of the lists, the tag and the count. An artwork counts as the card it pictures."""
+    base = F.artwork_base()
+    codes = deck_registry.load_codes()[1]
+    known = {codes[int(k)] for k in json.loads(deck_registry.IDENTITY.read_text())["known"] if int(k) in codes}
+    restricted = {base.get(r["code"], r["code"]) for r in json.loads((ROOT / "assets/edison/legality.json").read_text())["restrictions"]}
+    main, extra = made[name]["0"]
+    held = {base.get(c, c) for c in main + extra}
+    others = sorted({c for other in made if other != name for c in made[other]["0"][0]
+                     if c in known and base.get(c, c) not in restricted and base.get(c, c) not in held})
+    rng = random.Random(f"{tag}:{name}")
+    places, picks = rng.sample(range(len(main)), count), rng.sample(others, count)
+    new = list(main)
+    for place, pick_ in zip(places, picks):
+        new[place] = pick_
+    return new, [[main[place], new[place]] for place in places]
+
+
 def init(study):
     made, _ = S.variants()
-    kind, level = study.spec["start"]
+    kind, level = study.spec["start"][:2]
     if kind == "screen_factors":
         F.use(level)
         ended = json.loads((F.OUT / "repaired.json").read_text())
         F.REVISED = True
     lists = {}
     for name in study.lists:
-        main, extra = (ended[name]["main"], ended[name]["extra"]) if kind == "screen_factors" else made[name][level]
+        planted = []
+        if kind == "screen_factors":
+            main, extra = ended[name]["main"], ended[name]["extra"]
+        elif kind == "damage":
+            (main, planted), extra = damage(made, name, level, study.spec["start"][2]), made[name]["0"][1]
+        else:
+            main, extra = made[name][level]
         lists[name] = {"main": main, "extra": extra, "original": made[name]["0"][0], "start": list(main), "building": True, "rounds": []}
+        if kind == "damage":
+            lists[name]["planted"] = planted
     study.out.mkdir(parents=True, exist_ok=True)
     if study.state_path.exists():
         raise SystemExit("this study has a state already")
     study.save({"study": study.name, "rounds_done": 0, "lists": lists})
     print(json.dumps({"study": study.name, "lists": len(lists), "start": study.spec["start"]}))
+
+
+class Proposer:
+    """Cuts and adds for a list from the nearest placed lists, an artwork counted as the card it pictures. pool[k] is the
+    corpus manifest's k-th list."""
+
+    def __init__(self):
+        self.base = F.artwork_base()
+        self.pool = [self.count(c.elements()) for c in X.corpus()]
+        codes = deck_registry.load_codes()[1]
+        self.known = {self.base.get(codes[int(k)], codes[int(k)]) for k in json.loads(deck_registry.IDENTITY.read_text())["known"] if int(k) in codes}
+        self.limit = {self.base.get(r["code"], r["code"]): r["limit"] for r in json.loads((ROOT / "assets/edison/legality.json").read_text())["restrictions"]}
+
+    def count(self, cards):
+        out = Counter()
+        for card, copies in Counter(cards).items():
+            out[self.base.get(card, card)] += copies
+        return out
+
+    def __call__(self, main, original, deny=()):
+        """deny: places in the pool to leave out, beyond the lists near the original that are always left out."""
+        pool = [c for k, c in enumerate(self.pool) if k not in deny] if deny else self.pool
+        deck = self.count(main)
+        cuts, adds = F.propose(deck, F.expected(deck, self.count(original), pool), self.known, self.limit)
+        held = Counter(main)  # a cut names the id the list holds, which may be an artwork's
+        for i, a in enumerate(cuts):
+            cuts[i] = next(c for c in main if self.base.get(c, c) == a and held[c] > 0)
+            held[cuts[i]] -= 1
+        return cuts, adds
 
 
 def build(study):
@@ -122,28 +185,12 @@ def build(study):
     if not study.active(state):
         raise SystemExit("every list is finished")
     (here / "decks").mkdir(parents=True, exist_ok=True)
-    base = F.artwork_base()
-
-    def count(cards):
-        out = Counter()
-        for card, copies in Counter(cards).items():
-            out[base.get(card, card)] += copies
-        return out
-
-    pool = [count(c.elements()) for c in X.corpus()]
-    codes = deck_registry.load_codes()[1]
-    known = {base.get(codes[int(k)], codes[int(k)]) for k in json.loads(deck_registry.IDENTITY.read_text())["known"] if int(k) in codes}
-    limit = {base.get(r["code"], r["code"]): r["limit"] for r in json.loads((ROOT / "assets/edison/legality.json").read_text())["restrictions"]}
+    proposer = Proposer()
     plan, paths = {}, {}
     for name in study.active(state):
         entry = state["lists"][name]
         main = entry["main"]
-        deck = count(main)
-        cuts, adds = F.propose(deck, F.expected(deck, count(entry["original"]), pool), known, limit)
-        held = Counter(main)  # a cut names the id the list holds, which may be an artwork's
-        for i, a in enumerate(cuts):
-            cuts[i] = next(c for c in main if base.get(c, c) == a and held[c] > 0)
-            held[cuts[i]] -= 1
+        cuts, adds = proposer(main, entry["original"])
         if min(len(cuts), len(adds)) < MIN_FACTORS:
             entry["building"] = False
             entry["rounds"].append({"round": n, "applied": [], "accepted": False, "reason": "too few proposals to screen"})
@@ -157,8 +204,8 @@ def build(study):
             paths[deck_name] = str(path)
     X.check_legal([Path(p) for p in paths.values()])
     (here / "decks.json").write_text(json.dumps(paths, indent=1) + "\n")
+    study.save(state)  # records any list that had too few proposals, before the design that leaves it out exists
     (here / "design.json").write_text(json.dumps(plan, indent=1) + "\n")
-    study.save(state)  # records any list that had too few proposals
     print(json.dumps({"round": n, "lists": len(plan), "versions": len(paths), "all_production_legal": True}))
 
 
@@ -243,7 +290,8 @@ def confirm_cells(study, n):
                     for k in B.OPTIMIZERS:
                         out[f"{name}|{which}|{opponent}|{seat}|{k}"] = {
                             "deck0": deck if seat == 0 else opponent, "deck1": opponent if seat == 0 else deck,
-                            "seed": study.seed("confirm_seed", n, S.GAMES * (21 * i + j), S.GAMES), "games": S.GAMES, "policies": [specs[f"v2:{k}"], specs[f"v2:{k}"]]}
+                            "seed": study.seed("confirm_seed", n, study.confirm_seeds * (21 * i + j), study.confirm_seeds), "games": study.confirm_seeds,
+                            "policies": [specs[f"v2:{k}"], specs[f"v2:{k}"]]}
     return out
 
 
@@ -276,14 +324,14 @@ def accept(study):
             boot = [diff[rng.integers(0, len(diff), len(diff))].mean() for _ in range(5000)]
             low, high = float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))
             record.update({"current": round(float(cell["current"].mean()), 4), "candidate": round(float(cell["candidate"].mean()), 4),
-                           "confirmed_gain": round(float(diff.mean()), 4), "range": [round(low, 4), round(high, 4)], "accepted": round(low, 6) > 0})  # a bound of zero is not above it
+                           "confirmed_gain": round(float(diff.mean()), 4), "range": [round(low, 4), round(high, 4)], "accepted": round(low, 6) > KEEP})  # a bound of zero is not above it
         else:
             record["accepted"] = False
         listed = state["lists"][name]
         listed["rounds"].append(record)
         if record["accepted"]:
             listed["main"] = entry["candidate"]
-        else:
+        if not record["accepted"] or (study.cap is not None and n >= study.cap):
             listed["building"] = False
     state["rounds_done"] = n
     study.save(state)
