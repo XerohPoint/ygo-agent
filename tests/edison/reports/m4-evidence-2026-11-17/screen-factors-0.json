@@ -1,0 +1,1503 @@
+{
+ "games_per_version": 672,
+ "lists": {
+  "blackwing": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.4494,
+   "spread_of_version_scores": 0.0302,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.0075,
+   "left_out_version_error": 0.0141,
+   "cuts": [
+    {
+     "card": 14087893,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": 0.0238,
+     "standard_error": 0.0066,
+     "rank": 1
+    },
+    {
+     "card": 33420078,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": 0.0095,
+     "standard_error": 0.0059,
+     "rank": 3
+    },
+    {
+     "card": 26202165,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": -0.0167,
+     "standard_error": 0.0064,
+     "rank": 8
+    },
+    {
+     "card": 14536035,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": -0.005,
+     "standard_error": 0.0072,
+     "rank": 6
+    },
+    {
+     "card": 37520316,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": -0.0021,
+     "standard_error": 0.0058,
+     "rank": 5
+    },
+    {
+     "card": 14087893,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": 0.013,
+     "standard_error": 0.0054,
+     "rank": 2
+    },
+    {
+     "card": 53582587,
+     "planted": false,
+     "versions_carrying_it": 22,
+     "value_with_the_average_add": -0.001,
+     "standard_error": 0.0064,
+     "rank": 4
+    },
+    {
+     "card": 29401950,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": -0.005,
+     "standard_error": 0.0052,
+     "rank": 7
+    }
+   ],
+   "adds": [
+    {
+     "card": 70342110,
+     "was_replaced": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_cut": 0.0078,
+     "standard_error": 0.0059,
+     "rank": 3
+    },
+    {
+     "card": 22835145,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": 0.0238,
+     "standard_error": 0.0047,
+     "rank": 1
+    },
+    {
+     "card": 30461781,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0067,
+     "standard_error": 0.0051,
+     "rank": 6
+    },
+    {
+     "card": 72714392,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": 0.0065,
+     "standard_error": 0.0059,
+     "rank": 4
+    },
+    {
+     "card": 58120309,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": -0.0024,
+     "standard_error": 0.0059,
+     "rank": 5
+    },
+    {
+     "card": 35027493,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.0176,
+     "standard_error": 0.0042,
+     "rank": 8
+    },
+    {
+     "card": 60082869,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.0108,
+     "standard_error": 0.0053,
+     "rank": 7
+    },
+    {
+     "card": 44330098,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": 0.0158,
+     "standard_error": 0.0048,
+     "rank": 2
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 14087893,
+     "add": 22835145,
+     "estimate": 0.0455,
+     "standard_error": 0.0085,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 14087893,
+     "add": 44330098,
+     "estimate": 0.0267,
+     "standard_error": 0.0066,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0722,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  },
+  "g_blackwing": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.5283,
+   "spread_of_version_scores": 0.0338,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.0082,
+   "left_out_version_error": 0.0187,
+   "cuts": [
+    {
+     "card": 70342110,
+     "planted": false,
+     "versions_carrying_it": 14,
+     "value_with_the_average_add": -0.0244,
+     "standard_error": 0.0061,
+     "rank": 6
+    },
+    {
+     "card": 30461781,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": -0.0072,
+     "standard_error": 0.0069,
+     "rank": 3
+    },
+    {
+     "card": 72714392,
+     "planted": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_add": -0.0333,
+     "standard_error": 0.0081,
+     "rank": 8
+    },
+    {
+     "card": 14087893,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": 0.0167,
+     "standard_error": 0.0071,
+     "rank": 1
+    },
+    {
+     "card": 44095762,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": -0.0266,
+     "standard_error": 0.0064,
+     "rank": 7
+    },
+    {
+     "card": 70342110,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": -0.0178,
+     "standard_error": 0.0055,
+     "rank": 4
+    },
+    {
+     "card": 53567095,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": 0.0104,
+     "standard_error": 0.0075,
+     "rank": 2
+    },
+    {
+     "card": 22835145,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": -0.0236,
+     "standard_error": 0.0067,
+     "rank": 5
+    }
+   ],
+   "adds": [
+    {
+     "card": 53582587,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": -0.0003,
+     "standard_error": 0.0057,
+     "rank": 2
+    },
+    {
+     "card": 60082869,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.0168,
+     "standard_error": 0.005,
+     "rank": 5
+    },
+    {
+     "card": 58120309,
+     "was_replaced": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_cut": -0.0126,
+     "standard_error": 0.005,
+     "rank": 4
+    },
+    {
+     "card": 44330098,
+     "was_replaced": false,
+     "versions_carrying_it": 25,
+     "value_with_the_average_cut": 0.012,
+     "standard_error": 0.0061,
+     "rank": 1
+    },
+    {
+     "card": 35027493,
+     "was_replaced": false,
+     "versions_carrying_it": 14,
+     "value_with_the_average_cut": -0.0249,
+     "standard_error": 0.005,
+     "rank": 6
+    },
+    {
+     "card": 93016201,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.0264,
+     "standard_error": 0.0067,
+     "rank": 7
+    },
+    {
+     "card": 70095154,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.0019,
+     "standard_error": 0.0067,
+     "rank": 3
+    },
+    {
+     "card": 59616123,
+     "was_replaced": false,
+     "versions_carrying_it": 13,
+     "value_with_the_average_cut": -0.0349,
+     "standard_error": 0.005,
+     "rank": 8
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 14087893,
+     "add": 44330098,
+     "estimate": 0.0419,
+     "standard_error": 0.009,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 53567095,
+     "add": 53582587,
+     "estimate": 0.0234,
+     "standard_error": 0.009,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0653,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  },
+  "g_diva_hero_beat": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.6577,
+   "spread_of_version_scores": 0.0333,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.0074,
+   "left_out_version_error": 0.0162,
+   "cuts": [
+    {
+     "card": 70095154,
+     "planted": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_add": -0.0185,
+     "standard_error": 0.0053,
+     "rank": 7
+    },
+    {
+     "card": 78868119,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": -0.011,
+     "standard_error": 0.008,
+     "rank": 5
+    },
+    {
+     "card": 63356631,
+     "planted": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_add": 0.0032,
+     "standard_error": 0.0051,
+     "rank": 4
+    },
+    {
+     "card": 44330098,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": -0.0142,
+     "standard_error": 0.0063,
+     "rank": 6
+    },
+    {
+     "card": 60082869,
+     "planted": false,
+     "versions_carrying_it": 15,
+     "value_with_the_average_add": 0.0091,
+     "standard_error": 0.0057,
+     "rank": 3
+    },
+    {
+     "card": 42463414,
+     "planted": false,
+     "versions_carrying_it": 24,
+     "value_with_the_average_add": -0.028,
+     "standard_error": 0.0064,
+     "rank": 8
+    },
+    {
+     "card": 94192409,
+     "planted": false,
+     "versions_carrying_it": 23,
+     "value_with_the_average_add": 0.0114,
+     "standard_error": 0.005,
+     "rank": 2
+    },
+    {
+     "card": 19613556,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": 0.0187,
+     "standard_error": 0.0065,
+     "rank": 1
+    }
+   ],
+   "adds": [
+    {
+     "card": 64697231,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.0065,
+     "standard_error": 0.0047,
+     "rank": 5
+    },
+    {
+     "card": 7572887,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": 0.0084,
+     "standard_error": 0.0053,
+     "rank": 2
+    },
+    {
+     "card": 30461781,
+     "was_replaced": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_cut": -0.0026,
+     "standard_error": 0.005,
+     "rank": 4
+    },
+    {
+     "card": 97077563,
+     "was_replaced": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_cut": -0.012,
+     "standard_error": 0.0053,
+     "rank": 7
+    },
+    {
+     "card": 70368879,
+     "was_replaced": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_cut": -0.0104,
+     "standard_error": 0.0048,
+     "rank": 6
+    },
+    {
+     "card": 91133740,
+     "was_replaced": false,
+     "versions_carrying_it": 28,
+     "value_with_the_average_cut": 0.0076,
+     "standard_error": 0.0045,
+     "rank": 3
+    },
+    {
+     "card": 59616123,
+     "was_replaced": false,
+     "versions_carrying_it": 24,
+     "value_with_the_average_cut": -0.0229,
+     "standard_error": 0.0044,
+     "rank": 8
+    },
+    {
+     "card": 37195861,
+     "was_replaced": false,
+     "versions_carrying_it": 15,
+     "value_with_the_average_cut": 0.0091,
+     "standard_error": 0.0058,
+     "rank": 1
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 19613556,
+     "add": 37195861,
+     "estimate": 0.0315,
+     "standard_error": 0.008,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 94192409,
+     "add": 7572887,
+     "estimate": 0.0235,
+     "standard_error": 0.0069,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 60082869,
+     "add": 91133740,
+     "estimate": 0.0204,
+     "standard_error": 0.0066,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0754,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  },
+  "g_frog_monarch": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.4554,
+   "spread_of_version_scores": 0.0445,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.0085,
+   "left_out_version_error": 0.0196,
+   "cuts": [
+    {
+     "card": 6540606,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": 0.0093,
+     "standard_error": 0.0065,
+     "rank": 1
+    },
+    {
+     "card": 63356631,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": -0.0134,
+     "standard_error": 0.007,
+     "rank": 5
+    },
+    {
+     "card": 9748752,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": -0.0556,
+     "standard_error": 0.0059,
+     "rank": 8
+    },
+    {
+     "card": 53582587,
+     "planted": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_add": -0.0194,
+     "standard_error": 0.0068,
+     "rank": 6
+    },
+    {
+     "card": 96947648,
+     "planted": false,
+     "versions_carrying_it": 22,
+     "value_with_the_average_add": 0.0088,
+     "standard_error": 0.0061,
+     "rank": 2
+    },
+    {
+     "card": 44095762,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": -0.0307,
+     "standard_error": 0.0093,
+     "rank": 7
+    },
+    {
+     "card": 64697231,
+     "planted": false,
+     "versions_carrying_it": 12,
+     "value_with_the_average_add": 0.0056,
+     "standard_error": 0.0084,
+     "rank": 3
+    },
+    {
+     "card": 67169062,
+     "planted": false,
+     "versions_carrying_it": 15,
+     "value_with_the_average_add": -0.001,
+     "standard_error": 0.0075,
+     "rank": 4
+    }
+   ],
+   "adds": [
+    {
+     "card": 22123627,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.011,
+     "standard_error": 0.0058,
+     "rank": 3
+    },
+    {
+     "card": 37576645,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0255,
+     "standard_error": 0.0053,
+     "rank": 7
+    },
+    {
+     "card": 70368879,
+     "was_replaced": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_cut": -0.0202,
+     "standard_error": 0.0064,
+     "rank": 5
+    },
+    {
+     "card": 5318639,
+     "was_replaced": false,
+     "versions_carrying_it": 11,
+     "value_with_the_average_cut": -0.0192,
+     "standard_error": 0.0056,
+     "rank": 4
+    },
+    {
+     "card": 73125233,
+     "was_replaced": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_cut": 0.018,
+     "standard_error": 0.0061,
+     "rank": 1
+    },
+    {
+     "card": 30461781,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0249,
+     "standard_error": 0.0049,
+     "rank": 6
+    },
+    {
+     "card": 42703248,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": -0.031,
+     "standard_error": 0.0061,
+     "rank": 8
+    },
+    {
+     "card": 63977008,
+     "was_replaced": false,
+     "versions_carrying_it": 22,
+     "value_with_the_average_cut": 0.0173,
+     "standard_error": 0.0059,
+     "rank": 2
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 6540606,
+     "add": 73125233,
+     "estimate": 0.0393,
+     "standard_error": 0.0078,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 96947648,
+     "add": 63977008,
+     "estimate": 0.0382,
+     "standard_error": 0.0081,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0775,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  },
+  "g_gladiator_beast": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.3542,
+   "spread_of_version_scores": 0.0323,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.008,
+   "left_out_version_error": 0.011,
+   "cuts": [
+    {
+     "card": 59616123,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": 0.0193,
+     "standard_error": 0.0066,
+     "rank": 1
+    },
+    {
+     "card": 40044918,
+     "planted": false,
+     "versions_carrying_it": 24,
+     "value_with_the_average_add": -0.027,
+     "standard_error": 0.0088,
+     "rank": 8
+    },
+    {
+     "card": 32807846,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": -0.0129,
+     "standard_error": 0.0059,
+     "rank": 7
+    },
+    {
+     "card": 94192409,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": 0.016,
+     "standard_error": 0.0069,
+     "rank": 3
+    },
+    {
+     "card": 2619149,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": 0.0002,
+     "standard_error": 0.0065,
+     "rank": 4
+    },
+    {
+     "card": 55713623,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": 0.0179,
+     "standard_error": 0.0053,
+     "rank": 2
+    },
+    {
+     "card": 58120309,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": -0.0025,
+     "standard_error": 0.0068,
+     "rank": 5
+    },
+    {
+     "card": 97169186,
+     "planted": false,
+     "versions_carrying_it": 14,
+     "value_with_the_average_add": -0.0082,
+     "standard_error": 0.006,
+     "rank": 6
+    }
+   ],
+   "adds": [
+    {
+     "card": 70342110,
+     "was_replaced": false,
+     "versions_carrying_it": 9,
+     "value_with_the_average_cut": 0.0068,
+     "standard_error": 0.0066,
+     "rank": 4
+    },
+    {
+     "card": 5318639,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0173,
+     "standard_error": 0.005,
+     "rank": 8
+    },
+    {
+     "card": 25924653,
+     "was_replaced": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_cut": 0.0179,
+     "standard_error": 0.0058,
+     "rank": 1
+    },
+    {
+     "card": 612115,
+     "was_replaced": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_cut": -0.0066,
+     "standard_error": 0.0042,
+     "rank": 5
+    },
+    {
+     "card": 44330098,
+     "was_replaced": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_cut": 0.0179,
+     "standard_error": 0.0053,
+     "rank": 2
+    },
+    {
+     "card": 60082869,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0162,
+     "standard_error": 0.0057,
+     "rank": 7
+    },
+    {
+     "card": 5220687,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": 0.0079,
+     "standard_error": 0.0043,
+     "rank": 3
+    },
+    {
+     "card": 21502796,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0075,
+     "standard_error": 0.0057,
+     "rank": 6
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 59616123,
+     "add": 25924653,
+     "estimate": 0.0369,
+     "standard_error": 0.0079,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 55713623,
+     "add": 44330098,
+     "estimate": 0.0354,
+     "standard_error": 0.0066,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 94192409,
+     "add": 5220687,
+     "estimate": 0.0235,
+     "standard_error": 0.0083,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0958,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  },
+  "g_hero_frog": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.5878,
+   "spread_of_version_scores": 0.0259,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.008,
+   "left_out_version_error": 0.0139,
+   "cuts": [
+    {
+     "card": 73915051,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": -0.0163,
+     "standard_error": 0.007,
+     "rank": 8
+    },
+    {
+     "card": 83965310,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": 0.0,
+     "standard_error": 0.0084,
+     "rank": 4
+    },
+    {
+     "card": 15341821,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": -0.0089,
+     "standard_error": 0.0063,
+     "rank": 6
+    },
+    {
+     "card": 77565204,
+     "planted": false,
+     "versions_carrying_it": 13,
+     "value_with_the_average_add": -0.0108,
+     "standard_error": 0.0076,
+     "rank": 7
+    },
+    {
+     "card": 70342110,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": -0.0074,
+     "standard_error": 0.0051,
+     "rank": 5
+    },
+    {
+     "card": 4178474,
+     "planted": false,
+     "versions_carrying_it": 22,
+     "value_with_the_average_add": 0.0077,
+     "standard_error": 0.0054,
+     "rank": 3
+    },
+    {
+     "card": 6540606,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": 0.0201,
+     "standard_error": 0.0054,
+     "rank": 1
+    },
+    {
+     "card": 9126351,
+     "planted": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_add": 0.0084,
+     "standard_error": 0.0072,
+     "rank": 2
+    }
+   ],
+   "adds": [
+    {
+     "card": 73125233,
+     "was_replaced": false,
+     "versions_carrying_it": 23,
+     "value_with_the_average_cut": 0.0264,
+     "standard_error": 0.0056,
+     "rank": 1
+    },
+    {
+     "card": 68005187,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": -0.0127,
+     "standard_error": 0.0046,
+     "rank": 7
+    },
+    {
+     "card": 69884162,
+     "was_replaced": false,
+     "versions_carrying_it": 18,
+     "value_with_the_average_cut": 0.0051,
+     "standard_error": 0.0065,
+     "rank": 3
+    },
+    {
+     "card": 63356631,
+     "was_replaced": false,
+     "versions_carrying_it": 12,
+     "value_with_the_average_cut": -0.0177,
+     "standard_error": 0.0055,
+     "rank": 8
+    },
+    {
+     "card": 19665973,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": 0.0005,
+     "standard_error": 0.0065,
+     "rank": 4
+    },
+    {
+     "card": 73125233,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": 0.0053,
+     "standard_error": 0.0061,
+     "rank": 2
+    },
+    {
+     "card": 30461781,
+     "was_replaced": false,
+     "versions_carrying_it": 12,
+     "value_with_the_average_cut": -0.0086,
+     "standard_error": 0.0064,
+     "rank": 6
+    },
+    {
+     "card": 98045062,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0054,
+     "standard_error": 0.0054,
+     "rank": 5
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 6540606,
+     "add": 73125233,
+     "estimate": 0.0474,
+     "standard_error": 0.0076,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0474,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  },
+  "g_machina_control": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.6815,
+   "spread_of_version_scores": 0.0343,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.0072,
+   "left_out_version_error": 0.0142,
+   "cuts": [
+    {
+     "card": 60082869,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": 0.0234,
+     "standard_error": 0.0052,
+     "rank": 2
+    },
+    {
+     "card": 70342110,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": -0.0152,
+     "standard_error": 0.0048,
+     "rank": 4
+    },
+    {
+     "card": 94192409,
+     "planted": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_add": 0.0059,
+     "standard_error": 0.0061,
+     "rank": 3
+    },
+    {
+     "card": 9748752,
+     "planted": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_add": -0.0207,
+     "standard_error": 0.0074,
+     "rank": 6
+    },
+    {
+     "card": 60082869,
+     "planted": false,
+     "versions_carrying_it": 13,
+     "value_with_the_average_add": 0.0291,
+     "standard_error": 0.0054,
+     "rank": 1
+    },
+    {
+     "card": 58054262,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": -0.0316,
+     "standard_error": 0.0065,
+     "rank": 8
+    },
+    {
+     "card": 5220687,
+     "planted": false,
+     "versions_carrying_it": 22,
+     "value_with_the_average_add": -0.0251,
+     "standard_error": 0.0072,
+     "rank": 7
+    },
+    {
+     "card": 70342110,
+     "planted": false,
+     "versions_carrying_it": 22,
+     "value_with_the_average_add": -0.0199,
+     "standard_error": 0.0047,
+     "rank": 5
+    }
+   ],
+   "adds": [
+    {
+     "card": 53582587,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0023,
+     "standard_error": 0.005,
+     "rank": 5
+    },
+    {
+     "card": 67169062,
+     "was_replaced": false,
+     "versions_carrying_it": 22,
+     "value_with_the_average_cut": 0.0085,
+     "standard_error": 0.0051,
+     "rank": 2
+    },
+    {
+     "card": 33420078,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0017,
+     "standard_error": 0.006,
+     "rank": 4
+    },
+    {
+     "card": 14087893,
+     "was_replaced": false,
+     "versions_carrying_it": 13,
+     "value_with_the_average_cut": -0.0241,
+     "standard_error": 0.0051,
+     "rank": 7
+    },
+    {
+     "card": 7572887,
+     "was_replaced": false,
+     "versions_carrying_it": 11,
+     "value_with_the_average_cut": 0.0108,
+     "standard_error": 0.0047,
+     "rank": 1
+    },
+    {
+     "card": 58120309,
+     "was_replaced": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_cut": -0.0155,
+     "standard_error": 0.004,
+     "rank": 6
+    },
+    {
+     "card": 4178474,
+     "was_replaced": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_cut": -0.0295,
+     "standard_error": 0.0052,
+     "rank": 8
+    },
+    {
+     "card": 97077563,
+     "was_replaced": false,
+     "versions_carrying_it": 24,
+     "value_with_the_average_cut": -0.0003,
+     "standard_error": 0.0043,
+     "rank": 3
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 60082869,
+     "add": 7572887,
+     "estimate": 0.0466,
+     "standard_error": 0.0073,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 60082869,
+     "add": 67169062,
+     "estimate": 0.0386,
+     "standard_error": 0.0075,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0852,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  },
+  "g_vayu_turbo": {
+   "games": 32256,
+   "score_of_the_damaged_list_here": 0.5268,
+   "spread_of_version_scores": 0.0348,
+   "swaps_covered": 64,
+   "mean_standard_error_of_a_swap": 0.0082,
+   "left_out_version_error": 0.0156,
+   "cuts": [
+    {
+     "card": 81439174,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": 0.0094,
+     "standard_error": 0.0062,
+     "rank": 2
+    },
+    {
+     "card": 14536035,
+     "planted": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_add": -0.0083,
+     "standard_error": 0.0074,
+     "rank": 4
+    },
+    {
+     "card": 9596126,
+     "planted": false,
+     "versions_carrying_it": 15,
+     "value_with_the_average_add": -0.0142,
+     "standard_error": 0.0061,
+     "rank": 6
+    },
+    {
+     "card": 94886282,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": -0.0173,
+     "standard_error": 0.0063,
+     "rank": 8
+    },
+    {
+     "card": 35027493,
+     "planted": false,
+     "versions_carrying_it": 20,
+     "value_with_the_average_add": 0.0272,
+     "standard_error": 0.0058,
+     "rank": 1
+    },
+    {
+     "card": 21502796,
+     "planted": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_add": -0.014,
+     "standard_error": 0.0085,
+     "rank": 5
+    },
+    {
+     "card": 41420027,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": 0.0072,
+     "standard_error": 0.0058,
+     "rank": 3
+    },
+    {
+     "card": 44095762,
+     "planted": false,
+     "versions_carrying_it": 17,
+     "value_with_the_average_add": -0.0155,
+     "standard_error": 0.0077,
+     "rank": 7
+    }
+   ],
+   "adds": [
+    {
+     "card": 70342110,
+     "was_replaced": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_cut": 0.0117,
+     "standard_error": 0.0058,
+     "rank": 2
+    },
+    {
+     "card": 9748752,
+     "was_replaced": false,
+     "versions_carrying_it": 25,
+     "value_with_the_average_cut": -0.0029,
+     "standard_error": 0.0052,
+     "rank": 5
+    },
+    {
+     "card": 5220687,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": 0.0132,
+     "standard_error": 0.0059,
+     "rank": 1
+    },
+    {
+     "card": 53567095,
+     "was_replaced": false,
+     "versions_carrying_it": 16,
+     "value_with_the_average_cut": -0.0318,
+     "standard_error": 0.0048,
+     "rank": 8
+    },
+    {
+     "card": 58820853,
+     "was_replaced": false,
+     "versions_carrying_it": 14,
+     "value_with_the_average_cut": 0.0105,
+     "standard_error": 0.0057,
+     "rank": 3
+    },
+    {
+     "card": 22624373,
+     "was_replaced": false,
+     "versions_carrying_it": 13,
+     "value_with_the_average_cut": 0.0094,
+     "standard_error": 0.0062,
+     "rank": 4
+    },
+    {
+     "card": 93016201,
+     "was_replaced": false,
+     "versions_carrying_it": 19,
+     "value_with_the_average_cut": -0.0185,
+     "standard_error": 0.0063,
+     "rank": 7
+    },
+    {
+     "card": 60082869,
+     "was_replaced": false,
+     "versions_carrying_it": 21,
+     "value_with_the_average_cut": -0.0173,
+     "standard_error": 0.0057,
+     "rank": 6
+    }
+   ],
+   "planted_cards": 0,
+   "planted_cards_proposed_as_cuts": 0,
+   "ranks_of_planted_cards_among_the_cuts": [],
+   "replaced_cards": 0,
+   "replaced_cards_proposed_as_adds": 0,
+   "ranks_of_replaced_cards_among_the_adds": [],
+   "applied": [
+    {
+     "cut": 35027493,
+     "add": 5220687,
+     "estimate": 0.0436,
+     "standard_error": 0.0078,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 81439174,
+     "add": 70342110,
+     "estimate": 0.0244,
+     "standard_error": 0.0086,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    },
+    {
+     "cut": 41420027,
+     "add": 58820853,
+     "estimate": 0.0209,
+     "standard_error": 0.0064,
+     "cut_is_planted": false,
+     "add_was_replaced": false
+    }
+   ],
+   "sum_of_the_applied_estimates": 0.0889,
+   "applied_cuts_that_are_planted": 0,
+   "applied_adds_that_were_replaced": 0
+  }
+ },
+ "confirmation_on_the_sensitivity_seeds": {
+  "blackwing": {
+   "games_each": 1008,
+   "undamaged": 0.4444,
+   "damaged": 0.4444,
+   "repaired": 0.5218,
+   "repaired_minus_damaged": 0.0774,
+   "range": [
+    0.0516,
+    0.1042
+   ],
+   "repaired_minus_undamaged": 0.0774,
+   "range_against_undamaged": [
+    0.0516,
+    0.1042
+   ],
+   "applied": 2,
+   "sum_of_the_applied_estimates": 0.0722
+  },
+  "g_blackwing": {
+   "games_each": 1008,
+   "undamaged": 0.5238,
+   "damaged": 0.5238,
+   "repaired": 0.5913,
+   "repaired_minus_damaged": 0.0675,
+   "range": [
+    0.0427,
+    0.0933
+   ],
+   "repaired_minus_undamaged": 0.0675,
+   "range_against_undamaged": [
+    0.0427,
+    0.0923
+   ],
+   "applied": 2,
+   "sum_of_the_applied_estimates": 0.0653
+  },
+  "g_diva_hero_beat": {
+   "games_each": 1008,
+   "undamaged": 0.6577,
+   "damaged": 0.6577,
+   "repaired": 0.7083,
+   "repaired_minus_damaged": 0.0506,
+   "range": [
+    0.0238,
+    0.0764
+   ],
+   "repaired_minus_undamaged": 0.0506,
+   "range_against_undamaged": [
+    0.0248,
+    0.0774
+   ],
+   "applied": 3,
+   "sum_of_the_applied_estimates": 0.0754
+  },
+  "g_frog_monarch": {
+   "games_each": 1008,
+   "undamaged": 0.4851,
+   "damaged": 0.4851,
+   "repaired": 0.5516,
+   "repaired_minus_damaged": 0.0665,
+   "range": [
+    0.0367,
+    0.0952
+   ],
+   "repaired_minus_undamaged": 0.0665,
+   "range_against_undamaged": [
+    0.0357,
+    0.0962
+   ],
+   "applied": 2,
+   "sum_of_the_applied_estimates": 0.0775
+  },
+  "g_gladiator_beast": {
+   "games_each": 1008,
+   "undamaged": 0.3145,
+   "damaged": 0.3145,
+   "repaired": 0.3919,
+   "repaired_minus_damaged": 0.0774,
+   "range": [
+    0.0466,
+    0.1081
+   ],
+   "repaired_minus_undamaged": 0.0774,
+   "range_against_undamaged": [
+    0.0466,
+    0.1081
+   ],
+   "applied": 3,
+   "sum_of_the_applied_estimates": 0.0958
+  },
+  "g_hero_frog": {
+   "games_each": 1008,
+   "undamaged": 0.5645,
+   "damaged": 0.5645,
+   "repaired": 0.6012,
+   "repaired_minus_damaged": 0.0367,
+   "range": [
+    0.0169,
+    0.0566
+   ],
+   "repaired_minus_undamaged": 0.0367,
+   "range_against_undamaged": [
+    0.0169,
+    0.0575
+   ],
+   "applied": 1,
+   "sum_of_the_applied_estimates": 0.0474
+  },
+  "g_machina_control": {
+   "games_each": 1008,
+   "undamaged": 0.6935,
+   "damaged": 0.6935,
+   "repaired": 0.7252,
+   "repaired_minus_damaged": 0.0317,
+   "range": [
+    0.0089,
+    0.0536
+   ],
+   "repaired_minus_undamaged": 0.0317,
+   "range_against_undamaged": [
+    0.0089,
+    0.0546
+   ],
+   "applied": 2,
+   "sum_of_the_applied_estimates": 0.0852
+  },
+  "g_vayu_turbo": {
+   "games_each": 1008,
+   "undamaged": 0.5238,
+   "damaged": 0.5238,
+   "repaired": 0.6141,
+   "repaired_minus_damaged": 0.0903,
+   "range": [
+    0.0615,
+    0.119
+   ],
+   "repaired_minus_undamaged": 0.0903,
+   "range_against_undamaged": [
+    0.0605,
+    0.12
+   ],
+   "applied": 3,
+   "sum_of_the_applied_estimates": 0.0889
+  }
+ }
+}

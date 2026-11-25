@@ -8,10 +8,11 @@ recovers or beats known-good lists on fresh seeds, with every generated deck pas
 
 ## What the evidence says
 
-Five studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
+Six studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
 second played 105,840 new games on development seeds. The third asks what, short of playing every candidate, can
 tell which card in a deck is wrong. The fourth played 129,024 more games to see whether play can pick the right
-swaps from a short list, and the fifth played 258,048 on a second form of that screen. Scripts are in
+swaps from a short list, and the fifth played 258,048 on a second form of that screen. The sixth ran that second
+form from two other starting points, 516,096 games. Scripts are in
 `tools/edison/deckbuilder/` and summaries in
 [`tests/edison/reports/m4-evidence-2026-11-17/`](../tests/edison/reports/m4-evidence-2026-11-17/).
 
@@ -171,6 +172,64 @@ Eight lists, one kind of damage, development seeds. The confirmation seeds have 
 lists; the changes between the two forms came from the screening games, not from those seeds. The exit test uses
 seeds nothing has read.
 
+One fault found afterwards: Frog Monarch and Vayu Turbo hold Foolish Burial under an alternate-artwork id that most
+placed lists do not use, so the proposer took the card for over-played and offered it as a cut in both. In Vayu Turbo
+that cut was one of the three applied. The measured results stand as played. The proposer now counts an artwork id
+as the card it pictures; production's legality check caught the same fault from the other side, refusing a version
+that would have held two copies of that Limited card.
+
+### The same round from undamaged and vanilla-damaged lists
+
+The same eight lists, the same games per list, and the revised proposer: artwork ids counted as one card, and a
+card's second copy allowed as a proposal of its own. 258,048 screening games for each start, none void.
+
+**From the undamaged lists**, where nothing is planted and the question is whether a round finds anything better:
+
+| List | Known list | After one round | Change | Sum of the applied estimates | Pairs applied |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Blackwing | 44.4% | 52.2% | +7.7 (5.2 to 10.4) | +7.2 | 2 |
+| Blackwing (second list) | 52.4% | 59.1% | +6.8 (4.3 to 9.3) | +6.5 | 2 |
+| Diva Hero Beat | 65.8% | 70.8% | +5.1 (2.4 to 7.6) | +7.5 | 3 |
+| Frog Monarch | 48.5% | 55.2% | +6.7 (3.7 to 9.5) | +7.8 | 2 |
+| Gladiator Beast | 31.4% | 39.2% | +7.7 (4.7 to 10.8) | +9.6 | 3 |
+| Hero Frog | 56.5% | 60.1% | +3.7 (1.7 to 5.7) | +4.7 | 1 |
+| Machina Control | 69.3% | 72.5% | +3.2 (0.9 to 5.4) | +8.5 | 2 |
+| Vayu Turbo | 52.4% | 61.4% | +9.0 (6.2 to 11.9) | +8.9 | 3 |
+| Mean | | | +6.2 (4.9 to 7.5) | +7.6 | |
+
+**From the vanilla-damaged lists** (three copies replaced by Soitsu and Mokey Mokey):
+
+| List | Undamaged | Damaged | Repaired | Repaired − damaged | Repaired − undamaged | Sum of the applied estimates |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| Blackwing | 44.4% | 42.1% | 52.1% | +10.0 (6.9 to 13.2) | +7.6 (4.4 to 10.8) | +15.2 |
+| Blackwing (second list) | 52.4% | 52.0% | 57.9% | +5.9 (3.2 to 8.8) | +5.6 (2.8 to 8.3) | +10.4 |
+| Diva Hero Beat | 65.8% | 56.4% | 64.0% | +7.6 (4.8 to 10.6) | −1.8 (−4.4 to 0.8) | +13.1 |
+| Frog Monarch | 48.5% | 38.8% | 48.5% | +9.7 (6.2 to 13.0) | 0.0 (−3.4 to 3.4) | +13.1 |
+| Gladiator Beast | 31.4% | 24.7% | 36.6% | +11.9 (9.4 to 14.5) | +5.2 (2.1 to 8.2) | +12.0 |
+| Hero Frog | 56.5% | 49.8% | 60.5% | +10.7 (7.2 to 14.2) | +4.1 (0.5 to 7.5) | +10.9 |
+| Machina Control | 69.3% | 60.0% | 66.1% | +6.0 (3.3 to 9.0) | −3.3 (−6.2 to −0.4) | +8.2 |
+| Vayu Turbo | 52.4% | 46.8% | 59.1% | +12.3 (9.1 to 15.5) | +6.8 (3.8 to 9.7) | +13.4 |
+| Mean | | | | +9.3 (7.7 to 10.9) | +3.0 (0.2 to 5.6) | +12.1 |
+
+- **One round improved every known list in the network's hands**, by 3.2 to 9.0 points, each with a range above
+  zero on seeds no screening used.
+- **What it changed is the pilot's taste.** The cuts are mostly cards that ask for timing or a read of the
+  opponent: Book of Moon, Dust Tornado, Trap Stun, Compulsory Evacuation Device, Spiritual Water Art - Aoi. The adds
+  are mostly cards that work unaided: Gorz the Emissary of Darkness, Raiza the Storm Monarch, D.D. Warrior Lady,
+  more of the archetype's own monsters. In Blackwing, cutting a Book of Moon screened as worth more than cutting a
+  vanilla monster (+3.5 and +2.8 for the two copies against +2.2, +1.7 and +1.4), within noise of one another. The
+  network gets about as much from that card as from a blank. That is a finding about the play engine as much as
+  about decks.
+- **Vanilla damage is repaired like known-card damage.** All 24 vanilla copies were proposed as cuts and 19 of the
+  28 applied cuts were vanillas. Machina Control is the one list left short of its original, by 3.3 points: the
+  margin stopped it at two pairs, and its three Machina monsters want three.
+- **Estimates overstate, as before**: by about a fifth from undamaged lists (7.6 predicted, 6.2 confirmed) and a
+  quarter from vanilla damage (12.1 against 9.3).
+
+The "beat" half of the exit is therefore easy to meet as written, and what it would show is narrow: the builder
+tunes a list to this pilot, against a field of known lists played by the same pilot. Whether the gain holds for
+another pilot is not measured here.
+
 ## What follows for the design
 
 1. **The score.** A deck's game-1 win rate when a retrained network pilots it against the field, with the same
@@ -194,9 +253,12 @@ seeds nothing has read.
      of this repaired all eight lists it was tried on.
    - *Confirm* the changes that screen well against the current list on seeds the screening did not use. The sum of
      screened estimates overstates a gain by about a fifth, so the confirmed figure is the one reported.
-   - *Repeat* from the confirmed list while a round still confirms a gain. More than one round, a start from an
-     undamaged list, and vanilla damage are not yet tried.
-6. **Exit test,** to be fixed in a protocol before its games:
+   - *Repeat* from the confirmed list while a round still confirms a gain. One round has been tried from damaged and
+     undamaged lists; more than one has not.
+6. **Transfer.** A built list's gain is also measured with a pilot that took no part in building it: M1's networks,
+   and the heuristic. A gain that vanishes there is the pilot's habit, not the deck's strength, and is reported as
+   such.
+7. **Exit test,** to be fixed in a protocol before its games:
    - *Recover:* the builder is handed damaged versions of known lists and a fixed budget; its output must score
      close to the undamaged list on fresh seeds. The proposer is denied the original and every list near it, and
      the result with the whole archetype denied is reported beside it.
@@ -237,7 +299,10 @@ python tools/edison/deckbuilder/screen_factors.py analyze
 python tools/edison/deckbuilder/screen_factors.py confirm --workers 15
 ```
 
+The last four again with `--level 0` and with `--level d3` give the sixth study.
+
 Sensitivity seeds are 89800000 to 89803527; the held-card study replays them and the screening study's repaired
 lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89831343 for
-the first form and 89840000 to 89842687 for the second. Large output is in
+the first form, 89840000 to 89842687 for the second, 89850000 to 89852687 from vanilla damage and 89860000 to
+89862687 from the undamaged lists. Large output is in
 `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.

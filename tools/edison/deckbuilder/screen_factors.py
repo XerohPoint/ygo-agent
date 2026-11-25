@@ -13,7 +13,14 @@ into its cut and its add. This study acts on all three, for eight of the known-c
   apply     best cut with best add, second with second, up to 4, while a pair's estimate exceeds twice its standard error.
   confirm   the repaired list on the sensitivity study's seeds, which no screening used, with all three networks.
 
-Development seeds 89840000 to 89842687. Nothing here is a test of a predeclared rule.
+--level picks the starting lists: k3 (the default, as first run), d3 (three copies replaced by vanilla monsters) or 0
+(the undamaged lists, where the question is whether a round finds anything better). d3 and 0 use a revised proposer:
+a card can be proposed for more than one copy, and alternate-artwork ids count as the card they picture. The k3 round
+was run without either and keeps that so it reproduces. Its fault: two lists play Foolish Burial under an artwork id
+most placed lists do not use, so the proposer took it for over-played and offered it as a cut.
+
+Development seeds 89840000 to 89842687 (k3), 89850000 to 89852687 (d3), 89860000 to 89862687 (0). Nothing here is a
+test of a predeclared rule.
 
   build     write the versions and check each with production legality
   run       play the screening cells (resumable)
@@ -42,15 +49,22 @@ import stage_b as B  # noqa: E402
 from stage_a import read_journal  # noqa: E402
 import decks as deck_registry  # noqa: E402
 
-OUT = S.OUT.parent / "screen-factors"
-DECKS = OUT / "decks"
-EXTRA = OUT / "decks.json"
-DESIGN = OUT / "design.json"
-JOURNAL = OUT / "cells.jsonl"
-CONFIRM = OUT / "confirm.jsonl"
-REPORT = ROOT / "tests/edison/reports/m4-evidence-2026-11-17/screen-factors.json"
-SEED, GAMES = 89840000, 16
-LEVEL, CUTS, ADDS, VERSIONS, NEIGHBOURS, NEAR = "k3", 8, 8, 48, 20, 3
+GAMES = 16
+CUTS, ADDS, VERSIONS, NEIGHBOURS, NEAR = 8, 8, 48, 20, 3
+SEEDS = {"k3": 89840000, "d3": 89850000, "0": 89860000}
+
+
+def use(level):
+    """Point the module at one starting level. k3 keeps the names and the proposer it was first run with."""
+    global LEVEL, TAG, REVISED, SEED, OUT, DECKS, EXTRA, DESIGN, JOURNAL, CONFIRM, REPORT
+    LEVEL, TAG, REVISED, SEED = level, "" if level == "k3" else level, level != "k3", SEEDS[level]
+    suffix = "" if level == "k3" else f"-{level}"
+    OUT = S.OUT.parent / f"screen-factors{suffix}"
+    DECKS, EXTRA, DESIGN, JOURNAL, CONFIRM = OUT / "decks", OUT / "decks.json", OUT / "design.json", OUT / "cells.jsonl", OUT / "confirm.jsonl"
+    REPORT = ROOT / f"tests/edison/reports/m4-evidence-2026-11-17/screen-factors{suffix}.json"
+
+
+use("k3")
 SIZES = (2, 3, 4)  # how many cuts, and as many adds, a version carries
 TRIES = 200        # random designs drawn; the one that measures a swap best is kept
 LISTS = (0, 2, 5, 7, 10, 12, 15, 17)  # places in the sorted training lists, fixed before any result; four are screen.py's
@@ -76,8 +90,12 @@ def expected(deck, original, pool):
 
 
 def propose(deck, expect, known, limit):
-    cuts = [a for _, a in sorted(((deck[a] - expect[a], a) for a in deck), reverse=True)[:CUTS]]
-    adds = [b for _, b in sorted(((expect[b] - deck[b], b) for b in expect if b in known and b not in cuts and deck[b] < limit.get(b, 3)), reverse=True)[:ADDS]]
+    """Cards to cut and known cards to add, one copy to a place. The revised proposer makes a card's second copy a
+    proposal of its own, scored one lower than its first."""
+    most = 3 if REVISED else 1
+    cuts = [a for _, a, _ in sorted(((deck[a] - expect[a] - n, a, n) for a in deck for n in range(min(deck[a], most))), reverse=True)[:CUTS]]
+    adds = [b for _, b, _ in sorted(((expect[b] - deck[b] - n, b, n) for b in expect if b in known and b not in cuts
+                                     for n in range(min(limit.get(b, 3) - deck[b], most))), reverse=True)[:ADDS]]
     return cuts, adds
 
 
@@ -121,21 +139,40 @@ def apply(main, cuts, adds):
     return out
 
 
+def artwork_base():
+    """{alternate-artwork id: the id of the card it pictures}. Production counts the two as one card."""
+    import sqlite3
+    rows = sqlite3.connect(str(deck_registry.DB)).execute("select id,alias from datas")
+    return {code: alias for code, alias in rows if deck_registry.is_artwork(code, alias)}
+
+
 def design():
     made, planted = S.variants()
-    pool = X.corpus()
+    base = artwork_base() if REVISED else {}
+
+    def count(cards):
+        out = Counter()
+        for card, n in Counter(cards).items():
+            out[base.get(card, card)] += n
+        return out
+
+    pool = [count(c.elements()) for c in X.corpus()]
     known = {int(k) for k in json.loads(deck_registry.IDENTITY.read_text())["known"]}
     codes = deck_registry.load_codes()[1]
-    known = {codes[i] for i in known if i in codes}
-    limit = {r["code"]: r["limit"] for r in json.loads((ROOT / "assets/edison/legality.json").read_text())["restrictions"]}
+    known = {base.get(codes[i], codes[i]) for i in known if i in codes}
+    limit = {base.get(r["code"], r["code"]): r["limit"] for r in json.loads((ROOT / "assets/edison/legality.json").read_text())["restrictions"]}
     out = {}
     for name in lists():
         main, extra = made[name][LEVEL]
-        deck, original = Counter(main), Counter(made[name]["0"][0])
+        deck, original = count(main), count(made[name]["0"][0])
         cuts, adds = propose(deck, expected(deck, original, pool), known, limit)
+        held = Counter(main)  # a cut names the id the list holds, which may be an artwork's
+        for n, a in enumerate(cuts):
+            cuts[n] = next(c for c in main if base.get(c, c) == a and held[c] > 0)
+            held[cuts[n]] -= 1
         versions, spread = draw_versions(name, len(cuts), len(adds))
-        wrong = {new for _, new in planted[name][LEVEL]}
-        right = {old for old, _ in planted[name][LEVEL]}
+        wrong = {new for _, new in planted[name].get(LEVEL, [])}  # an undamaged list has neither
+        right = {old for old, _ in planted[name].get(LEVEL, [])}
         out[name] = {"cuts": cuts, "adds": adds, "cut_is_planted": [a in wrong for a in cuts], "add_was_replaced": [b in right for b in adds],
                      "planted": sorted(wrong), "replaced": sorted(right), "versions": versions, "swap_variance_in_version_noise": round(spread, 4),
                      "main": main, "extra": extra}
@@ -148,9 +185,9 @@ def build():
     paths = {}
     for name, d in plan.items():
         for v, (out, into) in enumerate(d["versions"]):
-            path = DECKS / f"f_{name}_{v:02d}.ydk"
+            path = DECKS / f"f{TAG}_{name}_{v:02d}.ydk"
             X.write_deck(path, apply(d["main"], [d["cuts"][i] for i in out], [d["adds"][j] for j in into]), d["extra"])
-            paths[f"f_{name}_{v:02d}"] = str(path)
+            paths[f"f{TAG}_{name}_{v:02d}"] = str(path)
     X.check_legal([Path(p) for p in paths.values()])
     EXTRA.write_text(json.dumps(paths, indent=1) + "\n")
     DESIGN.write_text(json.dumps(plan, indent=1) + "\n")
@@ -167,7 +204,7 @@ def cells():
     out = {}
     for i, name in enumerate(lists()):
         for v in range(len(plan[name]["versions"])):
-            deck = f"f_{name}_{v:02d}"
+            deck = f"f{TAG}_{name}_{v:02d}"
             for j, opponent in enumerate(names):
                 spec = specs[f"v2:{B.OPTIMIZERS[j % 3]}"]
                 for seat in SEATS:
@@ -246,7 +283,7 @@ def confirm_cells():
         for j, opponent in enumerate(names):
             for seat in SEATS:
                 for k in B.OPTIMIZERS:
-                    deck = f"rf_{name}"
+                    deck = f"rf{TAG}_{name}"
                     out[f"{name}|r|{opponent}|{seat}|{k}"] = {"deck0": deck if seat == 0 else opponent, "deck1": opponent if seat == 0 else deck,
                                                               "seed": S.SEED + S.GAMES * (21 * i + j), "games": S.GAMES, "policies": [specs[f"v2:{k}"], specs[f"v2:{k}"]]}
     return out
@@ -256,9 +293,9 @@ def confirm(workers):
     repaired = json.loads((OUT / "repaired.json").read_text())
     paths = {}
     for name, d in repaired.items():
-        path = DECKS / f"rf_{name}.ydk"
+        path = DECKS / f"rf{TAG}_{name}.ydk"
         X.write_deck(path, d["main"], d["extra"])
-        paths[f"rf_{name}"] = str(path)
+        paths[f"rf{TAG}_{name}"] = str(path)
     X.check_legal([Path(p) for p in paths.values()])
     extra = OUT / "repaired-decks.json"
     extra.write_text(json.dumps(paths, indent=1) + "\n")
@@ -275,7 +312,7 @@ def confirm(workers):
             n, _, opponent, seat, k = key.split("|")
             if n != name:
                 continue
-            for level, source in (("r", results), ("0", before), (LEVEL, before)):
+            for level, source in {"r": results, "0": before, LEVEL: before}.items():
                 result = source[f"{name}|{level}|{opponent}|{seat}|{k}"]
                 if result.get("status") != "PASS":
                     raise SystemExit("cells are missing or void")
@@ -297,7 +334,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("build", "run", "analyze", "confirm"))
     parser.add_argument("--workers", type=int, default=15)
+    parser.add_argument("--level", choices=sorted(SEEDS), default="k3")
     args = parser.parse_args()
+    use(args.level)
     if args.command == "build":
         build()
     elif args.command == "run":
