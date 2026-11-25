@@ -12,8 +12,8 @@ Eight studies. The first reads the 1.25 million held-out games [M3 Stage B](edis
 second played 105,840 new games on development seeds. The third asks what, short of playing every candidate, can
 tell which card in a deck is wrong. The fourth played 129,024 more games to see whether play can pick the right
 swaps from a short list, and the fifth played 258,048 on a second form of that screen. The sixth ran that second
-form from two other starting points, 516,096 games, and the seventh replayed its built lists with other pilots. The eighth ran a second round from the
-fifth's repaired lists, 272,160 games.
+form from two other starting points, 516,096 games, and the seventh replayed its built lists with other pilots. The eighth ran a second and a third round from the
+fifth's repaired lists, 407,232 games.
 Scripts are in
 `tools/edison/deckbuilder/` and summaries in
 [`tests/edison/reports/m4-evidence-2026-11-17/`](../tests/edison/reports/m4-evidence-2026-11-17/).
@@ -300,7 +300,22 @@ round screen on seeds an earlier round confirmed on.
   games a list is 1.0 to 1.7 points, so a real gain of 2 points is refused more often than kept. Confirmation costs
   a sixteenth of a round's screening; the exit protocol should play three times as many confirmation games.
 
-The kept lists were not replayed against their undamaged originals on shared seeds, so this study gives no second-
+**A third round** ran on the four kept lists: 129,024 screening and 6,048 confirmation games, none void.
+
+| List | Changes picked | Current | Candidate | Confirmed gain | Kept |
+| --- | --- | ---: | ---: | --- | --- |
+| Blackwing | Book of Moon → Dimensional Prison | 60.2% | 63.1% | +2.9 (0.8 to 5.1) | yes |
+| Diva Hero Beat | none cleared the margin | | | | finished |
+| Hero Frog | Spiritual Water Art - Aoi → Raiza the Storm Monarch | 60.5% | 63.8% | +3.3 (1.2 to 5.4) | yes |
+| Machina Control | Dust Tornado → Pot of Avarice; Compulsory Evacuation Device → Legacy of Yata-Garasu | 71.3% | 73.2% | +1.9 (−0.5 to 4.2) | no |
+
+A third round is worth about 3 points to half the lists that reach it, one swap at a time. Hero Frog, kept in the
+second round by rounding noise, gained again, so its second-round gain was probably real. Two of the eight lists
+were still improving when the study stopped here, so the builder does not run out of changes quickly and needs a cap
+on rounds. The exit protocol caps at two: the first two rounds carry most of the gain, and a third would add about
+five hours for about a point averaged over all builds.
+
+The kept lists were not replayed against their undamaged originals on shared seeds, so this study gives no later-
 round figure for that comparison. Development seeds, and the same eight lists as before.
 
 ## What follows for the design
@@ -327,7 +342,8 @@ round figure for that comparison. Development seeds, and the same eight lists as
    - *Confirm* the changes that screen well against the current list on seeds the screening did not use. The sum of
      screened estimates overstates a gain by about a fifth, so the confirmed figure is the one reported.
    - *Repeat* from the confirmed list while a round still confirms a gain. A second round from repaired lists added
-     about a third of the first round's gain, and the gain was clear for three of the eight lists.
+     about a third of the first round's gain, clear for three of the eight lists, and a third round about 3 points
+     for two of the four lists that reached it. Rounds are capped.
 6. **Transfer.** A built list's gain is also measured with a pilot that took no part in building it: M1's networks,
    and the heuristic. A gain that vanishes there is the pilot's habit, not the deck's strength, and is reported as
    such. For the eight lists built so far the gains held with both.
@@ -391,6 +407,6 @@ Sensitivity seeds are 89800000 to 89803527; the held-card study replays them and
 lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89831343 for
 the first form, 89840000 to 89842687 for the second, 89850000 to 89852687 from vanilla damage and 89860000 to
 89862687 from the undamaged lists. The transfer study uses 89870000 to 89879071. The builder study's
-first round screens on 89880000 to 89882687 and confirms on 89890000 to 89891343; each later round starts 20,000
-further on in both. Large output is in
+first round screens on 89880000 to 89882687 and confirms on 89890000 to 89891343, and its second on 89900000 to
+89902351 and 89910000 to 89911175. The study stops there. Large output is in
 `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.

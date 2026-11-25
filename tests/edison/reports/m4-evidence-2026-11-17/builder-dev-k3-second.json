@@ -4,7 +4,7 @@
   "screen_factors",
   "k3"
  ],
- "rounds_done": 1,
+ "rounds_done": 2,
  "lists": {
   "blackwing": {
    "rounds": [
@@ -39,11 +39,31 @@
       0.0823
      ],
      "accepted": true
+    },
+    {
+     "round": 2,
+     "applied": [
+      {
+       "cut": 14087893,
+       "add": 70342110,
+       "estimate": 0.0288,
+       "standard_error": 0.0071
+      }
+     ],
+     "sum_of_the_applied_estimates": 0.0288,
+     "current": 0.6022,
+     "candidate": 0.631,
+     "confirmed_gain": 0.0288,
+     "range": [
+      0.0079,
+      0.0506
+     ],
+     "accepted": true
     }
    ],
    "still_building": true,
-   "cards_changed_from_the_start": 3,
-   "cards_differing_from_the_original": 5,
+   "cards_changed_from_the_start": 4,
+   "cards_differing_from_the_original": 6,
    "main": [
     58820853,
     44330098,
@@ -73,7 +93,7 @@
     87910978,
     72714392,
     70342110,
-    14087893,
+    70342110,
     37520316,
     53567095,
     58820853,
@@ -175,9 +195,15 @@
       0.0923
      ],
      "accepted": true
+    },
+    {
+     "round": 2,
+     "applied": [],
+     "sum_of_the_applied_estimates": 0.0,
+     "accepted": false
     }
    ],
-   "still_building": true,
+   "still_building": false,
    "cards_changed_from_the_start": 3,
    "cards_differing_from_the_original": 3,
    "main": [
@@ -390,11 +416,31 @@
       0.0446
      ],
      "accepted": true
+    },
+    {
+     "round": 2,
+     "applied": [
+      {
+       "cut": 6540606,
+       "add": 73125233,
+       "estimate": 0.026,
+       "standard_error": 0.007
+      }
+     ],
+     "sum_of_the_applied_estimates": 0.026,
+     "current": 0.6052,
+     "candidate": 0.6379,
+     "confirmed_gain": 0.0327,
+     "range": [
+      0.0119,
+      0.0536
+     ],
+     "accepted": true
     }
    ],
    "still_building": true,
-   "cards_changed_from_the_start": 1,
-   "cards_differing_from_the_original": 2,
+   "cards_changed_from_the_start": 2,
+   "cards_differing_from_the_original": 3,
    "main": [
     9748752,
     9748752,
@@ -434,7 +480,7 @@
     37195861,
     4178474,
     4178474,
-    6540606,
+    73125233,
     53582587,
     64697231
    ]
@@ -460,9 +506,35 @@
       0.0655
      ],
      "accepted": true
+    },
+    {
+     "round": 2,
+     "applied": [
+      {
+       "cut": 60082869,
+       "add": 67169062,
+       "estimate": 0.0286,
+       "standard_error": 0.009
+      },
+      {
+       "cut": 94192409,
+       "add": 30461781,
+       "estimate": 0.0194,
+       "standard_error": 0.0067
+      }
+     ],
+     "sum_of_the_applied_estimates": 0.048,
+     "current": 0.7133,
+     "candidate": 0.7321,
+     "confirmed_gain": 0.0188,
+     "range": [
+      -0.005,
+      0.0417
+     ],
+     "accepted": false
     }
    ],
-   "still_building": true,
+   "still_building": false,
    "cards_changed_from_the_start": 1,
    "cards_differing_from_the_original": 1,
    "main": [
