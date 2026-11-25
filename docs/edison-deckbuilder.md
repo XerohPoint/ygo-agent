@@ -8,11 +8,12 @@ recovers or beats known-good lists on fresh seeds, with every generated deck pas
 
 ## What the evidence says
 
-Six studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
+Seven studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
 second played 105,840 new games on development seeds. The third asks what, short of playing every candidate, can
 tell which card in a deck is wrong. The fourth played 129,024 more games to see whether play can pick the right
 swaps from a short list, and the fifth played 258,048 on a second form of that screen. The sixth ran that second
-form from two other starting points, 516,096 games. Scripts are in
+form from two other starting points, 516,096 games, and the seventh replayed its built lists with other pilots.
+Scripts are in
 `tools/edison/deckbuilder/` and summaries in
 [`tests/edison/reports/m4-evidence-2026-11-17/`](../tests/edison/reports/m4-evidence-2026-11-17/).
 
@@ -226,9 +227,34 @@ card's second copy allowed as a proposal of its own. 258,048 screening games for
 - **Estimates overstate, as before**: by about a fifth from undamaged lists (7.6 predicted, 6.2 confirmed) and a
   quarter from vanilla damage (12.1 against 9.3).
 
-The "beat" half of the exit is therefore easy to meet as written, and what it would show is narrow: the builder
-tunes a list to this pilot, against a field of known lists played by the same pilot. Whether the gain holds for
-another pilot is not measured here.
+The "beat" half of the exit is therefore easy to meet as written. What it shows depends on whether the gain is the
+deck's or the pilot's, which the next study measures.
+
+### Do the built lists' gains hold for other pilots?
+
+The eight lists built from undamaged known lists were chosen and confirmed with the retrained networks. Each built
+list and its original were then played against every training list in both seats with two pilots that took no part:
+M1's networks, and the scripted heuristic, each on both sides. 1,008 games a list and pilot on new seeds, none void.
+
+| List | Retrained networks (built with) | M1's networks | Heuristic |
+| --- | --- | --- | --- |
+| Blackwing | +7.7 (5.2 to 10.4) | +6.2 (4.5 to 8.0) | +8.1 (6.2 to 10.1) |
+| Blackwing (second list) | +6.8 (4.3 to 9.3) | +6.9 (4.7 to 9.2) | +3.7 (2.3 to 5.1) |
+| Diva Hero Beat | +5.1 (2.4 to 7.6) | +8.1 (5.7 to 10.7) | +3.5 (1.3 to 5.9) |
+| Frog Monarch | +6.7 (3.7 to 9.5) | +3.7 (0.7 to 6.6) | +6.9 (4.8 to 9.0) |
+| Gladiator Beast | +7.7 (4.7 to 10.8) | +5.9 (3.3 to 8.5) | +5.1 (3.1 to 6.9) |
+| Hero Frog | +3.7 (1.7 to 5.7) | +4.6 (2.7 to 6.5) | +2.8 (1.4 to 4.3) |
+| Machina Control | +3.2 (0.9 to 5.4) | +3.1 (0.9 to 5.4) | +3.2 (1.8 to 4.6) |
+| Vayu Turbo | +9.0 (6.2 to 11.9) | +8.3 (4.6 to 12.0) | +6.6 (4.4 to 8.8) |
+| Mean | +6.2 (4.9 to 7.5) | +5.9 (4.6 to 7.1) | +5.0 (3.7 to 6.4) |
+
+- **The gains hold.** Every built list beats its original with both other pilots, each with a range above zero.
+  M1's networks keep nearly all of the gain and the heuristic about four fifths.
+- **So the gain is not one network's habit.** M1's networks were trained the same way on the same lists and could
+  share the retrained networks' habits. The heuristic shares nothing with them but the game.
+- **It is still a gain for weak pilots.** All three play far below a good human, and the cards cut are ones a good
+  human uses well. The built lists are better for players who cannot use a Book of Moon; nothing here says they are
+  better lists.
 
 ## What follows for the design
 
@@ -257,7 +283,7 @@ another pilot is not measured here.
      undamaged lists; more than one has not.
 6. **Transfer.** A built list's gain is also measured with a pilot that took no part in building it: M1's networks,
    and the heuristic. A gain that vanishes there is the pilot's habit, not the deck's strength, and is reported as
-   such.
+   such. For the eight lists built so far the gains held with both.
 7. **Exit test,** to be fixed in a protocol before its games:
    - *Recover:* the builder is handed damaged versions of known lists and a fixed budget; its output must score
      close to the undamaged list on fresh seeds. The proposer is denied the original and every list near it, and
@@ -299,10 +325,15 @@ python tools/edison/deckbuilder/screen_factors.py analyze
 python tools/edison/deckbuilder/screen_factors.py confirm --workers 15
 ```
 
-The last four again with `--level 0` and with `--level d3` give the sixth study.
+The last four again with `--level 0` and with `--level d3` give the sixth study. The seventh:
+
+```
+python tools/edison/deckbuilder/transfer.py run --workers 15
+python tools/edison/deckbuilder/transfer.py analyze
+```
 
 Sensitivity seeds are 89800000 to 89803527; the held-card study replays them and the screening study's repaired
 lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89831343 for
 the first form, 89840000 to 89842687 for the second, 89850000 to 89852687 from vanilla damage and 89860000 to
-89862687 from the undamaged lists. Large output is in
+89862687 from the undamaged lists. The transfer study uses 89870000 to 89879071. Large output is in
 `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
