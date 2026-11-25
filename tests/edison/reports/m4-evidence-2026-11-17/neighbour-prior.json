@@ -1,0 +1,56 @@
+{
+ "all lists": {
+  "d3": {
+   "median_rank_of_best_true_repair": 0,
+   "lists_with_a_true_repair_in_top_16": 19,
+   "lists_whose_top_swap_is_a_true_repair": 13,
+   "share_of_top_16_that_cut_a_planted_card": 0.762,
+   "share_of_top_16_that_add_an_original_card": 0.232,
+   "mean_overlap_with_nearest_list": 36.9
+  },
+  "k3": {
+   "median_rank_of_best_true_repair": 0,
+   "lists_with_a_true_repair_in_top_16": 16,
+   "lists_whose_top_swap_is_a_true_repair": 11,
+   "share_of_top_16_that_cut_a_planted_card": 0.494,
+   "share_of_top_16_that_add_an_original_card": 0.565,
+   "mean_overlap_with_nearest_list": 36.9
+  }
+ },
+ "no list within 3 cards of the original": {
+  "d3": {
+   "median_rank_of_best_true_repair": 0,
+   "lists_with_a_true_repair_in_top_16": 18,
+   "lists_whose_top_swap_is_a_true_repair": 11,
+   "share_of_top_16_that_cut_a_planted_card": 0.682,
+   "share_of_top_16_that_add_an_original_card": 0.217,
+   "mean_overlap_with_nearest_list": 32.5
+  },
+  "k3": {
+   "median_rank_of_best_true_repair": 7,
+   "lists_with_a_true_repair_in_top_16": 14,
+   "lists_whose_top_swap_is_a_true_repair": 4,
+   "share_of_top_16_that_cut_a_planted_card": 0.39,
+   "share_of_top_16_that_add_an_original_card": 0.467,
+   "mean_overlap_with_nearest_list": 32.5
+  }
+ },
+ "no list of the original's archetype": {
+  "d3": {
+   "median_rank_of_best_true_repair": 23,
+   "lists_with_a_true_repair_in_top_16": 7,
+   "lists_whose_top_swap_is_a_true_repair": 1,
+   "share_of_top_16_that_cut_a_planted_card": 0.247,
+   "share_of_top_16_that_add_an_original_card": 0.08,
+   "mean_overlap_with_nearest_list": 28.0
+  },
+  "k3": {
+   "median_rank_of_best_true_repair": 299,
+   "lists_with_a_true_repair_in_top_16": 1,
+   "lists_whose_top_swap_is_a_true_repair": 0,
+   "share_of_top_16_that_cut_a_planted_card": 0.092,
+   "share_of_top_16_that_add_an_original_card": 0.074,
+   "mean_overlap_with_nearest_list": 28.0
+  }
+ }
+}

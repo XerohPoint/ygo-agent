@@ -1,0 +1,571 @@
+{
+ "lists": 21,
+ "deals_per_version": 4096,
+ "mean_deals_kept_where_the_list_moves_first": 4096.0,
+ "hand_sizes": [
+  6
+ ],
+ "value_is": "tanh output for the player to move, -1 to 1; half of a change is a change in win probability if the head were exact",
+ "levels": {
+  "d1": {
+   "mean_value_change": -0.0082,
+   "half_of_it_as_win_rate": -0.0041,
+   "measured_win_rate_change": -0.0187,
+   "lists_whose_value_fell": 19,
+   "correlation_with_measured_change_across_lists": 0.566,
+   "standard_error_of_one_lists_value_change": 0.0034
+  },
+  "d3": {
+   "mean_value_change": -0.0245,
+   "half_of_it_as_win_rate": -0.0122,
+   "measured_win_rate_change": -0.0625,
+   "lists_whose_value_fell": 19,
+   "correlation_with_measured_change_across_lists": 0.33,
+   "standard_error_of_one_lists_value_change": 0.0034
+  },
+  "d6": {
+   "mean_value_change": -0.0366,
+   "half_of_it_as_win_rate": -0.0183,
+   "measured_win_rate_change": -0.108,
+   "lists_whose_value_fell": 18,
+   "correlation_with_measured_change_across_lists": 0.517,
+   "standard_error_of_one_lists_value_change": 0.0034
+  },
+  "k3": {
+   "mean_value_change": -0.0047,
+   "half_of_it_as_win_rate": -0.0023,
+   "measured_win_rate_change": -0.0544,
+   "lists_whose_value_fell": 11,
+   "correlation_with_measured_change_across_lists": 0.508,
+   "standard_error_of_one_lists_value_change": 0.0034
+  }
+ },
+ "correlation_of_value_change_with_measured_change_all_versions": 0.596,
+ "undamaged_lists_value_against_measured_score": 0.89,
+ "card_marks": {
+  "d3": {
+   "planted_cards": 42,
+   "planted_among_the_lowest_k_where_k_is_the_number_planted": 0,
+   "planted_among_the_lowest_5": 7,
+   "chance_share_in_lowest_5": 0.192,
+   "mean_mark_of_planted": -0.0382,
+   "mean_mark_of_the_rest": 0.0031,
+   "per_list": {
+    "blackwing": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      6
+     ],
+     "cards": 26,
+     "planted_marks": {
+      "27288416": -0.0383,
+      "60246171": -0.0556
+     }
+    },
+    "frog_monarch": {
+     "planted_ranks_from_the_bottom": [
+      6,
+      9
+     ],
+     "cards": 21,
+     "planted_marks": {
+      "27288416": -0.0061,
+      "60246171": -0.0353
+     }
+    },
+    "g_blackwing": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      7
+     ],
+     "cards": 23,
+     "planted_marks": {
+      "27288416": -0.0323,
+      "60246171": -0.0289
+     }
+    },
+    "g_diva_frog": {
+     "planted_ranks_from_the_bottom": [
+      6,
+      9
+     ],
+     "cards": 27,
+     "planted_marks": {
+      "27288416": -0.0367,
+      "60246171": -0.0531
+     }
+    },
+    "g_diva_hero": {
+     "planted_ranks_from_the_bottom": [
+      7,
+      8
+     ],
+     "cards": 30,
+     "planted_marks": {
+      "27288416": -0.0453,
+      "60246171": -0.0452
+     }
+    },
+    "g_diva_hero_beat": {
+     "planted_ranks_from_the_bottom": [
+      4,
+      6
+     ],
+     "cards": 27,
+     "planted_marks": {
+      "27288416": -0.034,
+      "60246171": -0.0424
+     }
+    },
+    "g_dragon_turbo": {
+     "planted_ranks_from_the_bottom": [
+      10,
+      11
+     ],
+     "cards": 22,
+     "planted_marks": {
+      "27288416": -0.0076,
+      "60246171": -0.019
+     }
+    },
+    "g_frog_monarch": {
+     "planted_ranks_from_the_bottom": [
+      2,
+      11
+     ],
+     "cards": 24,
+     "planted_marks": {
+      "27288416": -0.026,
+      "60246171": -0.0493
+     }
+    },
+    "g_frog_otk": {
+     "planted_ranks_from_the_bottom": [
+      6,
+      9
+     ],
+     "cards": 23,
+     "planted_marks": {
+      "27288416": -0.0117,
+      "60246171": -0.0212
+     }
+    },
+    "g_gigavise": {
+     "planted_ranks_from_the_bottom": [
+      4,
+      5
+     ],
+     "cards": 24,
+     "planted_marks": {
+      "27288416": -0.0305,
+      "60246171": -0.0358
+     }
+    },
+    "g_gladiator_beast": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      6
+     ],
+     "cards": 27,
+     "planted_marks": {
+      "27288416": -0.0274,
+      "60246171": -0.0255
+     }
+    },
+    "g_hero_beat": {
+     "planted_ranks_from_the_bottom": [
+      3,
+      5
+     ],
+     "cards": 26,
+     "planted_marks": {
+      "27288416": -0.0329,
+      "60246171": -0.0315
+     }
+    },
+    "g_hero_frog": {
+     "planted_ranks_from_the_bottom": [
+      7,
+      8
+     ],
+     "cards": 29,
+     "planted_marks": {
+      "27288416": -0.0345,
+      "60246171": -0.0389
+     }
+    },
+    "g_lightsworn": {
+     "planted_ranks_from_the_bottom": [
+      3,
+      4
+     ],
+     "cards": 31,
+     "planted_marks": {
+      "27288416": -0.0593,
+      "60246171": -0.0674
+     }
+    },
+    "g_lightsworn_fairy": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      7
+     ],
+     "cards": 32,
+     "planted_marks": {
+      "27288416": -0.0437,
+      "60246171": -0.0489
+     }
+    },
+    "g_machina_control": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      7
+     ],
+     "cards": 24,
+     "planted_marks": {
+      "27288416": -0.0439,
+      "60246171": -0.0469
+     }
+    },
+    "g_quickdraw_plant": {
+     "planted_ranks_from_the_bottom": [
+      4,
+      8
+     ],
+     "cards": 28,
+     "planted_marks": {
+      "27288416": -0.0438,
+      "60246171": -0.0512
+     }
+    },
+    "g_vayu_turbo": {
+     "planted_ranks_from_the_bottom": [
+      6,
+      7
+     ],
+     "cards": 30,
+     "planted_marks": {
+      "27288416": -0.0513,
+      "60246171": -0.0525
+     }
+    },
+    "g_vayu_turbo_ddev08": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      7
+     ],
+     "cards": 28,
+     "planted_marks": {
+      "27288416": -0.0534,
+      "60246171": -0.0473
+     }
+    },
+    "g_zombie_teledad": {
+     "planted_ranks_from_the_bottom": [
+      8,
+      9
+     ],
+     "cards": 27,
+     "planted_marks": {
+      "27288416": -0.029,
+      "60246171": -0.0303
+     }
+    },
+    "machina_gadget": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      7
+     ],
+     "cards": 24,
+     "planted_marks": {
+      "27288416": -0.0418,
+      "60246171": -0.0497
+     }
+    }
+   }
+  },
+  "k3": {
+   "planted_cards": 63,
+   "planted_among_the_lowest_k_where_k_is_the_number_planted": 5,
+   "planted_among_the_lowest_5": 9,
+   "chance_share_in_lowest_5": 0.185,
+   "mean_mark_of_planted": 0.0011,
+   "mean_mark_of_the_rest": -0.0001,
+   "per_list": {
+    "blackwing": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      6,
+      14
+     ],
+     "cards": 27,
+     "planted_marks": {
+      "2420921": 0.0076,
+      "33846209": -0.0414,
+      "68005187": -0.0533
+     }
+    },
+    "frog_monarch": {
+     "planted_ranks_from_the_bottom": [
+      6,
+      15,
+      16
+     ],
+     "cards": 22,
+     "planted_marks": {
+      "7183277": 0.0377,
+      "42463414": 0.0374,
+      "93369354": -0.0365
+     }
+    },
+    "g_blackwing": {
+     "planted_ranks_from_the_bottom": [
+      4,
+      11,
+      17
+     ],
+     "cards": 24,
+     "planted_marks": {
+      "612115": 0.004,
+      "6540606": -0.0922,
+      "14536035": 0.0517
+     }
+    },
+    "g_diva_frog": {
+     "planted_ranks_from_the_bottom": [
+      3,
+      18,
+      23
+     ],
+     "cards": 28,
+     "planted_marks": {
+      "28985331": 0.0655,
+      "45247637": 0.0297,
+      "96216229": -0.0894
+     }
+    },
+    "g_diva_hero": {
+     "planted_ranks_from_the_bottom": [
+      7,
+      11,
+      21
+     ],
+     "cards": 31,
+     "planted_marks": {
+      "7572887": 0.0368,
+      "28529976": -0.0149,
+      "52105192": -0.0473
+     }
+    },
+    "g_diva_hero_beat": {
+     "planted_ranks_from_the_bottom": [
+      6,
+      8,
+      12
+     ],
+     "cards": 28,
+     "planted_marks": {
+      "5975022": -0.0261,
+      "20932152": -0.0148,
+      "47297616": 0.0002
+     }
+    },
+    "g_dragon_turbo": {
+     "planted_ranks_from_the_bottom": [
+      9,
+      11,
+      21
+     ],
+     "cards": 23,
+     "planted_marks": {
+      "16255442": -0.0202,
+      "26205777": 0.1292,
+      "70368879": -0.0285
+     }
+    },
+    "g_frog_monarch": {
+     "planted_ranks_from_the_bottom": [
+      3,
+      13,
+      22
+     ],
+     "cards": 25,
+     "planted_marks": {
+      "7736719": -0.0196,
+      "11819616": -0.0516,
+      "42940404": 0.1299
+     }
+    },
+    "g_frog_otk": {
+     "planted_ranks_from_the_bottom": [
+      0,
+      18,
+      22
+     ],
+     "cards": 24,
+     "planted_marks": {
+      "27770341": -0.0624,
+      "37412656": 0.0495,
+      "91133740": 0.0124
+     }
+    },
+    "g_gigavise": {
+     "planted_ranks_from_the_bottom": [
+      16,
+      19,
+      24
+     ],
+     "cards": 25,
+     "planted_marks": {
+      "213326": 0.0456,
+      "9418534": 0.031,
+      "96235275": 0.1553
+     }
+    },
+    "g_gladiator_beast": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      22,
+      25
+     ],
+     "cards": 28,
+     "planted_marks": {
+      "36361633": -0.0334,
+      "71413901": 0.0634,
+      "78868119": 0.0325
+     }
+    },
+    "g_hero_beat": {
+     "planted_ranks_from_the_bottom": [
+      1,
+      6,
+      14
+     ],
+     "cards": 27,
+     "planted_marks": {
+      "6540606": -0.0872,
+      "20663556": 0.012,
+      "47297616": -0.0131
+     }
+    },
+    "g_hero_frog": {
+     "planted_ranks_from_the_bottom": [
+      7,
+      12,
+      24
+     ],
+     "cards": 30,
+     "planted_marks": {
+      "35027493": -0.0424,
+      "45247637": -0.0078,
+      "77527210": 0.057
+     }
+    },
+    "g_lightsworn": {
+     "planted_ranks_from_the_bottom": [
+      0,
+      2,
+      24
+     ],
+     "cards": 32,
+     "planted_marks": {
+      "26205777": 0.0567,
+      "27770341": -0.1324,
+      "98045062": -0.1569
+     }
+    },
+    "g_lightsworn_fairy": {
+     "planted_ranks_from_the_bottom": [
+      9,
+      12,
+      20
+     ],
+     "cards": 33,
+     "planted_marks": {
+      "24508238": -0.014,
+      "63356631": -0.0251,
+      "71413901": 0.008
+     }
+    },
+    "g_machina_control": {
+     "planted_ranks_from_the_bottom": [
+      2,
+      4,
+      6
+     ],
+     "cards": 25,
+     "planted_marks": {
+      "5562461": -0.0758,
+      "37576645": -0.0508,
+      "53567095": -0.0997
+     }
+    },
+    "g_quickdraw_plant": {
+     "planted_ranks_from_the_bottom": [
+      9,
+      13,
+      27
+     ],
+     "cards": 29,
+     "planted_marks": {
+      "2420921": -0.0055,
+      "28529976": -0.028,
+      "58054262": 0.1339
+     }
+    },
+    "g_vayu_turbo": {
+     "planted_ranks_from_the_bottom": [
+      9,
+      15,
+      29
+     ],
+     "cards": 31,
+     "planted_marks": {
+      "7736719": -0.0275,
+      "83965310": 0.136,
+      "89312388": 0.0037
+     }
+    },
+    "g_vayu_turbo_ddev08": {
+     "planted_ranks_from_the_bottom": [
+      18,
+      19,
+      24
+     ],
+     "cards": 29,
+     "planted_marks": {
+      "7572887": 0.0169,
+      "37195861": 0.024,
+      "77527210": 0.0566
+     }
+    },
+    "g_zombie_teledad": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      9,
+      20
+     ],
+     "cards": 28,
+     "planted_marks": {
+      "47297616": 0.056,
+      "60082869": -0.0686,
+      "66788016": -0.0283
+     }
+    },
+    "machina_gadget": {
+     "planted_ranks_from_the_bottom": [
+      5,
+      21,
+      22
+     ],
+     "cards": 25,
+     "planted_marks": {
+      "5220687": 0.0722,
+      "58820853": 0.0692,
+      "60082869": -0.0578
+     }
+    }
+   }
+  }
+ }
+}

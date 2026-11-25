@@ -8,8 +8,9 @@ recovers or beats known-good lists on fresh seeds, with every generated deck pas
 
 ## What the evidence says
 
-Two studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
-second played 105,840 new games on development seeds. Scripts are in `tools/edison/deckbuilder/` and summaries in
+Three studies. The first reads the 1.25 million held-out games [M3 Stage B](edison-heldout.md) already played. The
+second played 105,840 new games on development seeds. The third asks what, short of playing every candidate, can
+tell which card in a deck is wrong. Scripts are in `tools/edison/deckbuilder/` and summaries in
 [`tests/edison/reports/m4-evidence-2026-11-17/`](../tests/edison/reports/m4-evidence-2026-11-17/).
 
 ### From the Stage B games: 747 builds against the heuristic
@@ -52,6 +53,36 @@ strongest are Machina Control (69.3%), Diva Hero Beat (65.8%) and Hero Beat (61.
 (31.4%), Frog OTK (32.0%) and Dragon Turbo (34.9%). Blackwing and Vayu Turbo, the most played archetypes in published
 replays, sit between 44% and 55%. That ordering is the pilot-dependence above, seen from the other side.
 
+### What finds the wrong card cheaply?
+
+The damaged lists make a test with a known answer: the 3-vanilla lists hold two planted cards each (42 in all) and
+the 3-known-card lists hold three (63). A signal is useful if it puts planted cards at the bottom of a list's cards,
+or ranks the swap that undoes the damage near the top of the roughly 4,000 single-copy swaps a list allows.
+
+| Signal | Cost | Vanilla lists | Known-card lists |
+| --- | --- | --- | --- |
+| Card-count model fit on the Stage B games | none | The undoing swap's median rank is 785. In no list is it in the top 16 | Median rank 330; top 16 in 3 of 21 lists |
+| Win rate in games where the pilot held the card, minus the rest, at 1,008 games a list | the list's own games | 15 of 42 planted cards among the five lowest marks; chance is 8 | 19 of 63; chance is 12 |
+| The networks' value of the opening hand, 4,096 deals a list, regressed on the hand's cards | no game | 7 of 42 among the five lowest; chance is 8 | 9 of 63; chance is 12 |
+| Nearest placed lists: the 20 corpus lists sharing most Main Deck cards, and what they play that the list does not | none | An undoing swap in the top 16 in 18 of 21 lists, and ranked first in 11 | Top 16 in 14 of 21, first in 4 |
+
+The last row leaves out every corpus list within 3 cards of the undamaged original. With the whole archetype left
+out instead, it falls to 7 and 1 of 21.
+
+- **The roadmap's fast surrogate does not exist at the level of one card.** The card-count model predicts whole lists
+  well (correlation 0.94 with the 21 lists' network-against-network scores) but gives an unseen card the average
+  card's value and knows nothing of what belongs with what.
+- **The value head sees a blank and misses a misfit.** Mean opening value falls with the vanillas, by about a fifth of
+  the measured fall in win rate, and does not move for the known-card swaps (−0.2 points against a measured −5.4).
+- **Held-card win rates carry a real but faint signal**: planted cards average 5.7 points below the rest, under
+  noise of 3 to 4 points a card. More games would sharpen it; it is free with any games played.
+- **How people build the archetype is by far the best proposer**, and it is not a measurement. It says what to try;
+  only play says whether the try was good.
+
+One of the 42,336 games replayed for the held-card study ended differently from the sensitivity study's (176
+decisions against 122, a different winner). The two loops evaluate the network one decision at a time and in batches.
+The cause was not traced.
+
 ## What follows for the design
 
 1. **The score.** A deck's game-1 win rate when a retrained network pilots it against the field, with the same
@@ -66,12 +97,17 @@ replays, sit between 44% and 55%. That ordering is the pilot-dependence above, s
 4. **Stage 2 widens the pilot before the pool.** The corpus's placed lists play 581 cards. Training on those lists
    would make them all known, and is the route to a builder over the cards people play. It is a training experiment
    of its own, and M5 needs the same wider pilot.
-5. **Search.** A surrogate on card counts ranks single-copy swaps; successive halving then spends games on the best
-   of them against the current list on shared seeds (168, then 504, then about 2,000 games). The surrogate is refit as
-   evaluations accumulate.
+5. **Search.** Proposals come from the nearest placed lists, with held-card win rates as a second opinion on what
+   to cut. Play then screens them and confirms the winners:
+   - *Screen many swaps at once.* The damage was close to additive (one copy −1.9, three −6.3, six −10.8), so versions
+     of a list that each carry a random handful of the proposed swaps can be played and the score regressed on which
+     swaps each carried. That estimates every swap from every game, where one-at-a-time comparison spends 2,000
+     games a side on each. This is the plan's main untested step.
+   - *Confirm* the swaps that screen well against the current list on shared seeds, then again on fresh ones.
 6. **Exit test,** to be fixed in a protocol before its games:
    - *Recover:* the builder is handed damaged versions of known lists and a fixed budget; its output must score
-     close to the undamaged list on fresh seeds.
+     close to the undamaged list on fresh seeds. The proposer is denied the original and every list near it, and
+     the result with the whole archetype denied is reported beside it.
    - *Beat:* started from undamaged lists, its output must not be worse on fresh seeds, and the number that improve
      with a range above zero is reported.
    - *Legal:* every output passes production's deck check. That check refused a deck with 40 copies of one card and
@@ -80,6 +116,7 @@ replays, sit between 44% and 55%. That ordering is the pilot-dependence above, s
 ## What this will not be
 
 - A ranking of decks for people. Scores are in the network's hands against the network.
+- A builder that invents. Its proposals come from how people already build an archetype; play prunes and orders them.
 - A view of the format beyond the field it is given.
 - Anything about Side Decks or matches, which is M5.
 - In stage 1, a builder over cards no training list plays.
@@ -92,6 +129,13 @@ python tools/edison/deckbuilder/evidence.py analyze
 python tools/edison/deckbuilder/sensitivity.py build
 python tools/edison/deckbuilder/sensitivity.py run --workers 15
 python tools/edison/deckbuilder/sensitivity.py analyze
+python tools/edison/deckbuilder/prior_card_counts.py
+python tools/edison/deckbuilder/attribution.py run --workers 15
+python tools/edison/deckbuilder/attribution.py analyze
+python tools/edison/deckbuilder/critic.py run --workers 12
+python tools/edison/deckbuilder/critic.py analyze
+python tools/edison/deckbuilder/prior_neighbours.py
 ```
 
-Sensitivity seeds are 89800000 to 89803527. Large output is in `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
+Sensitivity seeds are 89800000 to 89803527, and the held-card study replays them. The value study deals from
+89820000. Large output is in `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.

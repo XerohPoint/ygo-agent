@@ -1,0 +1,57 @@
+{
+ "fit_on": "747 held-out builds' network-against-heuristic scores, Main Deck card counts",
+ "by_lambda": {
+  "3": {
+   "undamaged_lists_pred_vs_measured_r": 0.942,
+   "predicted_mean_change": {
+    "d1": -0.0019,
+    "d3": -0.0057,
+    "d6": -0.0084,
+    "k3": -0.0038
+   },
+   "change_pred_vs_measured_r_all_levels": 0.278,
+   "k3_change_pred_vs_measured_r": 0.297
+  },
+  "10": {
+   "undamaged_lists_pred_vs_measured_r": 0.936,
+   "predicted_mean_change": {
+    "d1": -0.0018,
+    "d3": -0.0058,
+    "d6": -0.01,
+    "k3": -0.005
+   },
+   "change_pred_vs_measured_r_all_levels": 0.34,
+   "k3_change_pred_vs_measured_r": 0.359
+  },
+  "30": {
+   "undamaged_lists_pred_vs_measured_r": 0.926,
+   "predicted_mean_change": {
+    "d1": -0.0017,
+    "d3": -0.0059,
+    "d6": -0.0112,
+    "k3": -0.0058
+   },
+   "change_pred_vs_measured_r_all_levels": 0.398,
+   "k3_change_pred_vs_measured_r": 0.426
+  }
+ },
+ "swap_ranking_at_lambda_10": {
+  "d3": {
+   "median_rank_of_best_true_repair": 785,
+   "lists_with_a_true_repair_in_top_16": 0,
+   "lists": 21,
+   "share_of_top_16_that_cut_a_planted_card": 0.0
+  },
+  "k3": {
+   "median_rank_of_best_true_repair": 330,
+   "lists_with_a_true_repair_in_top_16": 3,
+   "lists": 21,
+   "share_of_top_16_that_cut_a_planted_card": 0.247
+  }
+ },
+ "coefficient_of_the_planted_vanillas": [
+  0.0,
+  0.0
+ ],
+ "coefficient_sd_over_seen_cards": 0.0064
+}
