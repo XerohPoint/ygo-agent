@@ -191,5 +191,5 @@ python tools/edison/deckbuilder/screen.py confirm --workers 15
 ```
 
 Sensitivity seeds are 89800000 to 89803527; the held-card study replays them and the screening study's repaired
-lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89835375. Large
+lists are scored on them. The value study deals from 89820000. Screening seeds are 89830000 to 89831343. Large
 output is in `/home/mada/ygo-agent/build/edison-m4-2026-11-17/`.
