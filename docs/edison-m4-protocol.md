@@ -1,9 +1,9 @@
 # M4 exit protocol: does the builder recover and not harm known lists?
 
-**Draft, November 25, 2026. Not frozen, and no game of this test has been played.** Two things are still open and
-are marked **OPEN**: the budget, and whether the archetype-denied arm is played. When they are settled
-this file and the runner are hashed into a manifest before the first game, as in [M2](edison-m2-protocol.md) and
-[M3](edison-m3b-protocol.md).
+**Frozen November 26, 2026, before any game of this test.** This file, the runner and everything the test runs are
+hashed in [`m4-exit-manifest.json`](../tools/edison/deckbuilder/m4-exit-manifest.json), as in
+[M2](edison-m2-protocol.md) and [M3](edison-m3b-protocol.md). The owner settled the two things the draft left open on
+November 26: the budget is approved, and the archetype-denied arm is not played.
 
 M4's exit, from [the roadmap](edison-roadmap.md): a search over legal decks, scored by playing the gauntlet, that
 recovers or beats known-good lists on fresh seeds, with every generated deck passing production legality. The evidence
@@ -109,8 +109,8 @@ Reported beside the verdict whatever it is, and not part of it:
 - **Transfer.** O, R and U with M1's networks and with the heuristic on both sides, 1,008 games a deck and pilot,
   78,624 games. A gain that vanishes here is the pilot's habit and is said to be.
 - **Archetype denied.** With every placed list of the list's own archetype denied to the proposer, how many planted
-  cards it still offers as cuts and how many replaced cards as adds. No games. **OPEN:** whether to also play the
-  Recover arm under that denial, about 8 hours more.
+  cards it still offers as cuts and how many replaced cards as adds. No games: the Recover arm is not played under
+  that denial, which would have cost about 8 hours more.
 
 ## Seeds
 
@@ -145,8 +145,8 @@ At the measured 27 games a second on 15 workers:
 | Final evaluation | 157,248 | 1.6 |
 | Transfer | 78,624 | 0.8 |
 
-**OPEN: the budget.** About 23 hours at full use of the machine, less for every build that finishes in one round.
-It can be paused and resumed at any cell.
+**The budget, approved by the owner on November 26:** about 23 hours at full use of the machine, less for every
+build that finishes in one round. It can be paused and resumed at any cell.
 
 ## Before freezing
 
@@ -165,7 +165,7 @@ It can be paused and resumed at any cell.
    first play; a missing transfer cell left the verdict standing.
 4. **Done without creating the test's state.** Each of the 26 starts passes production legality and gets eight cuts
    and eight adds.
-5. Settle the open items, create the starts, hash this file, the runner and everything the test runs into
+5. With the open items settled: create the starts, hash this file, the runner and everything the test runs into
    `m4-exit-manifest.json`, commit it alone, and only then play. The runner checks the manifest before every batch
    of games and before the analysis.
 
