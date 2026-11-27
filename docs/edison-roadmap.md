@@ -181,6 +181,17 @@ by production legality validation. **Started November 17, 2026** with [evidence 
 network-against-network play sees one bad card as about two points, a deck's score depends heavily on its pilot, and
 stage 1 searches only the 225 cards the networks know.
 
+**Exit met by [predeclared rule](edison-m4-protocol.md), November 26, 2026**, for stage 1. On 13 training lists no
+study had touched, with fresh seeds and 3,024 games a deck, [the builder](edison-deckbuilder.md#the-exit-test-met-november-26-2026)
+gained 10.0 points (7.0 to 13.0) from lists with three planted cards, ended 6.5 points (4.4 to 8.5) above the
+originals, and from undamaged lists gained 7.0 (5.2 to 8.8) with no list made worse. All 2,674 decks it wrote passed
+production legality. The gains hold at about 5 to 6 points with M1's networks and with the heuristic. A recount
+with separate code agrees. The surrogate and successive halving sketched above were replaced, on the evidence, by a
+proposer that reads placed lists and a factor screen. What it does not show: the builder cuts cards these weak
+pilots use badly, such as Book of Moon and Solemn Judgment, so the built lists are better for this pilot and not
+shown to be better for a person. Stage 2, cards outside the 225 the networks know, needs a wider pilot and is not
+started.
+
 ### M5 — Side-deck advisor
 
 Best-of-three support with Side swaps, inference of the opponent's deck from cards

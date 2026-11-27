@@ -1,7 +1,9 @@
 # Edison deck builder (M4)
 
-Started November 17, 2026. **Nothing here is a test result.** This file holds the evidence gathered before any
-builder exists, and the plan it leads to. The exit test will get its own protocol, fixed before its games.
+Started November 17, 2026. This file holds the evidence gathered before any builder existed, the plan it led to,
+and at the end [the exit test's result](#the-exit-test-met-november-26-2026): **M4's exit is met.** Everything
+before that section is development evidence, not a test result. The exit test was fixed in
+[its own protocol](edison-m4-protocol.md) before its games.
 
 M4's exit, from [the roadmap](edison-roadmap.md): a search over legal decks, scored by playing the gauntlet, that
 recovers or beats known-good lists on fresh seeds, with every generated deck passing production legality.
@@ -347,7 +349,7 @@ round figure for that comparison. Development seeds, and the same eight lists as
 6. **Transfer.** A built list's gain is also measured with a pilot that took no part in building it: M1's networks,
    and the heuristic. A gain that vanishes there is the pilot's habit, not the deck's strength, and is reported as
    such. For the eight lists built so far the gains held with both.
-7. **Exit test,** to be fixed in a protocol before its games:
+7. **Exit test,** fixed in [a protocol](edison-m4-protocol.md) before its games and since played:
    - *Recover:* the builder is handed damaged versions of known lists and a fixed budget; its output must score
      close to the undamaged list on fresh seeds. The proposer is denied the original and every list near it, and
      the result with the whole archetype denied is reported beside it.
@@ -355,6 +357,102 @@ round figure for that comparison. Development seeds, and the same eight lists as
      with a range above zero is reported.
    - *Legal:* every output passes production's deck check. That check refused a deck with 40 copies of one card and
      a 30-card deck, and passed all 84 damaged lists.
+
+## The exit test: met, November 26, 2026
+
+**`M4_EXIT_MET`, on all four lines of the [frozen protocol](edison-m4-protocol.md).** The builder was handed 13
+training lists no study had touched, each once with three planted cards and once as published, and stopped after at
+most two rounds. Then each list's original **O**, damaged version **D**, list built from the damaged version **R** and
+list built from the original **U** played 3,024 games on seeds nothing had read. Pilot: the retrained Stage B
+networks on both sides. These are win rates between weak pilots, and say nothing about human play.
+
+| Line | Rule | Result | |
+| --- | --- | --- | --- |
+| Repairs | range of mean R − D wholly above zero | +10.0 points (7.0 to 13.0) | met |
+| Recovers | lower end of mean R − O above −2.0 | +6.5 points (4.4 to 8.5) | met |
+| Does no harm | lower end of mean U − O above −1.0, and at most one list below its original | +7.0 points (5.2 to 8.8); no list below | met |
+| Legal | every deck passes production's deck check | 2,674 decks checked, none refused | met |
+
+Means are over the 13 lists, with ranges by Student's t. No cell was void and none was replayed: 2,215,584 games in
+all. The run was stopped and resumed twice at the owner's request and played 70 minutes on 4 workers; a cell's
+seeds do not depend on the worker count, and the 19 cells in flight at a stop were replayed on their own seeds. The report is
+[`m4-exit.json`](../tests/edison/reports/m4-exit/m4-exit.json), and the built lists are beside it.
+
+| List | O | D | R | U | R − D | R − O | U − O |
+| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| `frog_monarch` | 55.0 | 46.9 | 57.6 | 59.0 | +10.8 (9.0 to 12.6) | +2.6 (0.6 to 4.7) | +4.0 (2.2 to 5.9) |
+| `g_diva_frog` | 40.6 | 38.8 | 50.4 | 51.1 | +11.5 (9.4 to 13.6) | +9.7 (7.5 to 11.8) | +10.4 (8.8 to 12.2) |
+| `g_diva_hero` | 40.9 | 40.4 | 47.1 | 46.0 | +6.7 (4.8 to 8.6) | +6.2 (3.6 to 8.8) | +5.1 (3.2 to 7.0) |
+| `g_dragon_turbo` | 35.7 | 36.3 | 38.8 | 40.7 | +2.5 (1.4 to 3.5) | +3.1 (1.5 to 4.8) | +5.0 (3.3 to 6.6) |
+| `g_frog_otk` | 29.4 | 28.4 | 38.6 | 36.1 | +10.2 (8.2 to 12.2) | +9.2 (7.4 to 10.8) | +6.8 (5.4 to 8.0) |
+| `g_gigavise` | 47.3 | 43.5 | 50.5 | 54.0 | +7.0 (4.8 to 9.1) | +3.2 (1.3 to 5.1) | +6.7 (4.9 to 8.5) |
+| `g_hero_beat` | 61.1 | 60.5 | 65.0 | 65.5 | +4.5 (2.2 to 6.9) | +4.0 (1.9 to 5.9) | +4.4 (2.7 to 6.2) |
+| `g_lightsworn` | 58.4 | 50.7 | 59.1 | 62.5 | +8.4 (6.6 to 10.4) | +0.7 (−0.9 to 2.4) | +4.2 (2.5 to 5.8) |
+| `g_lightsworn_fairy` | 54.8 | 48.4 | 64.4 | 63.4 | +16.0 (13.8 to 18.1) | +9.6 (7.5 to 11.5) | +8.5 (6.5 to 10.5) |
+| `g_quickdraw_plant` | 51.0 | 45.1 | 60.4 | 59.7 | +15.3 (13.6 to 17.3) | +9.4 (7.0 to 11.8) | +8.7 (6.6 to 10.7) |
+| `g_vayu_turbo_ddev08` | 54.6 | 44.9 | 63.1 | 66.8 | +18.2 (15.7 to 20.7) | +8.5 (5.9 to 10.9) | +12.2 (9.7 to 14.6) |
+| `g_zombie_teledad` | 43.9 | 40.5 | 55.3 | 55.6 | +14.8 (13.0 to 16.6) | +11.4 (9.5 to 13.4) | +11.7 (9.4 to 13.9) |
+| `machina_gadget` | 57.1 | 59.0 | 63.4 | 60.7 | +4.4 (3.1 to 5.7) | +6.3 (4.4 to 8.1) | +3.5 (1.8 to 5.3) |
+
+Scores in percent, differences in points, each list's range from resampling its 42 cells. R beats D for all 13
+lists, R beats O for 12 with `g_lightsworn` level, and U beats O for all 13.
+
+### Readings, not part of the verdict
+
+- **The builder did more than repair, and the damage was mild.** Three planted cards cost 3.6 points on average
+  (1.3 to 5.8), and the builder gained 10.0 from the damaged lists. For five lists the damage did not clearly hurt,
+  and `machina_gadget` scored 1.8 points higher damaged (0.0 to 3.7). Two of those draws took Heavy Storm out,
+  a card these networks use badly. Most of what line 1 measures is the builder improving a list for this pilot,
+  which the Undamaged arm shows directly.
+- **It did not find every planted card.** Of 39 planted cards the proposer offered 36 as cuts, screening picked 24,
+  and 22 are gone from the built lists; 17 remain. Three lists lost all three, and `machina_gadget` kept all three.
+  The built lists still beat their originals because other swaps gained more than the remaining planted cards cost.
+  R ends 4.1 Main Deck cards from its original on average, U 2.9.
+- **Screened estimates overstate, confirmation does not.** Over the rounds that were kept, the screened estimates
+  sum to 12.3 points a list in the Recover arm, confirmation said 9.9 and the final evaluation 10.0; in the Undamaged
+  arm 9.1, 6.9 and 7.0. Tripling the confirmation games did what it was for.
+- **Two rounds do not exhaust it.** Every one of the 26 first rounds was kept. Of the 26 second rounds, 24 picked a
+  change and 19 were kept, worth 3.6 points each in the Recover arm and 2.6 in the Undamaged arm. Those 19 builds
+  were stopped by the cap while still improving.
+- **The changes are again reactive cards out, bodies in.** In the Undamaged arm, where no cut is a planted card, the
+  commonest cuts were Dust Tornado (3 lists), then Trap Dustshoot, Solemn Judgment, Book of Moon and Call of the
+  Haunted (2 lists each). The commonest adds were Gorz the Emissary of Darkness (5 lists) and Caius the Shadow
+  Monarch (3). Across both arms Gorz went into 12 of the 26 builds, and 9 copies of Caius were added. A good player
+  would not make several of these cuts; the pilot does not get from those cards what a person does.
+- **Transfer: the gains hold for pilots that took no part.** At 1,008 games a deck and pilot, with M1's networks on
+  both sides R − O is +5.6 points (2.3 to 8.8) and U − O +6.0 (3.8 to 8.3). With the heuristic on both sides R − O is
+  +5.6 (3.4 to 7.7) and U − O +4.8 (2.8 to 6.8). No list is below its original with a range under zero for either
+  pilot. All three pilots are weak in the same direction, so this does not show the lists are better for a person.
+- **Archetype denied, no games.** As tested, the first-round proposer offered 35 of the 39 planted cards as cuts and
+  25 of the 39 replaced cards as adds. With every placed list of the list's own archetype denied it would offer 24
+  and 16, and for `g_dragon_turbo`, `g_gigavise` and `machina_gadget` none of the planted cards. The builder leans
+  on people's lists of the same archetype; how much it would recover without them was not played.
+
+### Independent recount
+
+Two recounts read the final journal with code that shares nothing with the runner: one by the lead, one by a
+Sonnet subagent that was not shown the runner or the report. Both reproduce all four arm means and their ranges to
+four places, every list's four scores and differences, and lines 1 to 3. Each list's resampled range moves in the
+fourth place with the random draw, which changes one count: the subagent's range for `machina_gadget` damaged against
+original starts just below zero where the report's starts just above. No verdict line is near its bar.
+
+The recounts also confirm 6,552 results of 24 games each, all passing, no key twice, seeds 90700000 to 90706551, and
+one set of 24 seeds for every deck, seat and network of a pairing. The lead's recount further checked that the ten
+journals of the test use ten separate seed ranges inside the declared blocks, and that every built list is its start
+with the kept cuts out and the kept adds in.
+
+The subagent asked whether a 7-point gain from undamaged lists could come from the builder having met the same
+opponents and networks in building. It did meet them: the score is defined against this field with these networks,
+as the protocol says, and fresh seeds guard only against keeping a lucky draw. The transfer reading is the check
+on the pilot. A different field was not tested.
+
+### What the exit does and does not show
+
+Stage 1 of the builder works as designed on lists it had not seen: it repairs, it does not harm, it writes legal
+decks, and its gains survive fresh seeds and two other pilots. It does not show that the built lists are better
+decks. The builder optimises for its pilot, and this pilot undervalues cards that need timing. A stronger pilot is
+the lever, not more builder rounds. It also covers only the 225 cards the networks know; cards outside them are
+stage 2 and need a wider pilot, which [M5](edison-roadmap.md) needs too.
 
 ## What this will not be
 

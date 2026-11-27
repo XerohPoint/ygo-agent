@@ -25,8 +25,15 @@ The goal is three tools for the Edison format (the March 2010 list), in this ord
 was not shown to help. `edison` was pushed to `origin/edison` at `90d8a69` on November 16 with the owner's approval.
 The Stage B search check ran too (+30.5 points over the bare network); `edison_search` now loads code list v2 with
 `--code-list v2`, and the r5 binary is `1ab4aac9`. M4 started on November 17: evidence and plan are in
-[edison-deckbuilder.md](edison-deckbuilder.md), and it builds on the retrained networks. The rest of this section is
-as written on November 12.
+[edison-deckbuilder.md](edison-deckbuilder.md), and it builds on the retrained networks.
+
+**Update, November 26, 2026.** M4's exit is met for stage 1 by its [frozen protocol](edison-m4-protocol.md): on 13
+untouched training lists the builder repaired planted damage (+10.0 points), ended above the originals (+6.5) and
+improved undamaged lists (+7.0) with every deck legal; the report is in
+[edison-deckbuilder.md](edison-deckbuilder.md#the-exit-test-met-november-26-2026). The built lists suit these weak
+pilots and are not shown to be better for a person. Stage 2 of the builder (cards outside the 225 the networks know)
+and M5 both need a wider pilot, which is the next piece of work. The rest of this section is as written on
+November 12.
 
 - **Branch:** `edison` at `e21b7cd`. It was pushed to `origin/edison` (the owner's fork on GitHub) on November 11. The
   working tree is clean apart from the untracked `.claude/`. `main` is the upstream project; do not build on it.
