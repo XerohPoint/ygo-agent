@@ -32,8 +32,14 @@ untouched training lists the builder repaired planted damage (+10.0 points), end
 improved undamaged lists (+7.0) with every deck legal; the report is in
 [edison-deckbuilder.md](edison-deckbuilder.md#the-exit-test-met-november-26-2026). The built lists suit these weak
 pilots and are not shown to be better for a person. Stage 2 of the builder (cards outside the 225 the networks know)
-and M5 both need a wider pilot, which is the next piece of work. The rest of this section is as written on
-November 12.
+and M5 both need a wider pilot, which is the next piece of work.
+
+**Update, December 2, 2026.** The owner asked whether training the networks on search results is worth building
+into a loop. The pilot's verdict by its predeclared rule is NO_GO: 53.1% (51.5 to 54.6) against the parent networks
+without search, bar 55%, with a real gain of +3.7 points against the other networks. Report, diagnosis and what a
+second attempt would change are in [edison-distill.md](edison-distill.md); a second attempt is the owner's decision
+and needs new final seeds (this one used 93000000 to 93999999). The wider pilot is still the next piece of roadmap
+work. The rest of this section is as written on November 12.
 
 - **Branch:** `edison` at `e21b7cd`. It was pushed to `origin/edison` (the owner's fork on GitHub) on November 11. The
   working tree is clean apart from the untracked `.claude/`. `main` is the upstream project; do not build on it.

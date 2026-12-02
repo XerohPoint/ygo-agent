@@ -1,8 +1,12 @@
 # Edison search distillation pilot
 
-Started December 1, 2026. **Nothing here is a result yet.** This file fixes the question, the method and the rule
-before any evaluation game is played. An independent review of the tool on December 1, while the labels were still
-being played, changed the rule and the method in the ways marked *review* below; no evaluation game on the
+**Result, December 2, 2026: NO_GO by the rule below.** Trained on what search chose, the three networks scored 53.1%
+against the networks they started from (95% range 51.5 to 54.6), under the 55% this pilot asked for. The gain is
+real and small: [the result](#the-result-no_go-december-2-2026) is at the end.
+
+Started December 1, 2026. Everything from here to the result is as committed at `7e9d9ae`, before any evaluation
+game: the question, the method and the rule. An independent review of the tool on December 1, while the labels were
+still being played, changed the rule and the method in the ways marked *review* below; no evaluation game on the
 development or final seeds had been played.
 
 ## The question
@@ -156,3 +160,105 @@ $P analyze --block final
 `labels --replay-killed` and `play --replay-killed` play again, once, the games a killed worker left void.
 
 Output is in `/home/mada/ygo-agent/build/edison-distill-2026-12-01/`.
+
+## The result: NO_GO, December 2, 2026
+
+Played on the method as committed, with no change after the development block. Every opponent here is one of these
+networks; none of this is strength against people.
+
+**Labels.** 8,400 search games, none void. Search won 6,622 (78.8%) and left the network's choice on 89,434 of
+563,871 searched decisions (15.9%). All 8,400 replayed byte for byte into rows, none dropped. Layers took about an
+hour each, 9 hours 53 minutes in all.
+
+**Training.** About 170,000 rows a network, 25 minutes for the six runs. Kept epochs: 6, 3 and 7. The direction
+check passed.
+
+**The final block.** 16,464 games, none void, each group started once.
+
+| Without search | Score | 95% range |
+| --- | ---: | --- |
+| Search arm against its parent, three networks | 53.1% | 51.5 to 54.6 |
+| by network: 1702, 1703, 1704 | 54.6%, 53.5%, 51.2% | |
+| Control against its parent | 50.7% | 49.3 to 52.1 |
+| Search arm against the other two sealed networks | 53.7% | 52.5 to 54.9 |
+| its gain there over its parent | +3.7 points | +2.5 to +4.9 |
+
+| Rule line | Holds |
+| --- | --- |
+| 1. Lower end above 55% | No: 51.5% |
+| 2. Each network above 50% | Yes |
+| 3. Control's range wholly below the search arm's | No: they overlap between 51.5% and 52.1% |
+| 4. Gain against the other networks wholly above zero | Yes |
+
+The upper end of the search arm's range, 54.6%, is below 55%: **NO_GO**.
+
+A recount from the game files alone, using no function of the tool, gives the same three scores and ranges that
+differ only in the fourth decimal place, from the resampling.
+
+**The development block,** played first as a full-size rehearsal and read only for faults before the final block
+began, says the same: 53.6% (52.0 to 55.2) against the parent, control 50.0% (48.7 to 51.3), gain against the other
+networks +2.6 points (+1.5 to +3.7).
+
+**With search,** 336 games a row, scored for the searching seat:
+
+| Searching | Against, without search | Final | Development |
+| --- | --- | ---: | ---: |
+| Sealed | Sealed | 82.7% | 81.6% |
+| Search-trained | Sealed | 85.4% | 80.1% |
+| Search-trained | Search-trained | 81.9% | 79.2% |
+| Sealed | Search-trained | 79.5% | 78.9% |
+
+The trained network with search, less the sealed network with search, against the sealed network: +2.7 points
+(−2.4 to +8.0) on the final block and −1.5 (−6.6 to +3.6) on the development block. Nothing is shown either way.
+Search adds as much to the trained network as to the sealed one.
+
+### What it shows
+
+- **Something of search does pass into the network.** Two blocks agree on about 53.5% against the parent. The gain
+  holds against two networks the labels were not answers to, and it is about as large there, so it is not the
+  network learning its parent. The control, trained the same way on its own choices, stays at 50%.
+- **It is a tenth of what search gives.** Search adds about 32 points over the bare network; one round of this
+  recipe keeps about 3. At ten hours of labels a round, that does not carry a loop, which is what the bar asked.
+- **This is a verdict on this recipe at this size.** It does not show that training on search cannot work here.
+
+### Why so little, from the held-out layer
+
+`distill_diag.py` compares the sealed network and both arms on layer 9, which no training read. The three networks
+agree closely; the figures are their ranges.
+
+| On the held-out layer | Control | Search arm |
+| --- | ---: | ---: |
+| Leaves the sealed network's choice, where search stayed | 4.9% to 5.1% | 9.8% to 10.2% |
+| Leaves it, where search departed | 4.0% to 4.2% | 12.4% to 13.6% |
+| Plays search's option, where search departed | 2.2% to 2.5% | 7.4% to 7.9% |
+
+- **The network has not learned when to depart.** It changes its choice almost as often where search stayed as where
+  search departed, and reaches search's option in about one departure in thirteen. Its agreement with search on the
+  held-out layer fell, from 83% to 77%, at every epoch.
+- **Most departures are close to noise.** Search's estimated gain where it departed has a median of 0.09 against a
+  mean error of 0.07, and only a quarter of the departures (24% to 26%) have a gain above twice their own error. At
+  64 rollouts search wins by many small edges, a few large ones and some mistakes, and a single hard label cannot
+  tell the network which is which.
+- **The fine-tuning step is coarse.** The control changed 5% of the sealed network's choices on the held-out layer,
+  and 3% on the rows it trained on, while being trained on those very choices. That cost nothing in play, but a
+  step that large blurs a signal this small.
+- **The value head was held still.** Systems that made this loop work also taught the value from the games' results.
+
+### What a second attempt would change
+
+Not started; whether to try is the owner's decision. It would be a new pilot with its own final seeds.
+
+1. **Cleaner labels:** train toward search's option only where its gain is clear of its error, and toward the
+   network's own choice elsewhere; or spend more rollouts on the decisions where search wants to depart.
+2. **A target that carries size:** a distribution over the candidates from their estimated values, in place of one
+   option. The binary records the first and the best candidate's value today, so this needs a small change to it.
+3. **A finer step:** a lower learning rate, chosen so that the control leaves the sealed network's choices alone.
+4. **The value head:** trained on the results of the search games.
+
+Each round costs about what this one did: ten hours of labels and under four hours for the rest.
+
+### Reproduce and files
+
+The commands under [Reproduce](#reproduce), at `7e9d9ae`. Reports are in
+`tests/edison/reports/distill-2026-12-01/`: `evaluation-final.json` and `evaluation-dev.json`. The games, rows and
+trained networks are in the output directory above and are not committed.

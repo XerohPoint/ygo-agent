@@ -1,0 +1,253 @@
+{
+ "block": "final",
+ "began_on": {
+  "commit": "7e9d9aef93dfae45117f648bacb3c505604f6edc",
+  "files": {
+   "docs/edison-distill.md": "1444415110296c07b8c533336a1e989fef3b836a2187ea229fd0dc0200247087",
+   "tools/edison/distill/distill.py": "c0413f80debbba96fd2c883d6e6a268875dab03f4b0a4becde5e0987e4245985",
+   "tools/edison/distill/distill_train.py": "b23a5caffff4a8993fff9f03aed9dd7059cd066830da1c73163c0221add26151",
+   "tools/edison/search/search_common.py": "42415b23ef8e42fbacfb0c7f836e98cee8219c7edfc83f6877eb6ba8442a80e8",
+   "tools/edison/search/search_study.py": "7ee4e125a955fa180ec3675d38278ef0fb19c4dbe5e2c338113e7e2345542842",
+   "tools/edison/search/export_net.py": "885449c55d989b3a0d7027302e028390300cadec53fa700f7f8ab61ba5d548c8"
+  }
+ },
+ "games": {
+  "plain-search": 2520,
+  "plain-control": 2520,
+  "cross-new": 5040,
+  "cross-old": 5040,
+  "s-old-old": 336,
+  "s-new-old": 336,
+  "s-new-new": 336,
+  "s-old-new": 336
+ },
+ "void": {
+  "plain-search": 0,
+  "plain-control": 0,
+  "cross-new": 0,
+  "cross-old": 0,
+  "s-old-old": 0,
+  "s-new-old": 0,
+  "s-new-new": 0,
+  "s-old-new": 0
+ },
+ "void_reasons": {},
+ "attempts": {
+  "plain-search": 1,
+  "plain-control": 1,
+  "cross-new": 1,
+  "cross-old": 1,
+  "s-old-old": 1,
+  "s-new-old": 1,
+  "s-new-new": 1,
+  "s-old-new": 1
+ },
+ "plain": {
+  "search": {
+   "all": {
+    "games": 2520,
+    "blocks": 420,
+    "score": 0.531,
+    "range": [
+     0.5151,
+     0.5464
+    ]
+   },
+   "1702": {
+    "games": 840,
+    "blocks": 420,
+    "score": 0.5464,
+    "range": [
+     0.519,
+     0.5726
+    ]
+   },
+   "1703": {
+    "games": 840,
+    "blocks": 420,
+    "score": 0.5345,
+    "range": [
+     0.5083,
+     0.5619
+    ]
+   },
+   "1704": {
+    "games": 840,
+    "blocks": 420,
+    "score": 0.5119,
+    "range": [
+     0.4845,
+     0.5393
+    ]
+   },
+   "by_seat": {
+    "0": 0.5825,
+    "1": 0.4794
+   }
+  },
+  "control": {
+   "all": {
+    "games": 2520,
+    "blocks": 420,
+    "score": 0.5071,
+    "range": [
+     0.4933,
+     0.521
+    ]
+   },
+   "1702": {
+    "games": 840,
+    "blocks": 420,
+    "score": 0.5119,
+    "range": [
+     0.4905,
+     0.5333
+    ]
+   },
+   "1703": {
+    "games": 840,
+    "blocks": 420,
+    "score": 0.5095,
+    "range": [
+     0.4833,
+     0.5357
+    ]
+   },
+   "1704": {
+    "games": 840,
+    "blocks": 420,
+    "score": 0.5,
+    "range": [
+     0.4774,
+     0.5226
+    ]
+   },
+   "by_seat": {
+    "0": 0.5635,
+    "1": 0.4508
+   }
+  }
+ },
+ "cross": {
+  "new": {
+   "games": 5040,
+   "blocks": 420,
+   "score": 0.5371,
+   "range": [
+    0.5252,
+    0.5488
+   ]
+  },
+  "old": {
+   "games": 5040,
+   "blocks": 420,
+   "score": 0.5,
+   "range": [
+    0.5,
+    0.5
+   ]
+  },
+  "new_minus_old": {
+   "games": 5040,
+   "blocks": 420,
+   "score": 0.0371,
+   "range": [
+    0.0254,
+    0.049
+   ]
+  },
+  "new_minus_old_1702": {
+   "games": 1680,
+   "blocks": 420,
+   "score": 0.0446,
+   "range": [
+    0.0167,
+    0.072
+   ]
+  },
+  "new_minus_old_1703": {
+   "games": 1680,
+   "blocks": 420,
+   "score": 0.031,
+   "range": [
+    0.006,
+    0.056
+   ]
+  },
+  "new_minus_old_1704": {
+   "games": 1680,
+   "blocks": 420,
+   "score": 0.0357,
+   "range": [
+    0.0107,
+    0.0607
+   ]
+  }
+ },
+ "search": {
+  "s-old-old": {
+   "games": 336,
+   "blocks": 168,
+   "score": 0.8274,
+   "range": [
+    0.7857,
+    0.8661
+   ],
+   "left_the_networks_choice": 0.1589,
+   "cpu_seconds_a_game": 62.3
+  },
+  "s-new-old": {
+   "games": 336,
+   "blocks": 168,
+   "score": 0.8542,
+   "range": [
+    0.8125,
+    0.8929
+   ],
+   "left_the_networks_choice": 0.1579,
+   "cpu_seconds_a_game": 63.1
+  },
+  "s-new-new": {
+   "games": 336,
+   "blocks": 168,
+   "score": 0.8185,
+   "range": [
+    0.7798,
+    0.8571
+   ],
+   "left_the_networks_choice": 0.1517,
+   "cpu_seconds_a_game": 64.4
+  },
+  "s-old-new": {
+   "games": 336,
+   "blocks": 168,
+   "score": 0.7946,
+   "range": [
+    0.753,
+    0.8333
+   ],
+   "left_the_networks_choice": 0.1575,
+   "cpu_seconds_a_game": 64.8
+  },
+  "new_searching_minus_old_searching_against_the_sealed_network": {
+   "games": 336,
+   "blocks": 168,
+   "score": 0.0268,
+   "range": [
+    -0.0238,
+    0.0804
+   ]
+  }
+ },
+ "replayed_after_a_killed_worker": {},
+ "rule": {
+  "go_bar": 0.55,
+  "void_limit": 0.01,
+  "largest_void_share_in_a_group_the_rule_reads": 0.0,
+  "1_lower_end_above_the_bar": false,
+  "2_every_network_above_half": true,
+  "3_control_range_wholly_below_the_search_arms": false,
+  "4_gain_against_the_other_networks_wholly_above_zero": true
+ },
+ "verdict": "NO_GO"
+}

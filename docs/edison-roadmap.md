@@ -154,6 +154,12 @@ ranks actions with estimated win rates from a recorded position. **Met by [prede
 November 5, 2026.** The belief is not built yet: hidden cards are dealt uniformly over what the public record allows,
 and the opposing list is given.
 
+**Search distillation pilot, December 2, 2026: NO_GO.** Fine-tuned on what this search chose in 8,400 games, the
+three networks scored 53.1% (51.5 to 54.6) against the networks they started from, without search, under the 55%
+[its rule](edison-distill.md) asked for. The gain is real, and holds against the other networks at +3.7 points, but
+it is a tenth of what search itself adds. The recipe as tried does not carry a train-on-search loop; the report says
+why and what a second attempt would change.
+
 ### M3 — Real metagame coverage
 
 Expand from 3 fixtures to a sourced gauntlet of Edison archetypes, and fix the rule
