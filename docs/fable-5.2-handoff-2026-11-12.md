@@ -49,6 +49,13 @@ the starting networks, 51.2% against round one, +0.8 over a control given more o
 still beats the network it uses in 78% of games. A loop pilot (several cheap rounds, its own rule, a final block on a
 new seed range, 95000000 onward) has not been started and is the owner's decision. The search binary now records each
 compared option's lead; label games use `build/forward_model/edison_search_cand`, evaluation games the pinned binary.
+
+**Loop pilot, started December 3, 2026.** The owner approved it. Its rule is frozen in
+[edison-distill3-rule.md](edison-distill3-rule.md): five more rounds (3 to 7) from the round-two networks, no game
+without search on the way, then one final block on seeds 95500000 onward. The tool is
+`tools/edison/distill/distill3.py`; `loop` takes up where it stopped, and `final` then `verdict` are run once after
+round 7 is trained. Outputs are in `/home/mada/ygo-agent/build/edison-distill3-2026-12-03/`. The result will be in
+`docs/edison-distill3.md`; until that file exists the pilot is not finished.
 The rest of this section is as written on November 12.
 
 - **Branch:** `edison` at `e21b7cd`. It was pushed to `origin/edison` (the owner's fork on GitHub) on November 11. The
