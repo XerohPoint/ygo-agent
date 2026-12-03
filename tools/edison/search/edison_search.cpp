@@ -272,6 +272,7 @@ void play_one(const Job &job, const std::string &out_dir) {
 
   std::string text = "{\"id\":" + json_text(job.id) + ",\"job\":" + json_text(job.text) + ",\"binary\":" + json_text(g_binary_id);
   std::string moves, seats, counts, log;
+  std::string compared_log;
   uint32_t crc = 0;
   int decision = 0;
   Totals totals;
@@ -321,6 +322,17 @@ void play_one(const Job &job, const std::string &out_dir) {
           snprintf(row, sizeof row, "%s[%d,%d,%d,%d,%d,%.4f,%.4f,%.4f,%.4f,%.3f,%ld]", log.empty() ? "" : ",", decision, count, result.compared, result.greedy, result.chosen,
                    value, base.mean, best.mean, result.gain, result.gain_error, key);
           log += row;
+          // Every option compared, for training on more than the one played: [option, deals, mean, lead over the
+          // network's choice, its error, deals behind the lead]. A game's "log" is unchanged; this sits beside it.
+          std::string each;
+          for (int option = 0; option < count; ++option) {
+            const auto &e = result.options[option];
+            if (!e.deals) continue;
+            char cell[120];
+            snprintf(cell, sizeof cell, "%s[%d,%d,%.4f,%.4f,%.4f,%d]", each.empty() ? "" : ",", option, e.deals, e.mean, e.lead, e.lead_error, e.lead_deals);
+            each += cell;
+          }
+          compared_log += (compared_log.empty() ? "[" : ",[") + std::to_string(decision) + ",[" + each + "]]";
         }
         guards[seat].tried[key].insert(choice);
       }
@@ -359,7 +371,7 @@ void play_one(const Job &job, const std::string &out_dir) {
   text += ",\"void_reasons\":" + list(totals.voids, static_cast<int>(fm::VoidReason::kCount));
   text += ",\"refusal_reasons\":" + list(totals.refusals, static_cast<int>(fm::DealRefusal::kCount));
   text += ",\"first_void\":" + json_text(totals.c.first_void);
-  text += ",\"reason\":" + json_text(reason) + ",\"moves\":[" + moves + "],\"seats\":[" + seats + "],\"counts\":[" + counts + "],\"log\":[" + log + "]}\n";
+  text += ",\"reason\":" + json_text(reason) + ",\"moves\":[" + moves + "],\"seats\":[" + seats + "],\"counts\":[" + counts + "],\"log\":[" + log + "],\"candidates\":[" + compared_log + "]}\n";
   write_all(out_dir + "/" + job.id + ".json", text);
 }
 

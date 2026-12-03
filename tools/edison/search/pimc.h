@@ -41,6 +41,10 @@ struct OptionEstimate {
   float logit = 0;
   int deals = 0;  // finished rollouts behind this estimate. Zero for an option not compared
   double mean = 0, error = 0;
+  // Against the network's choice, on the deals both finished: the mean difference, its error and the count. Zero for the
+  // network's choice itself. Reported only; the search decides as it did before these were added.
+  double lead = 0, lead_error = 0;
+  int lead_deals = 0;
   bool finalist = false;
   std::vector<double> samples;  // only with Config::keep_samples
 };
@@ -320,6 +324,20 @@ inline Result search(fm::SearchWorld &world, const ednet::Net &net, ednet::Scrat
     estimate.error = count > 1 ? std::sqrt(squares / (count - 1) / count) : 0;
   }
   for (int option : alive) result.options[option].finalist = true;
+  for (int option : candidates) {
+    if (option == greedy) continue;
+    auto &estimate = result.options[option];
+    double sum = 0, sum_squares = 0;
+    size_t both = std::min(values[option].size(), values[greedy].size());
+    for (size_t i = 0; i < both; ++i) {
+      double a = values[option][i], b = values[greedy][i];
+      if (std::isnan(a) || std::isnan(b)) continue;
+      sum += a - b, sum_squares += (a - b) * (a - b), ++estimate.lead_deals;
+    }
+    if (estimate.lead_deals) estimate.lead = sum / estimate.lead_deals;
+    if (estimate.lead_deals > 1)
+      estimate.lead_error = std::sqrt(std::max(0.0, (sum_squares - sum * sum / estimate.lead_deals) / (estimate.lead_deals - 1)) / estimate.lead_deals);
+  }
 
   int best = greedy;
   double best_mean = mean_of(greedy);
