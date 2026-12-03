@@ -160,6 +160,15 @@ three networks scored 53.1% (51.5 to 54.6) against the networks they started fro
 it is a tenth of what search itself adds. The recipe as tried does not carry a train-on-search loop; the report says
 why and what a second attempt would change.
 
+**Second attempt, December 3, 2026: no candidate, and a second round that adds a little.** Cleaner labels, a target
+carrying every compared option's estimate, a finer step, a deeper network and longer training
+[did not lift one round](edison-distill2.md) above about 3.5 points, so no final block was played and the NO_GO stands.
+A second round of labels from the improved networks, tested as development under a rule written first, added +1.9
+points against the starting networks (1.1 to 2.7) and scored 51.2% (50.6 to 51.8) against round one; a control given
+as much more of the old labels gained about half of that. Rounds stack, slowly, and search's margin over its network
+did not move. Whether further rounds keep adding is untested; a loop pilot with its own rule and final block is the
+owner's decision.
+
 ### M3 — Real metagame coverage
 
 Expand from 3 fixtures to a sourced gauntlet of Edison archetypes, and fix the rule

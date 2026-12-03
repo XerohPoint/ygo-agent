@@ -39,7 +39,17 @@ into a loop. The pilot's verdict by its predeclared rule is NO_GO: 53.1% (51.5 t
 without search, bar 55%, with a real gain of +3.7 points against the other networks. Report, diagnosis and what a
 second attempt would change are in [edison-distill.md](edison-distill.md); a second attempt is the owner's decision
 and needs new final seeds (this one used 93000000 to 93999999). The wider pilot is still the next piece of roadmap
-work. The rest of this section is as written on November 12.
+work.
+
+**Update, December 3, 2026.** The owner asked for the second attempt; it is in
+[edison-distill2.md](edison-distill2.md). No change to the labels, the target or the training lifted one round above
+about 3.5 points, so no final block was played and the NO_GO stands (seeds 94500000 onward are unread). A second
+round of labels from the improved networks, development only, "adds" by its predeclared reading: +1.9 points against
+the starting networks, 51.2% against round one, +0.8 over a control given more old labels, the last by a hair. Search
+still beats the network it uses in 78% of games. A loop pilot (several cheap rounds, its own rule, a final block on a
+new seed range, 95000000 onward) has not been started and is the owner's decision. The search binary now records each
+compared option's lead; label games use `build/forward_model/edison_search_cand`, evaluation games the pinned binary.
+The rest of this section is as written on November 12.
 
 - **Branch:** `edison` at `e21b7cd`. It was pushed to `origin/edison` (the owner's fork on GitHub) on November 11. The
   working tree is clean apart from the untracked `.claude/`. `main` is the upstream project; do not build on it.

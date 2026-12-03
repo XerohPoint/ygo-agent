@@ -1,8 +1,9 @@
 # Edison search distillation, second attempt
 
 **Status: development finished without a candidate worth a final block. The first attempt's NO_GO stands.**
-A second round of labels is being tested; its design and how it will be read are in
-[A second round](#a-second-round), written before its games were played.
+A second round of labels, taken from the improved network, was then tested as development. By the rule written
+before its games it **adds**, by a small margin: +1.9 points against the starting network and 51.2% against round one.
+See [A second round](#a-second-round).
 
 The first attempt ([edison-distill.md](edison-distill.md)) trained each network on the option search played and
 gained 3.1 points against the network it started from, where its rule asked for 5. It closed with four things a second
@@ -13,7 +14,8 @@ attempt would change. This is that attempt. It tested each of them, and none mov
 | Cleaner labels: train toward search only where its gain is clear of its error | no better |
 | A target that carries size: every compared option's estimate, as a distribution | the same as the first attempt |
 | A finer step | worse |
-| More labels, a deeper network, longer training | no better |
+| More labels | a little better in play: about a point for two more layers ([the second round's control](#result-a-second-round-adds-by-the-rule-and-the-gain-is-small)) |
+| A deeper network, longer training | no better |
 
 All strength figures here are against these networks, which are weak pilots. None is a statement about human play.
 
@@ -118,11 +120,14 @@ Trained on layers 0 to 3 and 5 to 8, with layers 4 and 9 held out; played on the
 | First attempt, for reference (old labels) | 53.6% (52.0 to 55.2) | 56.3, 52.0, 52.5 | 52.6% |
 | Lead target, beta 30, learning rate 3e-4 | 53.6% (52.1 to 55.1) | 55.2, 52.6, 52.9 | 52.6% (51.5 to 53.7) |
 | The first attempt's hard labels, on the new rows | 52.4% (50.8 to 54.0) | 53.5, 52.5, 51.1 | 52.0% (50.7 to 53.3) |
-| Lead target, on two layers only (0 and 5) | being played | | |
+| Lead target, on two layers only (0 and 5) | 52.3% (50.9 to 53.8) | 51.9, 52.7, 52.4 | 51.9% (50.9 to 53.0) |
 
 The lead target on new labels reproduces the first attempt almost to the decimal, with different networks, different
 labels and a different target. The hard-label run is the first attempt's method repeated on independent labels, and
-lands within its range.
+lands within its range. A quarter of the labels gives 2.3 points where all of them give 3.6; the ranges overlap, so
+the games neither confirm nor rule out the offline reading below that more labels add little. *(The two-layer row
+was played after the second round's design was committed; that design's sentence "two layers of labels do about as
+well as eight" rested on the offline score alone.)*
 
 ## Why it does not move: one network, held-out layers
 
@@ -144,7 +149,8 @@ decisions where the target's top option is not the network's own.
 
 (Errors on the leads about 0.0003 to 0.0004.)
 
-- **More labels do not help.** Four times the data moves nothing beyond its error.
+- **More labels do not help on this score.** Four times the data moves nothing beyond its error. *(In play they are
+  worth a little: the second round's control, played later, gained about a point from two more layers.)*
 - **A deeper network does not help.** Four more attention layers, each starting as the identity, give the same figures.
 - **Longer and harder training overfits.** Over 12 epochs the gain on the training rows more than doubles while the
   held-out gain stays flat.
@@ -208,7 +214,67 @@ What this cannot settle, known beforehand:
   games, round one's own best options compared, a stronger network in the rollouts. A gain would not say which
   matters; for a loop the bundle is what counts.
 
-*Result: not yet played.*
+### Result: a second round adds, by the rule, and the gain is small
+
+*Played December 3, 2026. Development only: no verdict.*
+
+**Labels.** No game void, no row dropped.
+
+| Layer | Who plays | Games | Searching seat won | Searched decisions | Search departed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 10 | search on a round-one network, against the same network | 840 | 78.3% | 56,468 | 15.3% |
+| 15 | the round-one networks; search watches one seat | 840 | 49.5% | 56,478 | 19.8% |
+
+Search on a round-one network beats that network as often as search on a sealed network beat the sealed one (79.4%
+over layers 0 to 2, which are laid out the same way), and departs from it barely less often (15.8% and 20.5% in the
+first labels). One round has not brought the network measurably nearer to its search.
+
+**Training.** Twelve runs of four epochs, 37,000 to 39,000 rows a network.
+
+**Games.** Nine groups of 10,080, none void. Ranges are 95%, from resampling list pairs.
+
+| Networks | Against the sealed network | Against round one |
+| --- | ---: | ---: |
+| Round one | 53.5% (52.7 to 54.2) | |
+| Second, first training run | 55.3% (54.6 to 56.1) | 51.3% (50.6 to 52.1) |
+| Second, second run | 55.4% (54.6 to 56.1) | 51.1% (50.4 to 51.9) |
+| More (the control), first run | 54.5% (53.7 to 55.2) | 50.9% (50.2 to 51.6) |
+| More, second run | 54.6% (53.9 to 55.4) | 50.5% (49.8 to 51.3) |
+
+The three numbers, both training runs together:
+
+| | All | By network | By block |
+| --- | ---: | --- | --- |
+| 1. Second against round one | 51.2% (50.6 to 51.8) | 51.3, 51.5, 50.9 | 51.0, 51.4, 50.8, 51.7 |
+| 2. Second less round one, against sealed | +1.9 points (1.1 to 2.7) | 1.5, 3.0, 1.2 | 2.1, 2.3, 1.5, 1.7 |
+| 3. Second less more, against sealed | +0.8 points (0.05 to 1.55) | 0.1, 1.6, 0.7 | 1.4, 1.1, 0.8, −0.1 |
+
+Number 2 in each training run alone: +1.9 (1.0 to 2.7) and +1.9 (1.1 to 2.8).
+
+**By the rule a second round adds.** All three ranges lie on the gaining side, and number 2 is above zero in each
+run. What that is worth:
+
+- **Number 3 passes by a hair.** Its lower end is +0.05 points, and it is about nothing in one network and one block.
+  Head to head against round one, second and more are not told apart: +0.5 points (−0.2 to 1.3).
+- **The control gains too:** +1.1 points (0.3 to 1.9) against the sealed network, 50.7% (50.1 to 51.3) against round
+  one. Further training of the same kind, on first-round labels the network had not trained on, is worth about half of
+  what the second round is. So "more labels do not help", read above from the offline score, was too strong. In play,
+  against the sealed network: two layers 2.3 points (one block), eight layers 3.5, eight and then two more 4.5.
+- **Fresh labels from the improved network are worth more than old ones, by a little:** number 3, +0.8 points.
+- **Whether rounds shrink cannot be said.** Two layers of labels from the sealed network were worth 52.3% (50.9 to
+  53.8) against it; two layers from round one are worth 51.2% (50.6 to 51.8) against round one. The ranges overlap.
+- **Training luck is small.** The two runs differ by 0.1 points (−0.8 to 0.7) for the second and for the control.
+- **Round one holds on seeds nothing had read:** 53.8%, 53.5% and 53.0% on the three new blocks, 53.6% on the
+  development block. Number 2 is no lower on that block than on the others, so the worry noted above did not show.
+- **Two rounds together stand at 55.3% against the sealed network.** That is where the first attempt's bar was, but
+  it is not that test: twelve hours of labels in two rounds, development blocks, a variant chosen on one of them.
+
+**What it means for a loop.** Rounds stack, slowly. A round of two hours of labels and a few minutes of training added
+1.2 points head to head, and part of that would have come from more of the old labels. Search's margin over the
+network it uses did not move. Two rounds do not show whether a third and a fourth keep adding or fade, and that is
+what a loop needs. A pilot of a loop would be several cheap rounds under its own rule, written first, with a final
+block on seeds nothing has read (this attempt's 94500000 block is unread, but a new attempt should take a new range).
+It has not been started; it is the owner's decision.
 
 ## Seeds
 
@@ -236,10 +302,12 @@ a seed in 94000000 to 94999999 before this attempt.
 # the second round
 .venv/bin/python tools/edison/distill/distill2_round.py labels --layer 10   # then rows, and layer 15
 .venv/bin/python tools/edison/distill/distill2_round.py train && .venv/bin/python tools/edison/distill/distill2_round.py play
+.venv/bin/python tools/edison/distill/distill2_round.py table   # the scores again, from the games on disk
 ```
 
 All with `JAX_PLATFORMS=cpu`; the tools start their own training on the GPU. Label games use the search binary built
 from this commit (`tools/edison/forward_model/build.sh edison_search`), kept beside the pinned one as
 `build/forward_model/edison_search_cand`; evaluation games use the pinned binary. Reports are in
-`tests/edison/reports/distill2-2026-12-02/`. Games, rows and networks are in
-`/home/mada/ygo-agent/build/edison-distill2-2026-12-02/` and are not committed.
+`tests/edison/reports/distill2-2026-12-02/`: `variants.jsonl` (every variant played), `layers.json` (totals of each
+label layer and the second round's trainings), `round2-scores.json` and `round2-table.txt` (the second round).
+Games, rows and networks are in `/home/mada/ygo-agent/build/edison-distill2-2026-12-02/` and are not committed.

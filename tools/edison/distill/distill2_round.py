@@ -214,8 +214,9 @@ def table():
     line("more less first, against sealed", less(more, first))
     line("second less more, against first", less(pooled(got, "second", "first"), pooled(got, "more", "first")))
     for run in ("", "-b"):
-        line(f"second{run} less first, against sealed", less(got[f"second{run}-sealed"], first))
-        line(f"more{run} less first, against sealed", less(got[f"more{run}-sealed"], first))
+        # "alone" keeps a single run's line from taking the name, and the place in scores.json, of the line for both runs
+        line(f"second{run} alone less first, against sealed", less(got[f"second{run}-sealed"], first))
+        line(f"more{run} alone less first, against sealed", less(got[f"more{run}-sealed"], first))
     line("second less second-b, against sealed", less(got["second-sealed"], got["second-b-sealed"]))
     line("more less more-b, against sealed", less(got["more-sealed"], got["more-b-sealed"]))
     (HOME / "scores.json").write_text(json.dumps(report, indent=1) + "\n")
