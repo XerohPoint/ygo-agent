@@ -54,8 +54,16 @@ compared option's lead; label games use `build/forward_model/edison_search_cand`
 [edison-distill3-rule.md](edison-distill3-rule.md): five more rounds (3 to 7) from the round-two networks, no game
 without search on the way, then one final block on seeds 95500000 onward. The tool is
 `tools/edison/distill/distill3.py`; `loop` takes up where it stopped, and `final` then `verdict` are run once after
-round 7 is trained. Outputs are in `/home/mada/ygo-agent/build/edison-distill3-2026-12-03/`. The result will be in
-`docs/edison-distill3.md`; until that file exists the pilot is not finished.
+round 7 is trained. Outputs are in `/home/mada/ygo-agent/build/edison-distill3-2026-12-03/`.
+
+**Loop pilot finished, December 3, 2026: GO.** Report in [edison-distill3.md](edison-distill3.md). Round 7 beats
+round 2 by 54.8% and stands at 59.7% against the sealed networks; the gain holds against the other sealed networks
+(+9.2 points, an after-verdict check). The per-round step is shrinking and the search's margin over its network is
+not. The rule file and `distill3.py` are frozen: do not edit them, or `verdict` will refuse to read the final block.
+Round 7's networks are `build/edison-distill3-2026-12-03/train/round-7-<optimizer>/kept` (`n44…` as native files in
+`native/final`). Seeds 95000000 to 95999999 are spent; a longer loop needs a new range (96000000 onward) and its own
+rule. Nothing is running. The next decision is the owner's: run the loop longer as it is, or first test changes
+meant to stop the step shrinking (earlier rounds' labels kept, the value head trained, more labels a round).
 The rest of this section is as written on November 12.
 
 - **Branch:** `edison` at `e21b7cd`. It was pushed to `origin/edison` (the owner's fork on GitHub) on November 11. The

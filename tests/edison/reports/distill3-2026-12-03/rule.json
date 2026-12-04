@@ -1,0 +1,19 @@
+{
+ "commit": "b43afe7c27ba7e2a855a7daef2b0108fb80edf9f",
+ "files": {
+  "docs/edison-distill3-rule.md": "4e3e480779f155eece64cfe75a1a0c583a4faa52e5e1ea1595897d8e74196a87",
+  "tools/edison/distill/distill3.py": "b5d3a789e22380b0cfaab216ec19ee1cfe23606cfa9a075bff8089272b4ffcf4",
+  "tools/edison/distill/distill2_round.py": "142d863806c720c3f40abf08f33fef41f74e9ddde59ab25875089bbe8414612b",
+  "tools/edison/distill/distill2.py": "0afaf7e83792378058e1a138a17299a4479cdddc0fa7f70a18ce5780e25167ab",
+  "tools/edison/distill/distill2_rows.py": "d94b36b64f2fb5d071d1b2a96e4a055151220f6096dfd9716598a854ee4d7547",
+  "tools/edison/distill/distill2_train.py": "213316ead29a58993f49f5d6ebbcbeddcc8a6f6e626814d2d1addea8103dd2f0",
+  "tools/edison/distill/distill.py": "c0413f80debbba96fd2c883d6e6a268875dab03f4b0a4becde5e0987e4245985",
+  "tools/edison/distill/distill_train.py": "b23a5caffff4a8993fff9f03aed9dd7059cd066830da1c73163c0221add26151",
+  "tools/edison/search/search_common.py": "42415b23ef8e42fbacfb0c7f836e98cee8219c7edfc83f6877eb6ba8442a80e8",
+  "tools/edison/search/search_study.py": "7ee4e125a955fa180ec3675d38278ef0fb19c4dbe5e2c338113e7e2345542842",
+  "tools/edison/search/export_net.py": "885449c55d989b3a0d7027302e028390300cadec53fa700f7f8ab61ba5d548c8",
+  "tools/edison/heldout/stage_b_search.py": "884af2624b75f814650eaf846f37e1b43530d7f920501cabfcf4cb1de64ad3f0",
+  "tools/edison/heldout/stage_b.py": "a53fd70d389501d23c4c3b4f2adb8c2424a8134474a8759dbf8a6213d5b9fd9e",
+  "tools/edison/learner/decks.py": "6c5ea7b89b2a218a6f1c31e5b80e5074a18410a9d16ffc3f2cfbb247087322c8"
+ }
+}

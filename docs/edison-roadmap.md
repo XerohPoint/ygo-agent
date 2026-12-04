@@ -166,8 +166,14 @@ carrying every compared option's estimate, a finer step, a deeper network and lo
 A second round of labels from the improved networks, tested as development under a rule written first, added +1.9
 points against the starting networks (1.1 to 2.7) and scored 51.2% (50.6 to 51.8) against round one; a control given
 as much more of the old labels gained about half of that. Rounds stack, slowly, and search's margin over its network
-did not move. Whether further rounds keep adding is untested; a loop pilot with its own rule and final block is the
-owner's decision.
+did not move.
+
+**Loop pilot, December 3, 2026: GO.** Under [a rule committed first](edison-distill3-rule.md), five more rounds from
+round two, with nothing chosen on the way, ended with round 7 beating round 2 by 54.8% (54.2 to 55.4) and round 4 by
+52.2% (51.6 to 52.8) on 302,400 final games. Seven rounds stand at 59.7% against the networks they started from, and
+9.2 points above them against the other two. The step a round adds shrank toward the end (1.3 points head to head
+in rounds 3 to 5, 0.7 in round 7), and search still beats the network it uses in about 77% of games.
+[Report](edison-distill3.md). A longer loop, and whether to change the recipe first, is the owner's decision.
 
 ### M3 — Real metagame coverage
 

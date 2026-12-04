@@ -1,0 +1,20 @@
+r1-sealed                                     53.40 (52.84 to 53.96)  games 20160   by network 54.0 53.2 53.0   by block 52.0 53.1 54.1 52.9 52.9 53.6 53.9 54.7
+r2-sealed                                     55.36 (54.77 to 55.96)  games 20160   by network 55.4 55.0 55.7   by block 55.8 55.1 55.2 56.8 54.2 55.1 53.8 56.9
+r3-sealed                                     56.45 (55.85 to 57.06)  games 20160   by network 56.4 56.0 57.0   by block 57.6 57.0 55.4 57.5 55.0 55.5 57.4 56.2
+r4-sealed                                     57.90 (57.30 to 58.50)  games 20160   by network 58.3 57.3 58.2   by block 58.2 59.8 57.6 58.9 56.4 56.2 58.9 57.2
+r5-sealed                                     58.70 (58.05 to 59.36)  games 20160   by network 58.7 58.4 59.0   by block 58.5 60.2 58.4 60.3 56.2 57.8 59.8 58.4
+r6-sealed                                     59.26 (58.61 to 59.90)  games 20160   by network 58.8 59.5 59.6   by block 59.5 59.6 59.4 60.6 57.3 58.7 60.2 58.9
+r7-sealed                                     59.73 (59.07 to 60.37)  games 20160   by network 59.3 59.6 60.3   by block 60.3 59.8 59.6 60.7 59.3 57.6 60.2 60.2
+r2-r1                                         51.86 (51.31 to 52.39)  games 20160   by network 51.2 52.0 52.3   by block 52.7 52.7 52.5 52.0 51.1 51.8 50.6 51.5
+r3-r2                                         51.29 (50.83 to 51.76)  games 20160   by network 51.4 51.4 51.1   by block 51.3 51.2 52.3 50.6 50.9 51.1 51.4 51.4
+r4-r3                                         51.33 (50.79 to 51.87)  games 20160   by network 50.9 51.7 51.4   by block 51.2 51.6 52.7 49.8 51.8 51.4 51.4 50.6
+r5-r4                                         51.27 (50.72 to 51.81)  games 20160   by network 51.5 51.8 50.5   by block 51.5 51.4 51.2 52.0 50.7 51.2 50.1 52.0
+r6-r5                                         50.98 (50.53 to 51.44)  games 20160   by network 51.2 50.6 51.2   by block 52.1 50.6 50.9 50.5 50.3 51.5 50.9 51.0
+r7-r6                                         50.68 (50.20 to 51.18)  games 20160   by network 51.2 50.6 50.2   by block 51.1 51.5 50.0 50.1 49.9 51.2 50.7 50.9
+r7-r2                                         54.81 (54.21 to 55.40)  games 20160   by network 55.5 54.8 54.2   by block 54.3 54.8 56.0 53.4 54.4 56.1 54.8 54.8
+r7-r4                                         52.21 (51.61 to 52.81)  games 20160   by network 52.6 52.2 51.8   by block 51.6 53.3 52.7 51.9 51.5 52.8 51.8 52.0
+the three numbers of the rule:
+1 round 7 against round 2                     54.81 (54.21 to 55.40)  games 20160   by network 55.5 54.8 54.2   by block 54.3 54.8 56.0 53.4 54.4 56.1 54.8 54.8
+2 round 7 against round 4                     52.21 (51.61 to 52.81)  games 20160   by network 52.6 52.2 51.8   by block 51.6 53.3 52.7 51.9 51.5 52.8 51.8 52.0
+3 round 7 less round 2, against sealed         4.36 (3.59 to 5.14)  games 20160   by network 3.9 4.6 4.6   by block 4.5 4.7 4.4 3.9 5.2 2.5 6.4 3.3
+verdict: GO
