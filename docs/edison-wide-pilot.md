@@ -142,6 +142,7 @@ third of the label games an old list had each round. If it harms, widening is do
 | Labels, the search watches | 99085000 onward |
 | Games | 99200000, 99210000, … 99310000, a seed a list pair |
 | The check that a trained `narrow` network plays the same when widened | 99205000 onward |
+| What a learned row is worth: the draw of the half, and the games | 99072000; 99400000, 99410000, … 99510000 |
 | The tools' own tests | 99900000 to 99999999 |
 
 ## Result
@@ -201,3 +202,37 @@ Two looks that were not stated beforehand (`tools/edison/wide/round_look.py`):
 - One round, one training run a set. A difference of a few tenths of a point between `wide` and `narrow`, either
   way, would not have been seen.
 - Whether a wide network agrees more often with what tournament players did is still not measured.
+
+## What a learned row is worth: a look, designed before its games
+
+The first round leaves two explanations for a level A: a card's own row matters little to these networks, or it
+matters and one round has not taught it. They call for different next steps, and a cheap measure tells them apart
+on cards whose rows are fully learned. Take a start network and make known cards read as the added cards do: each
+chosen row is replaced by a copy of the unknown row. Then play it against the same network left whole, on the old
+lists (`tools/edison/wide/row_worth.py`).
+
+- `blank-all`: all 225 rows the networks knew before the widening.
+- `blank-half`: 112 of the 225, drawn once by seed 99072000 for all three networks.
+
+Each set plays the start networks, network k against k, both seats, on the 420 ordered pairs of the old lists and
+twelve new blocks of seeds (99400000, 99410000, … 99510000): 30,240 games a set, without search, by the pinned
+binary. Each score is given with a 95% range from resampling the list pairs. Stated before any of these games:
+
+- **Rows are worth teaching faster** if `blank-half`'s range is wholly below 49%: half the cards read as unknown
+  then costs more than a round of the loop adds. A level A would then most likely mean the new rows are not learned
+  yet, and a faster way to teach them is worth designing.
+- **Rows carry little** if `blank-all`'s range reaches 49% or above: the networks play nearly as well from printed
+  features alone. Widening would then matter for replaying and reading human games, and not for strength.
+- Anything else is reported as lying between.
+
+Known limits, before the games:
+
+- A blanked network was trained with those rows and leans on them. A network that never had them would have
+  learned to make do with the printed features. So this is an upper bound on what a row is worth.
+- The unknown row was hardly trained before this round: every card of the 21 training lists is known. An added
+  card reads that same row, so the comparison is like for like, but it is not a row made to stand for a card.
+- Seven of the 225 rows are tokens'. One draw of the half. One network family.
+- Play without search only. What a row is worth to the search is not measured.
+
+The tool's own smoke run (six list pairs, 36 games a set, seeds 99996000 onward) was seen before this was committed.
+It is not part of the result.
