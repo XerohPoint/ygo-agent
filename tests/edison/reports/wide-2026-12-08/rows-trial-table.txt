@@ -1,0 +1,34 @@
+Rows-only self-play trial on the 112 blanked rows of network 1702 (rows_eval.py bh1702): each snapshot against network 1702 left whole,
+420 old pairs, both seats, 12 blocks 99730000 + 10000 i, 10,080 games a line.
+
+blank-half             against the start  40.39 (39.48 to 41.30)  games 10080  void 0
+lr3e-4@80              against the start  42.51 (41.63 to 43.40)  games 10080  void 0
+lr3e-3@80              against the start  43.66 (42.81 to 44.51)  games 10080  void 0
+lr1e-2@80              against the start  41.42 (40.59 to 42.27)  games 10080  void 0
+lr3e-4@160             against the start  44.08 (43.22 to 44.93)  games 10080  void 0
+lr3e-3@160             against the start  45.92 (45.07 to 46.78)  games 10080  void 0
+lr1e-2@160             against the start  43.77 (42.96 to 44.59)  games 10080  void 0
+lr3e-4@320             against the start  45.51 (44.64 to 46.36)  games 10080  void 0
+lr3e-3@320             against the start  46.08 (45.23 to 46.95)  games 10080  void 0
+lr1e-2@320             against the start  41.13 (40.24 to 42.03)  games 10080  void 0
+lr3e-4@640             against the start  47.10 (46.27 to 47.92)  games 10080  void 0
+lr3e-3@640             against the start  46.22 (45.36 to 47.07)  games 10080  void 0
+lr1e-2@640             against the start  41.96 (41.09 to 42.83)  games 10080  void 0
+less blank-half, game by game:
+lr3e-4@80                2.12 (1.11 to 3.14)   won back 22% of the loss
+lr3e-3@80                3.27 (2.08 to 4.44)   won back 34% of the loss
+lr1e-2@80                1.03 (-0.14 to 2.22)   won back 11% of the loss
+lr3e-4@160               3.70 (2.59 to 4.81)   won back 38% of the loss
+lr3e-3@160               5.54 (4.42 to 6.66)   won back 58% of the loss
+lr1e-2@160               3.38 (2.19 to 4.54)   won back 35% of the loss
+lr3e-4@320               5.12 (4.02 to 6.20)   won back 53% of the loss
+lr3e-3@320               5.69 (4.37 to 7.01)   won back 59% of the loss
+lr1e-2@320               0.74 (-0.47 to 1.95)   won back 8% of the loss
+lr3e-4@640               6.71 (5.55 to 7.86)   won back 70% of the loss
+lr3e-3@640               5.83 (4.56 to 7.12)   won back 61% of the loss
+lr1e-2@640               1.58 (0.38 to 2.76)   won back 16% of the loss
+
+Last training round of each run (rows_train.py):
+lr3e-4  round 640/640 duels 61440 {'heuristic': '22/32', 'past': '16/32'} decisions 14857 learner 8760 (trained row 8760, rows seen 88) act 9.3s learn 0.5s (140u, 4 ep) H 0.873 kl 0.0001 vmse 0.176 rows from start 1.5072/3.6041 from unknown 1.5072 from reference 3.2976 void 0
+lr3e-3  round 640/640 duels 61440 {'heuristic': '23/32', 'past': '16/32'} decisions 15523 learner 9203 (trained row 9203, rows seen 88) act 6.7s learn 0.4s (144u, 4 ep) H 0.767 kl 0.0121 vmse 0.156 rows from start 5.7329/10.1976 from unknown 5.7329 from reference 6.0016 void 0
+lr1e-2  round 640/640 duels 61440 {'heuristic': '19/32', 'past': '20/32'} decisions 15636 learner 9661 (trained row 9661, rows seen 88) act 9.0s learn 0.5s (152u, 4 ep) H 0.769 kl 0.0148 vmse 0.127 rows from start 10.8125/20.6481 from unknown 10.8125 from reference 10.8043 void 0

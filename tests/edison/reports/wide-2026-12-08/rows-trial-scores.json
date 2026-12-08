@@ -1,0 +1,333 @@
+{
+ "net": "1702",
+ "sets": {
+  "blank-half": {
+   "params_sha256": "1405bcff21b146220340215904bfffe76416b3b19c5eb9aa767cdae1273a99c7",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4039,
+    "range": [
+     0.3948,
+     0.413
+    ]
+   }
+  },
+  "lr3e-4@80": {
+   "params_sha256": "704b809ff546e755a6a66f3be1473cef2a71eda700d4a4bea429aaa4ae09a9be",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4251,
+    "range": [
+     0.4163,
+     0.434
+    ]
+   }
+  },
+  "lr3e-3@80": {
+   "params_sha256": "25c6024b6196cd71f652796b1c695303c221537a5b7bf5e8c4593ddfb3fa57d6",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4366,
+    "range": [
+     0.4281,
+     0.4451
+    ]
+   }
+  },
+  "lr1e-2@80": {
+   "params_sha256": "5fec995bb40ac2fec43d67caecf45ff57ee6f6875edbaff6e8acaea0a06a4648",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4142,
+    "range": [
+     0.4059,
+     0.4227
+    ]
+   }
+  },
+  "lr3e-4@160": {
+   "params_sha256": "d518d76843da76561f2bc264fa49b56f710bf2ee1ef590d77cdd3d1280c25220",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4408,
+    "range": [
+     0.4322,
+     0.4493
+    ]
+   }
+  },
+  "lr3e-3@160": {
+   "params_sha256": "04a615733efd60dc839ad74778e3d8fc8aea659398e27802998da7e935c582bb",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4592,
+    "range": [
+     0.4507,
+     0.4678
+    ]
+   }
+  },
+  "lr1e-2@160": {
+   "params_sha256": "463aab7daa15111fe49a84cfd30bbf49450d12d586d953e5ce6ec3cea029a14e",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4377,
+    "range": [
+     0.4296,
+     0.4459
+    ]
+   }
+  },
+  "lr3e-4@320": {
+   "params_sha256": "888f5ed273378fd00fe580869ec05f047eb351c19993a4417c5c1d56d196a469",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4551,
+    "range": [
+     0.4464,
+     0.4636
+    ]
+   }
+  },
+  "lr3e-3@320": {
+   "params_sha256": "a8c2ca546831e7db62d8f1cc5bbc30b15bf880b009f6b916959f65b09f15087d",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4608,
+    "range": [
+     0.4523,
+     0.4695
+    ]
+   }
+  },
+  "lr1e-2@320": {
+   "params_sha256": "e34c86a98456c5f8b2681de0a6c41df801ba56ead4a60a6f6b1488854233a935",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4113,
+    "range": [
+     0.4024,
+     0.4203
+    ]
+   }
+  },
+  "lr3e-4@640": {
+   "params_sha256": "59709952890fba3ccd81b83a752984db297b1c3a36f6af99b75a829d02547dd2",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.471,
+    "range": [
+     0.4627,
+     0.4792
+    ]
+   }
+  },
+  "lr3e-3@640": {
+   "params_sha256": "69240cbe6de3f5a5f78ff6abb3b5ff7b4f889864839c34717c5e04e97972c700",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4622,
+    "range": [
+     0.4536,
+     0.4707
+    ]
+   }
+  },
+  "lr1e-2@640": {
+   "params_sha256": "dd1529df875426b0927419873c41382040079f34993471b4962e1e53cbfce541",
+   "games": 10080,
+   "void": 0,
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.4196,
+    "range": [
+     0.4109,
+     0.4283
+    ]
+   }
+  }
+ },
+ "less_baseline": {
+  "lr3e-4@80": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0212,
+    "range": [
+     0.0111,
+     0.0314
+    ]
+   },
+   "share_of_the_loss_won_back": 0.221
+  },
+  "lr3e-3@80": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0327,
+    "range": [
+     0.0208,
+     0.0444
+    ]
+   },
+   "share_of_the_loss_won_back": 0.34
+  },
+  "lr1e-2@80": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0103,
+    "range": [
+     -0.0014,
+     0.0222
+    ]
+   },
+   "share_of_the_loss_won_back": 0.107
+  },
+  "lr3e-4@160": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.037,
+    "range": [
+     0.0259,
+     0.0481
+    ]
+   },
+   "share_of_the_loss_won_back": 0.384
+  },
+  "lr3e-3@160": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0554,
+    "range": [
+     0.0442,
+     0.0666
+    ]
+   },
+   "share_of_the_loss_won_back": 0.575
+  },
+  "lr1e-2@160": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0338,
+    "range": [
+     0.0219,
+     0.0454
+    ]
+   },
+   "share_of_the_loss_won_back": 0.352
+  },
+  "lr3e-4@320": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0512,
+    "range": [
+     0.0402,
+     0.062
+    ]
+   },
+   "share_of_the_loss_won_back": 0.533
+  },
+  "lr3e-3@320": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0569,
+    "range": [
+     0.0437,
+     0.0701
+    ]
+   },
+   "share_of_the_loss_won_back": 0.592
+  },
+  "lr1e-2@320": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0074,
+    "range": [
+     -0.0047,
+     0.0195
+    ]
+   },
+   "share_of_the_loss_won_back": 0.077
+  },
+  "lr3e-4@640": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0671,
+    "range": [
+     0.0555,
+     0.0786
+    ]
+   },
+   "share_of_the_loss_won_back": 0.698
+  },
+  "lr3e-3@640": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0583,
+    "range": [
+     0.0456,
+     0.0712
+    ]
+   },
+   "share_of_the_loss_won_back": 0.607
+  },
+  "lr1e-2@640": {
+   "all": {
+    "games": 10080,
+    "blocks": 420,
+    "score": 0.0158,
+    "range": [
+     0.0038,
+     0.0276
+    ]
+   },
+   "share_of_the_loss_won_back": 0.163
+  }
+ }
+}

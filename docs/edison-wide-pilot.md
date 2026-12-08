@@ -2,8 +2,10 @@
 
 **Status: development, first round played December 8, 2026. By the reading stated beforehand, that knowing the added
 cards helps is not shown, and the old lists are not harmed. A second look the same day: a card's learned row is
-worth a great deal to these networks, so the new rows are worth teaching faster than a round teaches them.** The
-design and each reading below were written before the games they read. Nothing here gives a verdict.
+worth a great deal to these networks, so the new rows are worth teaching faster than a round teaches them. A trial
+where the answer was known: league self-play that changes only chosen rows won back 70% of what blanking 112 known
+rows had cost. The 116 new rows are now being taught that way; that run is not read yet.** The design and each
+reading below were written before the games they read. Nothing here gives a verdict.
 
 The networks know 225 cards, the ones their 21 training lists play. Every other card reads one shared "unknown" row
 and is played from its printed features. The owner's [archive of tournament matches](edison-position-loader.md) shows
@@ -146,7 +148,8 @@ third of the label games an old list had each round. If it harms, widening is do
 | What a learned row is worth: the draw of the half, and the games | 99072000; 99400000, 99410000, … 99510000 |
 | A better start for a new row: the games | 99600000, 99610000, … 99710000 |
 | Can self-play teach a row: the games against the start | 99730000, 99740000, … 99840000 |
-| Rows-only self-play training | 101000000 to 103999999 |
+| Rows-only self-play training | 101000000 to 103999999: the trial 101000000 onward; the new rows 102000000, 102300000 and 102600000 onward, a base a network |
+| The new rows, taught by self-play: the games against the twin, and the check on old lists | 104000000, 104010000, … 104110000; 104900000 onward |
 | The tools' own tests | 99900000 to 99999999 |
 
 ## Result
@@ -357,3 +360,80 @@ Known limits, before the games:
 - The value head is frozen with everything else and was fitted to the network left whole.
 - Training seeds are 101000000 onward, a new range (101000000 to 103999999 is this trainer's; its tests use
   103900000 onward). No file in the repository used it before.
+
+### Result of the look
+
+By the reading above, **self-play teaches rows**: at round 640 the runs at 3e-4 and 3e-3 are both wholly above +2.5
+points. 30,720 evaluation games a round of snapshots and 10,080 for `blank-half`, none void. On these seeds
+`blank-half` scores 40.39% (39.48 to 41.30) against network 1702 left whole, a loss of 9.61 points.
+
+Score against network 1702 left whole:
+
+| Learning rate | Round 80 | Round 160 | Round 320 | Round 640 |
+| --- | ---: | ---: | ---: | ---: |
+| 3e-4, the learner's | 42.51% | 44.08% | 45.51% | 47.10% |
+| 3e-3 | 43.66% | 45.92% | 46.08% | 46.22% |
+| 1e-2 | 41.42% | 43.77% | 41.13% | 41.96% |
+
+At round 640, less `blank-half` game by game:
+
+| Learning rate | Points won back | 95% range | Share of the loss | Median distance a row moved | Median distance from its true row |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 3e-4 | +6.71 | +5.55 to +7.86 | 70% | 1.5 | 3.3 |
+| 3e-3 | +5.83 | +4.56 to +7.12 | 61% | 5.7 | 6.0 |
+| 1e-2 | +1.58 | +0.38 to +2.76 | 16% | 10.8 | 10.8 |
+
+- **The learner's own rate won back most, and was still climbing** when it stopped: +2.12, +3.70, +5.12, +6.71 at
+  rounds 80, 160, 320 and 640. So the new rows are trained at 3e-4.
+- **Ten times that rate is faster early and then stops** near 46%. Thirty times is unstable: it rose to 43.8% and
+  fell back.
+- **The rows did not go back to where they were.** At 3e-4 a row ends 1.5 from the unknown row it started as and
+  still 3.3 from the row the network was trained with, which itself sits about 4 from the unknown row. The games
+  were won back with other values. At the faster rates the rows run far from both.
+- The limits stated above stand: one network, a rate chosen on the games that show it works, and a setting that
+  flatters the new cards' case.
+
+Scores and the table are in `tests/edison/reports/wide-2026-12-08/` (`rows-trial-scores.json`,
+`rows-trial-table.txt`); the runs are under `/home/mada/ygo-agent/build/edison-wide-2026-12-08/rows-train/`.
+
+## The new rows, taught by self-play: designed before its games
+
+The 116 new rows of each widened start network (1702, 1703, 1704) are trained by `rows_train.py`, each network on
+its own, everything but those rows frozen. A new row starts as a copy of the unknown row.
+
+- **Rate:** 3e-4, the rate that won back most in the trial.
+- **Lists:** all 72. Every cell's first list is drawn from the 51 added lists (`--focus-fraction 1`), its second
+  from all 72. A game between two old lists shows no new card and can teach a new row nothing.
+- **Rounds:** 1,920, of 12 cells of 8 games, the league as the learner had it. By the tool's plan a new row is then
+  in a median of about 1,000 cells where the learner pilots a list holding it (fewest 477), where the trial's rows
+  had a median of 955 in 640 rounds. A new card is in fewer lists, so the same exposure takes three times the
+  rounds.
+- **Seeds:** bases 102000000, 102300000 and 102600000 for networks 1702, 1703 and 1704; a run uses 184,320 seeds.
+- Snapshots every 320 rounds.
+
+It is read by `rows_new_eval.py`. Each taught network plays its twin, the widened start it came from, whose new
+rows are still the unknown row. Both seats, on the first round's 408 ordered pairs that hold an added list, twelve
+new blocks of seeds (104000000, 104010000, … 104110000): 29,376 games for the three networks. The score is given
+with a 95% range from resampling the list pairs, by network, by block, and by whether the taught network pilots an
+added list or an old one.
+
+- **The new rows are taught** if at round 1,920 the range is wholly above 50%. The taught networks are then the
+  wide line's start for its next round of labels, by a design written before those games.
+- **The teaching harms** if it is wholly below 50%. **Not shown** otherwise.
+- **The old lists must be untouched.** Before the games, on 24 pairs of old lists in both orders, each taught
+  network in both seats must play the same games, record for record, as its twin in both seats (144 games, seeds
+  104900000 onward). One difference stops the tool. In its smoke run the check passed for networks trained this
+  way and failed, as it should, for one changed elsewhere.
+- Rounds 640 and 1,280 are played the same way and shown beside it. They are not the reading.
+
+Known limits, before the games:
+
+- The rate and the number of rounds come from one network in the trial, where the rest of the network had been
+  trained with the rows it was missing. Here it never met them.
+- The twin differs only in the new rows. A score above 50% says the taught rows beat the unknown row in these
+  networks' hands. It does not say the networks play the added lists well: in the first round they scored about
+  40% piloting an added list against an old one.
+- No list is held out: self-play uses all 72 lists, the pairs read among them, on other seeds.
+- The value head is frozen and was fitted on the 21 old lists.
+- A card held by one or two lists is learned in those decks only.
+- Seeds 104000000 to 104999999 are new to the repository and are this reading's.
