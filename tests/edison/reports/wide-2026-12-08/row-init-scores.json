@@ -1,0 +1,223 @@
+{
+ "sets": {
+  "blank-half against the start": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": 0.3911,
+    "range": [
+     0.3854,
+     0.397
+    ]
+   },
+   "by_network": {
+    "1702": 0.4004,
+    "1703": 0.3838,
+    "1704": 0.3892
+   },
+   "void": 0
+  },
+  "mean against the start": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": 0.3849,
+    "range": [
+     0.3793,
+     0.3903
+    ]
+   },
+   "by_network": {
+    "1702": 0.3865,
+    "1703": 0.3689,
+    "1704": 0.3991
+   },
+   "void": 0
+  },
+  "kind-mean against the start": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": 0.3823,
+    "range": [
+     0.3765,
+     0.3881
+    ]
+   },
+   "by_network": {
+    "1702": 0.4008,
+    "1703": 0.3448,
+    "1704": 0.4013
+   },
+   "void": 0
+  },
+  "nearest against the start": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": 0.31,
+    "range": [
+     0.3027,
+     0.3174
+    ]
+   },
+   "by_network": {
+    "1702": 0.3273,
+    "1703": 0.2911,
+    "1704": 0.3118
+   },
+   "void": 0
+  },
+  "ridge against the start": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": 0.3665,
+    "range": [
+     0.3607,
+     0.3724
+    ]
+   },
+   "by_network": {
+    "1702": 0.3862,
+    "1703": 0.3237,
+    "1704": 0.3896
+   },
+   "void": 0
+  }
+ },
+ "less_blank_half": {
+  "mean less blank-half": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": -0.0063,
+    "range": [
+     -0.0125,
+     -0.0001
+    ]
+   },
+   "by_network": {
+    "1702": -0.0139,
+    "1703": -0.0149,
+    "1704": 0.0099
+   }
+  },
+  "kind-mean less blank-half": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": -0.0088,
+    "range": [
+     -0.0151,
+     -0.0025
+    ]
+   },
+   "by_network": {
+    "1702": 0.0004,
+    "1703": -0.039,
+    "1704": 0.0121
+   }
+  },
+  "nearest less blank-half": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": -0.0811,
+    "range": [
+     -0.0888,
+     -0.0734
+    ]
+   },
+   "by_network": {
+    "1702": -0.0731,
+    "1703": -0.0928,
+    "1704": -0.0774
+   }
+  },
+  "ridge less blank-half": {
+   "all": {
+    "games": 30240,
+    "blocks": 420,
+    "score": -0.0247,
+    "range": [
+     -0.0308,
+     -0.0184
+    ]
+   },
+   "by_network": {
+    "1702": -0.0142,
+    "1703": -0.0602,
+    "1704": 0.0004
+   }
+  }
+ },
+ "reading": {
+  "mean": "not shown",
+  "kind-mean": "not shown",
+  "nearest": "not shown",
+  "ridge": "not shown"
+ },
+ "made": {
+  "blank-half-1702": {
+   "params_sha256": "1405bcff21b146220340215904bfffe76416b3b19c5eb9aa767cdae1273a99c7",
+   "median_distance_to_the_true_row": 3.3541
+  },
+  "mean-1702": {
+   "params_sha256": "72ec01bf74d944d94dbca87967a38025064ad0ec8dd0a440274e82206c957889",
+   "median_distance_to_the_true_row": 2.9777
+  },
+  "kind-mean-1702": {
+   "params_sha256": "5d3b8f50c431018ea25d706818894ccc2ea61d80b18be929468368900d23a2f1",
+   "median_distance_to_the_true_row": 2.9982
+  },
+  "nearest-1702": {
+   "params_sha256": "fe1491dcf5d669387857146b861239e0767128ba6c35ba9290e4c0b333d87efb",
+   "median_distance_to_the_true_row": 4.1329
+  },
+  "ridge-1702": {
+   "params_sha256": "b340bc35f96388c4d5d38d0a61ea6f60d0883065d162155874831e14225a5c3e",
+   "median_distance_to_the_true_row": 3.2122
+  },
+  "blank-half-1703": {
+   "params_sha256": "6f9ba7cbb60882d0fced41d9fab85269f385801aa908cf5b41eca532b95b4021",
+   "median_distance_to_the_true_row": 3.1791
+  },
+  "mean-1703": {
+   "params_sha256": "fbaf07f21edc90ad02ea2aa8f949f2dde5e41d13763895ee663d8facf62772a9",
+   "median_distance_to_the_true_row": 3.0571
+  },
+  "kind-mean-1703": {
+   "params_sha256": "d777df842f8c075fe8726298a60ce433a43116125e317cafa3de9ff9e6d03400",
+   "median_distance_to_the_true_row": 3.038
+  },
+  "nearest-1703": {
+   "params_sha256": "f76789ecdf9f661b9c04c2b04a7d6a2a99a55a375846dcde4f8ecab13b89563a",
+   "median_distance_to_the_true_row": 4.2479
+  },
+  "ridge-1703": {
+   "params_sha256": "8d745a7e1c8d673a7c7301776960b7ab0e705598f555f9c5a744617d5133b986",
+   "median_distance_to_the_true_row": 3.1821
+  },
+  "blank-half-1704": {
+   "params_sha256": "9af379dc86e18f66d342f7ffa01df5dbadcb4316ed7f593fdd8473a6b76edf38",
+   "median_distance_to_the_true_row": 3.1458
+  },
+  "mean-1704": {
+   "params_sha256": "a36cf466172c8f77e180896b3fd6eecf8ff80ecba88fcbcdb7908071318e3e0e",
+   "median_distance_to_the_true_row": 2.82
+  },
+  "kind-mean-1704": {
+   "params_sha256": "3bdcc30db2b8ab87978c09e1b691f4379b5556eb421713ebaaf14567e84c9e20",
+   "median_distance_to_the_true_row": 2.847
+  },
+  "nearest-1704": {
+   "params_sha256": "1cd45350f7f2e3929bdf64bf6a3aab4ee21d098db78c98757755841718f6f37d",
+   "median_distance_to_the_true_row": 3.9398
+  },
+  "ridge-1704": {
+   "params_sha256": "2acd7b3247a9efd3663e13f286b693948e755ea1f3d585499f638a594bd4c7f2",
+   "median_distance_to_the_true_row": 3.071
+  }
+ }
+}

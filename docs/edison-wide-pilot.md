@@ -306,6 +306,23 @@ row 3.1 to 3.4, the mean 2.8 to 3.1, the nearest card 3.9 to 4.2, ridge 3.1 to 3
 about 2.9. So no rule here predicts a row from what is printed, and the games are expected to show little. They
 are played as designed, for the record.
 
+### Result of the look
+
+151,200 games, none void. Reports are beside the round's, named `row-init-*`.
+
+| Start | Against the network left whole | Less `blank-half`, game by game |
+| --- | --- | --- |
+| `blank-half` (the unknown row) | 39.11% (38.54 to 39.70) | |
+| `mean` | 38.49% (37.93 to 39.03) | −0.63 points (−1.25 to −0.01) |
+| `kind-mean` | 38.23% (37.65 to 38.81) | −0.88 (−1.51 to −0.25) |
+| `ridge` | 36.65% (36.07 to 37.24) | −2.47 (−3.08 to −1.84) |
+| `nearest` | 31.00% (30.27 to 31.74) | −8.11 (−8.88 to −7.34) |
+
+**No start is worth using; every one is worse than the unknown row,** and borrowing the nearest card's row is much
+worse: a card read as another card is played as that card. The unknown row was trained to stand for a hidden card
+and nothing built from what is printed does better. A new card's row should keep starting as a copy of it, and what
+the card does has to be learned from games. `blank-half` on these new seeds scores as it did before (39.4%).
+
 ## Can self-play teach a row: a look, designed before its games
 
 The rows the networks know were learned in league self-play, not from search labels. `tools/edison/wide/rows_train.py`
