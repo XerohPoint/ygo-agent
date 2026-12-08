@@ -192,7 +192,9 @@ from one game of Frog Monarch against Vayu Turbo, and grades the ten where the n
 **Wider pilot, December 8, 2026 (development).** [Report](edison-wide-pilot.md). 116 more cards made known to the
 networks. One round of search labels did not show that knowing them helps (50.05% against a twin that reads them
 as unknown), because a new card's row hardly moved. League self-play that changes only chosen rows won back 70% of
-the loss from blanking known rows, and is now teaching the new rows; not read yet.
+the loss from blanking known rows. The new rows were then taught that way: 51.09% (50.65 to 51.52) against twins
+that read the new cards as unknown, taught by the reading stated beforehand, but a small gain that stopped growing,
+and the networks still pilot the added lists badly (41% against an old list).
 
 ### M3 — Real metagame coverage
 

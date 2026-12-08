@@ -4,8 +4,10 @@
 cards helps is not shown, and the old lists are not harmed. A second look the same day: a card's learned row is
 worth a great deal to these networks, so the new rows are worth teaching faster than a round teaches them. A trial
 where the answer was known: league self-play that changes only chosen rows won back 70% of what blanking 112 known
-rows had cost. The 116 new rows are now being taught that way; that run is not read yet.** The design and each
-reading below were written before the games they read. Nothing here gives a verdict.
+rows had cost. The 116 new rows were then taught that way: by the reading stated beforehand they are taught, the
+taught networks scoring 51.09% (50.65 to 51.52) against twins that read the new cards as unknown. The gain is
+small, and it did not grow after round 1,280.** The design and each reading below were written before the games
+they read. Nothing here gives a verdict on strength.
 
 The networks know 225 cards, the ones their 21 training lists play. Every other card reads one shared "unknown" row
 and is played from its printed features. The owner's [archive of tournament matches](edison-position-loader.md) shows
@@ -437,3 +439,43 @@ Known limits, before the games:
 - The value head is frozen and was fitted on the 21 old lists.
 - A card held by one or two lists is learned in those decks only.
 - Seeds 104000000 to 104999999 are new to the repository and are this reading's.
+
+### Result (December 8)
+
+**The new rows are taught**, by the reading above: at round 1,920 the taught networks score 51.09% against their
+twins, range 50.65 to 51.52, wholly above 50%. No game was void. The old lists are untouched: at each of the three
+moments all 144 check games are the twin's, record for record.
+
+| | Round 640 | Round 1,280 | Round 1,920 (the reading) |
+| --- | ---: | ---: | ---: |
+| Taught against twin, 29,376 games | 50.64% (50.25 to 51.04) | 51.28% (50.86 to 51.70) | 51.09% (50.65 to 51.52) |
+| Network 1702 | 50.91% (50.29 to 51.54) | 51.87% (51.17 to 52.58) | 51.07% (50.40 to 51.75) |
+| Network 1703 | 50.58% (49.97 to 51.21) | 51.06% (50.36 to 51.78) | 51.10% (50.37 to 51.83) |
+| Network 1704 | 50.43% (49.75 to 51.11) | 50.90% (50.22 to 51.56) | 51.10% (50.38 to 51.85) |
+| Both lists added, 21,096 games | 50.83% (50.35 to 51.32) | 51.55% (51.04 to 52.10) | 51.31% (50.76 to 51.87) |
+| Taught pilots an added list against an old one, 4,140 | 40.12% (36.84 to 43.45) | 40.97% (37.71 to 44.32) | 41.18% (37.99 to 44.54) |
+| Taught pilots an old list against an added one, 4,140 | 60.17% (57.05 to 63.19) | 60.17% (57.00 to 63.26) | 59.88% (56.55 to 63.14) |
+| Blocks of twelve above 50% | 10 | 12 | 11 |
+| New rows' distance from their start, median (largest), by network | 1.06 (3.40), 1.01 (3.71), 1.21 (3.46) | 1.60 (5.26), 1.51 (4.91), 1.82 (4.68) | 2.10 (6.22), 1.94 (5.85), 2.25 (6.18) |
+
+What it says, and what it does not:
+
+- The taught rows beat the unknown row in these networks' hands by about one point in a hundred games (0.65 to
+  1.52). All three networks agree at round 1,920, each with its own range above 50%.
+- **The gain stopped growing.** It doubled from round 640 to 1,280 and did not rise from there to 1,920 (51.28%,
+  then 51.09%, ranges overlapping), while the rows went on moving away from their start. More rounds of this
+  training are not expected to add much; that is a reading of three points, not a test.
+- **It is small beside the trial.** There the same training won back 6.7 points of a 9.6-point loss, on rows the
+  rest of the network had been trained with. Here the rest of the network has never met these cards, and only the
+  rows may change. The two figures are not the same measure: the trial's was half the known cards on all pairs,
+  this is 116 cards on pairs holding an added list.
+- **The networks still play the added lists badly.** Piloting an added list against an old one, a taught network
+  scores 41%, the same as its twin does from the other side (the two rows of mixed pairs average 50.5%). Teaching
+  the rows did not touch that gap; it is the rest of the network that has not learned these decks.
+- The reading is at round 1,920, so those snapshots are the taught networks. Round 1,280 scored a little higher
+  on the same games; taking it for that would be choosing on the games that read it.
+
+The taught networks (round 1,920) are the wide line's start for its next round of labels, by a design to be
+written before those games. Scores are in `tests/edison/reports/wide-2026-12-08/` (`rows-new-scores-r640.json`,
+`rows-new-scores-r1280.json`, `rows-new-scores-r1920.json`); the runs are under
+`/home/mada/ygo-agent/build/edison-wide-2026-12-08/rows-train/new-170{2,3,4}` and the games under `rows-eval/new`.

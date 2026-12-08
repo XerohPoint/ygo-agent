@@ -1,0 +1,97 @@
+{
+ "at": "r1280",
+ "params_sha256": {
+  "1702": "8632ae959b73a47e9bc0df355fb2b5f642f1d0ae4ff5dbf87efc91fa8249ceff",
+  "1703": "e7146a928b43e003aa0049b18fc270b1c2503b2cdc6afe1c3343280380c24546",
+  "1704": "5f0593b69f27485343f22510b54ed79e9a434126629fa5ea66cf006d14f78989"
+ },
+ "old_lists_check": {
+  "games": 144,
+  "identical": 144,
+  "void": 0
+ },
+ "games": 29376,
+ "void": 0,
+ "all": {
+  "games": 29376,
+  "blocks": 408,
+  "score": 0.5128,
+  "range": [
+   0.5086,
+   0.517
+  ]
+ },
+ "by_network": {
+  "1702": {
+   "games": 9792,
+   "blocks": 408,
+   "score": 0.5187,
+   "range": [
+    0.5117,
+    0.5258
+   ]
+  },
+  "1703": {
+   "games": 9792,
+   "blocks": 408,
+   "score": 0.5106,
+   "range": [
+    0.5036,
+    0.5178
+   ]
+  },
+  "1704": {
+   "games": 9792,
+   "blocks": 408,
+   "score": 0.509,
+   "range": [
+    0.5022,
+    0.5156
+   ]
+  }
+ },
+ "by_block": [
+  0.5012,
+  0.5118,
+  0.5172,
+  0.5217,
+  0.5188,
+  0.5159,
+  0.5025,
+  0.5049,
+  0.5151,
+  0.5217,
+  0.5082,
+  0.5143
+ ],
+ "by_what_the_taught_network_pilots": {
+  "added v old": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.4097,
+   "range": [
+    0.3771,
+    0.4432
+   ]
+  },
+  "old v added": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.6017,
+   "range": [
+    0.57,
+    0.6326
+   ]
+  },
+  "added v added": {
+   "games": 21096,
+   "blocks": 293,
+   "score": 0.5155,
+   "range": [
+    0.5104,
+    0.521
+   ]
+  }
+ },
+ "reading": "the rows are taught"
+}

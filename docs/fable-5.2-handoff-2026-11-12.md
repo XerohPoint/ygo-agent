@@ -97,14 +97,18 @@ Edison expert.
   Three looks followed, each designed before its games. Blanking half the known rows costs a network about ten
   points, so a learned row is worth a great deal. No start built from a card's printed features beats starting a
   new row as the unknown row. League self-play that changes only chosen rows (`rows_train.py`) won back 70% of
-  that loss in 640 rounds at the learner's own rate. The 116 new rows of the three widened start networks are
-  being taught that way (1,920 rounds, seed bases 102000000, 102300000, 102600000; outputs in
-  `rows-train/new-170{2,3,4}`), to be read by `rows_new_eval.py` against their twins on seeds 104000000 onward.
-  That reading is stated in the doc and is not made yet.
-- **Next:** read the new rows' run at round 1,920 by its stated reading; write up the archive rerun (how many human
-  games follow cleanly, and the networks' agreement with the players on established decisions); take in the
-  owner's grades of the ten disagreements; harden `review.py` against the four leak cases its second review
-  listed before it is used on other games.
+  that loss in 640 rounds at the learner's own rate. The 116 new rows of the three widened start networks were
+  taught that way (1,920 rounds, seed bases 102000000, 102300000, 102600000; outputs in
+  `rows-train/new-170{2,3,4}`) and read by `rows_new_eval.py` against their twins on seeds 104000000 onward. By
+  the reading stated beforehand the rows are taught: 51.09% (50.65 to 51.52) at round 1,920, the old lists' games
+  unchanged. The gain is small and did not grow after round 1,280 (51.28%), and the networks still score 41%
+  piloting an added list against an old one: the rest of the network has not learned those decks. The round-1,920
+  snapshots (`snap-1920/kept`) are the wide line's start for its next round of labels.
+- **Next:** design the wide line's next round of labels from the taught networks, before its games; write up the
+  archive rerun (how many human games follow cleanly) and, by `agree_batch.py`, how often the networks' move is
+  the players' on the decisions those games establish; harden `review.py` against the four leak cases its second
+  review listed before it is used on other games. The owner's grades of the ten disagreements are in
+  `docs/edison-position-loader.md`.
 
 The rest of this section is as written on November 12.
 
