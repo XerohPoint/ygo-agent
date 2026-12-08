@@ -231,8 +231,12 @@ Known limits, before the games:
 
 - A blanked network was trained with those rows and leans on them. A network that never had them would have
   learned to make do with the printed features. So this is an upper bound on what a row is worth.
-- The unknown row was hardly trained before this round: every card of the 21 training lists is known. An added
-  card reads that same row, so the comparison is like for like, but it is not a row made to stand for a card.
+- ~~The unknown row was hardly trained before this round: every card of the 21 training lists is known.~~
+  **Corrected after the games, the same day: that was wrong.** The sealed networks were trained with identity
+  dropout ([learner report](edison-learner.md#code-list-v2-and-identity-dropout)): in three training games of four
+  a random share of the known cards was hidden behind the unknown row. So the unknown row is a trained row, made
+  to stand for a card, and these networks have practised playing with cards hidden. The seven rounds of search
+  labels since then used no dropout. An added card reads that same row, so the comparison is like for like.
 - Seven of the 225 rows are tokens'. One draw of the half. One network family.
 - Play without search only. What a row is worth to the search is not measured.
 
@@ -253,8 +257,10 @@ three games in five to itself, in every network and every block. A round of the 
 
 - So the level A of the first round is not evidence that knowing the added cards is worth little. It says the
   round did not teach them: the new rows had moved a twentieth of the way to where known rows stand.
-- It is an upper bound, as said beforehand. These networks were trained to lean on the rows; what a row would add
-  to a network raised without it is less, by an amount this does not measure.
+- It is an upper bound, as said beforehand, but a closer one than the limits above made it sound. The sealed
+  networks were trained with cards hidden in most games (see the correction above), so they had learned to make
+  do, and a network reading half its cards as unknown still loses ten points to itself. What the rounds of search
+  labels since, which hid nothing, added to that reliance is not measured.
 - The added lists' 40% against the old lists in the first round is the size this would predict for lists piloted
   half blind. That is a likeness, not a finding: those lists may also be weaker decks.
 - What follows for the design: plain rounds of labels move a row far too slowly, and a second reading after a few
@@ -264,7 +270,9 @@ three games in five to itself, in every network and every block. A round of the 
 
 ## A better start for a new row: a look, designed before its games
 
-A new card's row starts as a copy of the unknown row, which no game had trained. The look above gives a way to test
+A new card's row starts as a copy of the unknown row. (As first written this said no game had trained that row.
+That was wrong, see the correction above: it was trained by identity dropout to stand for any hidden card, which
+makes it a reasonable start already and the other starts below less likely to beat it.) The look above gives a way to test
 other starts on cards whose true rows are known. Take the 112 rows of `blank-half`. Fill each from the 113 rows
 left whole, by a rule that uses only what is printed on the card, and play the network against itself left whole
 (`tools/edison/wide/row_init.py`). A start that wins back part of the ten points `blank-half` loses can be given
