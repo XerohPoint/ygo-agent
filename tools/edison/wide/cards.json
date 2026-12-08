@@ -1,0 +1,579 @@
+{
+ "note": "Cards the wider pilot adds, in the order chosen. Counts are of tournament matches with both lists published.",
+ "matches": 490,
+ "fully_known_before": {
+  "game1": 134,
+  "every_game": 1
+ },
+ "fully_known_after": {
+  "game1": 391,
+  "every_game": 361
+ },
+ "fully_known_with_all_the_lists_bring": {
+  "game1": 392,
+  "every_game": 369
+ },
+ "outside_code_list": [],
+ "cards": [
+  {
+   "code": 83968380,
+   "name": "Jar of Greed",
+   "matches_game1": 45,
+   "matches_any_game": 45,
+   "lists": 2
+  },
+  {
+   "code": 52352005,
+   "name": "XX-Saber Gottoms",
+   "matches_game1": 57,
+   "matches_any_game": 57,
+   "lists": 8
+  },
+  {
+   "code": 11613567,
+   "name": "Blackwing - Elphin the Raven",
+   "matches_game1": 34,
+   "matches_any_game": 51,
+   "lists": 3
+  },
+  {
+   "code": 3819470,
+   "name": "Seven Tools of the Bandit",
+   "matches_game1": 13,
+   "matches_any_game": 39,
+   "lists": 2
+  },
+  {
+   "code": 69279219,
+   "name": "My Body as a Shield",
+   "matches_game1": 41,
+   "matches_any_game": 128,
+   "lists": 3
+  },
+  {
+   "code": 23205979,
+   "name": "Spirit Reaper",
+   "matches_game1": 51,
+   "matches_any_game": 51,
+   "lists": 3
+  },
+  {
+   "code": 54974237,
+   "name": "Eradicator Epidemic Virus",
+   "matches_game1": 10,
+   "matches_any_game": 32,
+   "lists": 2
+  },
+  {
+   "code": 40391316,
+   "name": "Ojama Knight",
+   "matches_game1": 23,
+   "matches_any_game": 23,
+   "lists": 2
+  },
+  {
+   "code": 49522489,
+   "name": "Beelze Frog",
+   "matches_game1": 10,
+   "matches_any_game": 10,
+   "lists": 2
+  },
+  {
+   "code": 12607053,
+   "name": "Waboku",
+   "matches_game1": 29,
+   "matches_any_game": 29,
+   "lists": 5
+  },
+  {
+   "code": 60682203,
+   "name": "Cold Wave",
+   "matches_game1": 33,
+   "matches_any_game": 73,
+   "lists": 8
+  },
+  {
+   "code": 12298909,
+   "name": "Prime Material Dragon",
+   "matches_game1": 31,
+   "matches_any_game": 50,
+   "lists": 3
+  },
+  {
+   "code": 56907389,
+   "name": "Musician King",
+   "matches_game1": 18,
+   "matches_any_game": 18,
+   "lists": 3
+  },
+  {
+   "code": 69514125,
+   "name": "Avenging Knight Parshath",
+   "matches_game1": 14,
+   "matches_any_game": 14,
+   "lists": 2
+  },
+  {
+   "code": 42009836,
+   "name": "Fossil Dyna Pachycephalo",
+   "matches_game1": 5,
+   "matches_any_game": 334,
+   "lists": 4
+  },
+  {
+   "code": 34717238,
+   "name": "Pulling the Rug",
+   "matches_game1": 0,
+   "matches_any_game": 342,
+   "lists": 2
+  },
+  {
+   "code": 71044499,
+   "name": "Nobleman of Crossout",
+   "matches_game1": 2,
+   "matches_any_game": 146,
+   "lists": 2
+  },
+  {
+   "code": 47084486,
+   "name": "Vanity's Fiend",
+   "matches_game1": 12,
+   "matches_any_game": 212,
+   "lists": 3
+  },
+  {
+   "code": 29549364,
+   "name": "Mask of Restrict",
+   "matches_game1": 0,
+   "matches_any_game": 142,
+   "lists": 2
+  },
+  {
+   "code": 5758500,
+   "name": "Soul Release",
+   "matches_game1": 0,
+   "matches_any_game": 116,
+   "lists": 2
+  },
+  {
+   "code": 53341729,
+   "name": "Light-Imprisoning Mirror",
+   "matches_game1": 0,
+   "matches_any_game": 83,
+   "lists": 2
+  },
+  {
+   "code": 82732705,
+   "name": "Skill Drain",
+   "matches_game1": 6,
+   "matches_any_game": 72,
+   "lists": 4
+  },
+  {
+   "code": 46652477,
+   "name": "The Transmigration Prophecy",
+   "matches_game1": 7,
+   "matches_any_game": 77,
+   "lists": 2
+  },
+  {
+   "code": 15800838,
+   "name": "Mind Crush",
+   "matches_game1": 3,
+   "matches_any_game": 72,
+   "lists": 2
+  },
+  {
+   "code": 89111398,
+   "name": "Dark Dust Spirit",
+   "matches_game1": 10,
+   "matches_any_game": 59,
+   "lists": 3
+  },
+  {
+   "code": 51632798,
+   "name": "Fusilier Dragon, the Dual-Mode Beast",
+   "matches_game1": 0,
+   "matches_any_game": 19,
+   "lists": 2
+  },
+  {
+   "code": 71587526,
+   "name": "Karma Cut",
+   "matches_game1": 9,
+   "matches_any_game": 36,
+   "lists": 2
+  },
+  {
+   "code": 38411870,
+   "name": "Needle Ceiling",
+   "matches_game1": 0,
+   "matches_any_game": 29,
+   "lists": 2
+  },
+  {
+   "code": 9910360,
+   "name": "D.3.S. Frog",
+   "matches_game1": 11,
+   "matches_any_game": 11,
+   "lists": 4
+  },
+  {
+   "code": 48130397,
+   "name": "Super Polymerization",
+   "matches_game1": 1,
+   "matches_any_game": 37,
+   "lists": 2
+  },
+  {
+   "code": 76891401,
+   "name": "Sea Dragon Lord Gishilnodon",
+   "matches_game1": 11,
+   "matches_any_game": 11,
+   "lists": 2
+  },
+  {
+   "code": 20470500,
+   "name": "Armed Sea Hunter",
+   "matches_game1": 6,
+   "matches_any_game": 6,
+   "lists": 2
+  },
+  {
+   "code": 40529384,
+   "name": "Exploder Dragonwing",
+   "matches_game1": 12,
+   "matches_any_game": 12,
+   "lists": 2
+  },
+  {
+   "code": 57839750,
+   "name": "Mother Grizzly",
+   "matches_game1": 11,
+   "matches_any_game": 11,
+   "lists": 2
+  },
+  {
+   "code": 51452091,
+   "name": "Royal Decree",
+   "matches_game1": 2,
+   "matches_any_game": 79,
+   "lists": 2
+  },
+  {
+   "code": 25773409,
+   "name": "Legendary Jujitsu Master",
+   "matches_game1": 3,
+   "matches_any_game": 41,
+   "lists": 2
+  },
+  {
+   "code": 2980764,
+   "name": "Consecrated Light",
+   "matches_game1": 0,
+   "matches_any_game": 118,
+   "lists": 2
+  },
+  {
+   "code": 4206964,
+   "name": "Trap Hole",
+   "matches_game1": 0,
+   "matches_any_game": 56,
+   "lists": 2
+  },
+  {
+   "code": 19230407,
+   "name": "Offerings to the Doomed",
+   "matches_game1": 5,
+   "matches_any_game": 21,
+   "lists": 2
+  },
+  {
+   "code": 17449108,
+   "name": "Nobleman of Extermination",
+   "matches_game1": 3,
+   "matches_any_game": 21,
+   "lists": 2
+  },
+  {
+   "code": 71453557,
+   "name": "Autonomous Action Unit",
+   "matches_game1": 0,
+   "matches_any_game": 22,
+   "lists": 2
+  },
+  {
+   "code": 60806437,
+   "name": "UFO Turtle",
+   "matches_game1": 0,
+   "matches_any_game": 16,
+   "lists": 2
+  },
+  {
+   "code": 49010598,
+   "name": "Divine Wrath",
+   "matches_game1": 0,
+   "matches_any_game": 14,
+   "lists": 2
+  },
+  {
+   "code": 84290642,
+   "name": "Snipe Hunter",
+   "matches_game1": 5,
+   "matches_any_game": 14,
+   "lists": 2
+  },
+  {
+   "code": 99735427,
+   "name": "Shadow-Imprisoning Mirror",
+   "matches_game1": 0,
+   "matches_any_game": 19,
+   "lists": 2
+  },
+  {
+   "code": 70074904,
+   "name": "D.D. Assailant",
+   "matches_game1": 3,
+   "matches_any_game": 14,
+   "lists": 2
+  },
+  {
+   "code": 67300516,
+   "name": "Red-Eyes Wyvern",
+   "matches_game1": 6,
+   "matches_any_game": 9,
+   "lists": 3
+  },
+  {
+   "code": 3657444,
+   "name": "Cyber Valley",
+   "matches_game1": 11,
+   "matches_any_game": 11,
+   "lists": 3
+  },
+  {
+   "code": 77538567,
+   "name": "Dark Bribe",
+   "matches_game1": 6,
+   "matches_any_game": 12,
+   "lists": 3
+  },
+  {
+   "code": 87624166,
+   "name": "Ancient Forest",
+   "matches_game1": 0,
+   "matches_any_game": 16,
+   "lists": 2
+  },
+  {
+   "code": 53539634,
+   "name": "Sanwitch",
+   "matches_game1": 5,
+   "matches_any_game": 5,
+   "lists": 1
+  },
+  {
+   "code": 31550470,
+   "name": "Escape from the Dark Dimension",
+   "matches_game1": 4,
+   "matches_any_game": 4,
+   "lists": 2
+  },
+  {
+   "code": 99590524,
+   "name": "Treacherous Trap Hole",
+   "matches_game1": 9,
+   "matches_any_game": 15,
+   "lists": 2
+  },
+  {
+   "code": 31036355,
+   "name": "Creature Swap",
+   "matches_game1": 18,
+   "matches_any_game": 20,
+   "lists": 3
+  },
+  {
+   "code": 30459350,
+   "name": "Imperial Iron Wall",
+   "matches_game1": 2,
+   "matches_any_game": 14,
+   "lists": 2
+  },
+  {
+   "code": 10651797,
+   "name": "Swallow Flip",
+   "matches_game1": 0,
+   "matches_any_game": 12,
+   "lists": 2
+  },
+  {
+   "code": 45939841,
+   "name": "Twister",
+   "matches_game1": 0,
+   "matches_any_game": 12,
+   "lists": 2
+  },
+  {
+   "code": 62279055,
+   "name": "Magic Cylinder",
+   "matches_game1": 4,
+   "matches_any_game": 7,
+   "lists": 2
+  },
+  {
+   "code": 57139487,
+   "name": "Chain Disappearance",
+   "matches_game1": 0,
+   "matches_any_game": 7,
+   "lists": 2
+  },
+  {
+   "code": 45452224,
+   "name": "Kinka-byo",
+   "matches_game1": 3,
+   "matches_any_game": 3,
+   "lists": 1
+  },
+  {
+   "code": 78512663,
+   "name": "Elemental HERO Magma Neos",
+   "matches_game1": 3,
+   "matches_any_game": 3,
+   "lists": 2
+  },
+  {
+   "code": 71564252,
+   "name": "Thunder King Rai-Oh",
+   "matches_game1": 2,
+   "matches_any_game": 19,
+   "lists": 3
+  },
+  {
+   "code": 59042331,
+   "name": "Hedge Guard",
+   "matches_game1": 7,
+   "matches_any_game": 7,
+   "lists": 2
+  },
+  {
+   "code": 4929256,
+   "name": "Mobius the Frost Monarch",
+   "matches_game1": 3,
+   "matches_any_game": 9,
+   "lists": 2
+  },
+  {
+   "code": 4252828,
+   "name": "Mermaid Archer",
+   "matches_game1": 4,
+   "matches_any_game": 4,
+   "lists": 2
+  },
+  {
+   "code": 90140980,
+   "name": "Ojama King",
+   "matches_game1": 3,
+   "matches_any_game": 3,
+   "lists": 1
+  },
+  {
+   "code": 97811903,
+   "name": "Clear Vice Dragon",
+   "matches_game1": 0,
+   "matches_any_game": 5,
+   "lists": 2
+  },
+  {
+   "code": 30312361,
+   "name": "Phantom of Chaos",
+   "matches_game1": 2,
+   "matches_any_game": 2,
+   "lists": 2
+  },
+  {
+   "code": 78700060,
+   "name": "Doomcaliber Knight",
+   "matches_game1": 0,
+   "matches_any_game": 4,
+   "lists": 2
+  },
+  {
+   "code": 4253484,
+   "name": "Gladiator Beast Hoplomus",
+   "matches_game1": 8,
+   "matches_any_game": 16,
+   "lists": 3
+  },
+  {
+   "code": 90508760,
+   "name": "X-Saber Airbellum",
+   "matches_game1": 12,
+   "matches_any_game": 12,
+   "lists": 2
+  },
+  {
+   "code": 98891840,
+   "name": "Gladiator Beast's Respite",
+   "matches_game1": 3,
+   "matches_any_game": 3,
+   "lists": 2
+  },
+  {
+   "code": 58921041,
+   "name": "Anti-Spell Fragrance",
+   "matches_game1": 0,
+   "matches_any_game": 11,
+   "lists": 2
+  },
+  {
+   "code": 75745607,
+   "name": "Hino-Kagu-Tsuchi",
+   "matches_game1": 0,
+   "matches_any_game": 12,
+   "lists": 2
+  },
+  {
+   "code": 35224440,
+   "name": "Gladiator Proving Ground",
+   "matches_game1": 5,
+   "matches_any_game": 5,
+   "lists": 2
+  },
+  {
+   "code": 81510157,
+   "name": "Soul Taker",
+   "matches_game1": 0,
+   "matches_any_game": 9,
+   "lists": 2
+  },
+  {
+   "code": 6343408,
+   "name": "Miracle Dig",
+   "matches_game1": 3,
+   "matches_any_game": 3,
+   "lists": 1
+  },
+  {
+   "code": 94853057,
+   "name": "Banisher of the Radiance",
+   "matches_game1": 0,
+   "matches_any_game": 8,
+   "lists": 2
+  },
+  {
+   "code": 46710683,
+   "name": "Blackwing - Mistral the Silver Shield",
+   "matches_game1": 2,
+   "matches_any_game": 2,
+   "lists": 2
+  },
+  {
+   "code": 4130270,
+   "name": "G.B. Hunter",
+   "matches_game1": 0,
+   "matches_any_game": 3,
+   "lists": 2
+  }
+ ]
+}

@@ -1,0 +1,1058 @@
+{
+ "note": "Lists added to the 21 training lists. A sided list is a corpus list with its chosen Side Deck cards added to the Main Deck.",
+ "cover": 2,
+ "largest_main": 44,
+ "lists": [
+  {
+   "name": "w_fl1235s",
+   "corpus": "fl1235",
+   "archetype": "hero_beat",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "D.3.S. Frog",
+    "Dark Bribe",
+    "Fossil Dyna Pachycephalo",
+    "Mask of Restrict",
+    "Ojama Knight",
+    "Skill Drain",
+    "Super Polymerization",
+    "The Transmigration Prophecy",
+    "Thunder King Rai-Oh"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl1235s.ydk",
+   "added_from_side": [
+    "Mask of Restrict",
+    "Super Polymerization",
+    "The Transmigration Prophecy",
+    "Thunder King Rai-Oh"
+   ],
+   "sha256": "ba94aa11934008d4fd106e5862171cd624802439de8a10388d3050ac21e93a1d",
+   "legal": true
+  },
+  {
+   "name": "w_fl30034s",
+   "corpus": "fl30034",
+   "archetype": "virus_dragon",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Dark Bribe",
+    "Doomcaliber Knight",
+    "Eradicator Epidemic Virus",
+    "Fusilier Dragon, the Dual-Mode Beast",
+    "Mind Crush",
+    "Prime Material Dragon",
+    "Red-Eyes Wyvern",
+    "Skill Drain",
+    "Spirit Reaper"
+   ],
+   "outside_the_choice": 2,
+   "ydk": "assets/edison/wide/fl30034s.ydk",
+   "added_from_side": [
+    "Dark Bribe",
+    "Doomcaliber Knight",
+    "Skill Drain",
+    "Skill Drain"
+   ],
+   "sha256": "23160fcaaf29af7cde7794e05afec91e23887c311ed07594e3000bf7879b3b13",
+   "legal": true
+  },
+  {
+   "name": "w_fl25379s",
+   "corpus": "fl25379",
+   "archetype": "gladiator_beast",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Gladiator Beast Hoplomus",
+    "Gladiator Beast's Respite",
+    "Gladiator Proving Ground",
+    "Light-Imprisoning Mirror",
+    "Mask of Restrict",
+    "My Body as a Shield",
+    "Soul Taker",
+    "Waboku"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl25379s.ydk",
+   "added_from_side": [
+    "Light-Imprisoning Mirror",
+    "Light-Imprisoning Mirror",
+    "Mask of Restrict",
+    "Mask of Restrict"
+   ],
+   "sha256": "c87fad67a460cacead09eb011c52a2b992856fba2a5693aad57e6109911ad8ce",
+   "legal": true
+  },
+  {
+   "name": "w_fl1819s",
+   "corpus": "fl1819",
+   "archetype": "dragon_turbo",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Clear Vice Dragon",
+    "Exploder Dragonwing",
+    "Musician King",
+    "My Body as a Shield",
+    "Prime Material Dragon",
+    "Royal Decree",
+    "Treacherous Trap Hole"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl1819s.ydk",
+   "added_from_side": [
+    "My Body as a Shield",
+    "Royal Decree",
+    "Royal Decree",
+    "Treacherous Trap Hole"
+   ],
+   "sha256": "276293e88e6288a13fd50b5701b7282fbad0cf806ffbdb7f56c47b1defa346a2",
+   "legal": true
+  },
+  {
+   "name": "w_fl30042s",
+   "corpus": "fl30042",
+   "archetype": "frog_monarch",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Autonomous Action Unit",
+    "Creature Swap",
+    "Dark Dust Spirit",
+    "Jar of Greed",
+    "Needle Ceiling",
+    "Soul Release",
+    "X-Saber Airbellum"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl30042s.ydk",
+   "added_from_side": [
+    "Soul Release",
+    "Soul Release",
+    "Soul Release"
+   ],
+   "sha256": "7c7cd352a8213499836e2173b8d79a08b994ce7ccbc3020321d65d0bccff616c",
+   "legal": true
+  },
+  {
+   "name": "w_fl51731s",
+   "corpus": "fl51731",
+   "archetype": "gladiator_beast",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Cold Wave",
+    "Gladiator Beast Hoplomus",
+    "Hedge Guard",
+    "Imperial Iron Wall",
+    "Trap Hole",
+    "Waboku",
+    "X-Saber Airbellum"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl51731s.ydk",
+   "added_from_side": [
+    "Imperial Iron Wall",
+    "Imperial Iron Wall",
+    "Trap Hole",
+    "Trap Hole"
+   ],
+   "sha256": "f3014c9e07d08c55f9ba99ab5bf13ec4f303ece86816e5e0f1fcd37e3b59c532",
+   "legal": true
+  },
+  {
+   "name": "w_fl3633s",
+   "corpus": "fl3633",
+   "archetype": "dragon_turbo",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Clear Vice Dragon",
+    "Exploder Dragonwing",
+    "Musician King",
+    "Nobleman of Crossout",
+    "Prime Material Dragon",
+    "Royal Decree",
+    "Treacherous Trap Hole"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl3633s.ydk",
+   "added_from_side": [
+    "Nobleman of Crossout",
+    "Royal Decree",
+    "Royal Decree"
+   ],
+   "sha256": "92e7575c95fdbf69f5ebe42ab1cdacf43f715f71d8729c35f50a2b476c809b5b",
+   "legal": true
+  },
+  {
+   "name": "w_fl27830s",
+   "corpus": "fl27830",
+   "archetype": "hero_beat",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Banisher of the Radiance",
+    "D.3.S. Frog",
+    "Fossil Dyna Pachycephalo",
+    "Pulling the Rug",
+    "Soul Taker",
+    "Thunder King Rai-Oh"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl27830s.ydk",
+   "added_from_side": [
+    "Banisher of the Radiance",
+    "Pulling the Rug",
+    "Pulling the Rug",
+    "Pulling the Rug"
+   ],
+   "sha256": "0c9033f0b530eb0fe0b1a1a6d8f188769d916256028ce20b1adf2b2fae4683b3",
+   "legal": true
+  },
+  {
+   "name": "w_fl79552s",
+   "corpus": "fl79552",
+   "archetype": "diva_frog",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Creature Swap",
+    "Karma Cut",
+    "Mermaid Archer",
+    "Sea Dragon Lord Gishilnodon",
+    "The Transmigration Prophecy",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl79552s.ydk",
+   "added_from_side": [
+    "Creature Swap",
+    "Creature Swap",
+    "Karma Cut",
+    "The Transmigration Prophecy"
+   ],
+   "sha256": "252c45cd112ea11fce6ac97ae85e03e61072818ef83db088a53402700ae039d8",
+   "legal": true
+  },
+  {
+   "name": "w_fl67938s",
+   "corpus": "fl67938",
+   "archetype": "diva_frog",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Dark Dust Spirit",
+    "Karma Cut",
+    "Mermaid Archer",
+    "Sea Dragon Lord Gishilnodon",
+    "Vanity's Fiend",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 1,
+   "ydk": "assets/edison/wide/fl67938s.ydk",
+   "added_from_side": [
+    "Dark Dust Spirit",
+    "Karma Cut",
+    "Karma Cut",
+    "Vanity's Fiend"
+   ],
+   "sha256": "86619dd44ecc64a7dbb3f1d0cef66c854408a9e24ee6c0fcac8778a185423c86",
+   "legal": true
+  },
+  {
+   "name": "w_fl25387s",
+   "corpus": "fl25387",
+   "archetype": "virus_drain_beat",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Eradicator Epidemic Virus",
+    "Fusilier Dragon, the Dual-Mode Beast",
+    "Magic Cylinder",
+    "Mind Crush",
+    "Nobleman of Crossout",
+    "Red-Eyes Wyvern",
+    "Skill Drain"
+   ],
+   "outside_the_choice": 2,
+   "ydk": "assets/edison/wide/fl25387s.ydk",
+   "added_from_side": [
+    "Mind Crush",
+    "Nobleman of Crossout",
+    "Nobleman of Crossout"
+   ],
+   "sha256": "fdda2ea136449268ffe507b5bfb2d2c517ddc409a03caffcee744c456df22b30",
+   "legal": true
+  },
+  {
+   "name": "w_fl1550s",
+   "corpus": "fl1550",
+   "archetype": "gladiator_beast",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Cold Wave",
+    "Consecrated Light",
+    "Gladiator Beast's Respite",
+    "Gladiator Proving Ground",
+    "Light-Imprisoning Mirror"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl1550s.ydk",
+   "added_from_side": [
+    "Consecrated Light",
+    "Consecrated Light",
+    "Light-Imprisoning Mirror",
+    "Light-Imprisoning Mirror"
+   ],
+   "sha256": "81ae5997364ef5758f38bb44c2807a45ce4e6622b2cc55b51125125d9e740967",
+   "legal": true
+  },
+  {
+   "name": "w_fl55348s",
+   "corpus": "fl55348",
+   "archetype": "jinzo_machina",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Cyber Valley",
+    "D.D. Assailant",
+    "Pulling the Rug",
+    "Soul Release",
+    "Trap Hole",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 2,
+   "ydk": "assets/edison/wide/fl55348s.ydk",
+   "added_from_side": [
+    "D.D. Assailant",
+    "Pulling the Rug",
+    "Soul Release",
+    "Trap Hole"
+   ],
+   "sha256": "a394df97988cb8a2862a562600eb2560b3d6b297503823f09c48f9fd5b8553b9",
+   "legal": true
+  },
+  {
+   "name": "w_fl50771s",
+   "corpus": "fl50771",
+   "archetype": "gigavise",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Autonomous Action Unit",
+    "Consecrated Light",
+    "Cyber Valley",
+    "Mobius the Frost Monarch",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl50771s.ydk",
+   "added_from_side": [
+    "Autonomous Action Unit",
+    "Consecrated Light",
+    "Consecrated Light",
+    "Mobius the Frost Monarch"
+   ],
+   "sha256": "5fb48baa1e728a4799c32d285b5463c86cd03a4cdd39c75b480694de8f353121",
+   "legal": true
+  },
+  {
+   "name": "w_fl25230s",
+   "corpus": "fl25230",
+   "archetype": "evil_hero",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Elemental HERO Magma Neos",
+    "Fossil Dyna Pachycephalo",
+    "Legendary Jujitsu Master",
+    "Super Polymerization",
+    "Vanity's Fiend"
+   ],
+   "outside_the_choice": 7,
+   "ydk": "assets/edison/wide/fl25230s.ydk",
+   "added_from_side": [
+    "Super Polymerization",
+    "Super Polymerization",
+    "Vanity's Fiend"
+   ],
+   "sha256": "41997f8884a9726a5d6dd3cefb58a938bd9cc0cfa07c6186a5c61128c6b586f2",
+   "legal": true
+  },
+  {
+   "name": "w_fl84310",
+   "corpus": "fl84310",
+   "archetype": "blackwing",
+   "sided": false,
+   "main": 41,
+   "chosen": [
+    "Jar of Greed",
+    "Seven Tools of the Bandit",
+    "Spirit Reaper",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl84310.ydk",
+   "sha256": "5cacedeb93c4c7a9f9f864333f57ee276903433a4d5846c2ca3190e2e1c8ba9b"
+  },
+  {
+   "name": "w_fl31324s",
+   "corpus": "fl31324",
+   "archetype": "hero_beat",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Ojama Knight",
+    "Shadow-Imprisoning Mirror",
+    "Skill Drain",
+    "Twister"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl31324s.ydk",
+   "added_from_side": [
+    "Shadow-Imprisoning Mirror",
+    "Shadow-Imprisoning Mirror",
+    "Twister"
+   ],
+   "sha256": "42acce09f0f9d4051d740a5f1b9a37b7b0cefcb02a488d79ca73531cc95cd75f",
+   "legal": true
+  },
+  {
+   "name": "w_fl41581s",
+   "corpus": "fl41581",
+   "archetype": "lightsworn_fairy",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Avenging Knight Parshath",
+    "Cold Wave",
+    "Imperial Iron Wall",
+    "Shadow-Imprisoning Mirror"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl41581s.ydk",
+   "added_from_side": [
+    "Imperial Iron Wall",
+    "Imperial Iron Wall",
+    "Shadow-Imprisoning Mirror"
+   ],
+   "sha256": "dee1f67be14bde042a196f37fd6d8ffd58234a0ead3c96865becde5d1ca16942",
+   "legal": true
+  },
+  {
+   "name": "w_fl77405s",
+   "corpus": "fl77405",
+   "archetype": "vayu_turbo",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Blackwing - Elphin the Raven",
+    "Escape from the Dark Dimension",
+    "Seven Tools of the Bandit"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl77405s.ydk",
+   "added_from_side": [
+    "Blackwing - Elphin the Raven",
+    "Seven Tools of the Bandit"
+   ],
+   "sha256": "f7ea255e576f9e8c3906d4d24478eb3a13b30c19706318e18bc4a3a5d984ab6e",
+   "legal": true
+  },
+  {
+   "name": "w_fl77406s",
+   "corpus": "fl77406",
+   "archetype": "frog_otk",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Beelze Frog",
+    "Offerings to the Doomed",
+    "Swallow Flip"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl77406s.ydk",
+   "added_from_side": [
+    "Offerings to the Doomed",
+    "Swallow Flip",
+    "Swallow Flip"
+   ],
+   "sha256": "e8804920c469dedf08bbf48096cdf05b94cb2402ce1763403c1318945dc29e8e",
+   "legal": true
+  },
+  {
+   "name": "w_fl2982s",
+   "corpus": "fl2982",
+   "archetype": "gadget",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "Avenging Knight Parshath",
+    "Doomcaliber Knight",
+    "Swallow Flip"
+   ],
+   "outside_the_choice": 1,
+   "ydk": "assets/edison/wide/fl2982s.ydk",
+   "added_from_side": [
+    "Swallow Flip",
+    "Swallow Flip"
+   ],
+   "sha256": "99381ab61f3eb954d26714d706debb03c2555c609a4ee7645b316310390b164b",
+   "legal": true
+  },
+  {
+   "name": "w_fl1544s",
+   "corpus": "fl1544",
+   "archetype": "quickdraw_turbo",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Cold Wave",
+    "Cyber Valley",
+    "Mobius the Frost Monarch",
+    "Snipe Hunter",
+    "Twister"
+   ],
+   "outside_the_choice": 3,
+   "ydk": "assets/edison/wide/fl1544s.ydk",
+   "added_from_side": [
+    "Mobius the Frost Monarch",
+    "Mobius the Frost Monarch",
+    "Twister",
+    "Twister"
+   ],
+   "sha256": "6146f2f11f8b9bd6dbfbcbc0907b8153f2075c12de0cb440403c80e8a164a7e0",
+   "legal": true
+  },
+  {
+   "name": "w_fl47795",
+   "corpus": "fl47795",
+   "archetype": "vayu_turbo",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Blackwing - Elphin the Raven",
+    "Miracle Dig"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl47795.ydk",
+   "sha256": "74bc41d81ea97ab4b07e0cae0a7b72d9795754b18de215b15f7535ef3cef39db"
+  },
+  {
+   "name": "w_fl55242",
+   "corpus": "fl55242",
+   "archetype": "lightsworn",
+   "sided": false,
+   "main": 41,
+   "chosen": [
+    "Magic Cylinder",
+    "Snipe Hunter"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl55242.ydk",
+   "sha256": "2963e447d402550d69812b77f2fcbc69b9996921b59ccdff720223e625757b7c"
+  },
+  {
+   "name": "w_fl34073",
+   "corpus": "fl34073",
+   "archetype": "gladiator_beast",
+   "sided": false,
+   "main": 43,
+   "chosen": [
+    "Elemental HERO Magma Neos",
+    "Gladiator Beast Hoplomus",
+    "Hedge Guard"
+   ],
+   "outside_the_choice": 2,
+   "ydk": "assets/edison/corpus/ydk/fl34073.ydk",
+   "sha256": "102d4a99dd6e033d13367db13f069c79d27587106698028e9d8a2fbf24138f9e"
+  },
+  {
+   "name": "w_fl16260s",
+   "corpus": "fl16260",
+   "archetype": "hero_beat",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Chain Disappearance",
+    "Dark Bribe",
+    "Fossil Dyna Pachycephalo",
+    "Nobleman of Extermination"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl16260s.ydk",
+   "added_from_side": [
+    "Chain Disappearance",
+    "Nobleman of Extermination"
+   ],
+   "sha256": "a282a5e0e1d7b9d9a29de50ea3c2d4e8339acf99397a3f6a6c0f8026df07bb66",
+   "legal": true
+  },
+  {
+   "name": "w_fl41616s",
+   "corpus": "fl41616",
+   "archetype": "hero_frog",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Hino-Kagu-Tsuchi",
+    "Nobleman of Extermination"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl41616s.ydk",
+   "added_from_side": [
+    "Hino-Kagu-Tsuchi",
+    "Nobleman of Extermination",
+    "Nobleman of Extermination"
+   ],
+   "sha256": "b2596e8cd19679e228329fa360b2f28aba34f7f4c09891093295ee812162d701",
+   "legal": true
+  },
+  {
+   "name": "w_fl43378s",
+   "corpus": "fl43378",
+   "archetype": "hero_frog",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "D.D. Assailant",
+    "Hino-Kagu-Tsuchi"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl43378s.ydk",
+   "added_from_side": [
+    "D.D. Assailant",
+    "Hino-Kagu-Tsuchi"
+   ],
+   "sha256": "2e7f8d4d654fc6dc9b4ab3113c4fbbf2c18dec21f9c68e341d8c37399d866927",
+   "legal": true
+  },
+  {
+   "name": "w_fl43380s",
+   "corpus": "fl43380",
+   "archetype": "machina_control",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Anti-Spell Fragrance",
+    "Legendary Jujitsu Master",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl43380s.ydk",
+   "added_from_side": [
+    "Anti-Spell Fragrance",
+    "Anti-Spell Fragrance",
+    "Anti-Spell Fragrance"
+   ],
+   "sha256": "27856d9d7a7f6354ab2248ac8bf7a33cfe378901a5331b96093824384004c392",
+   "legal": true
+  },
+  {
+   "name": "w_fl50666s",
+   "corpus": "fl50666",
+   "archetype": "gladiator_beast",
+   "sided": true,
+   "main": 44,
+   "chosen": [
+    "Ancient Forest",
+    "Anti-Spell Fragrance",
+    "Cold Wave",
+    "D.3.S. Frog",
+    "Waboku"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl50666s.ydk",
+   "added_from_side": [
+    "Ancient Forest",
+    "Anti-Spell Fragrance",
+    "Anti-Spell Fragrance"
+   ],
+   "sha256": "854f9e985cf9b67550ce31ed85bda15bcbd2a241debb8b822d49e3a2a8c3e32a",
+   "legal": true
+  },
+  {
+   "name": "w_fl60418s",
+   "corpus": "fl60418",
+   "archetype": "frog_otk",
+   "sided": true,
+   "main": 41,
+   "chosen": [
+    "Beelze Frog",
+    "Offerings to the Doomed"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl60418s.ydk",
+   "added_from_side": [
+    "Offerings to the Doomed"
+   ],
+   "sha256": "c32ddf695e3ebb8429fd25363e8afd795f2b67caa4efde82a88b2f64c9331211",
+   "legal": true
+  },
+  {
+   "name": "w_fl67568s",
+   "corpus": "fl67568",
+   "archetype": "frog_monarch",
+   "sided": true,
+   "main": 41,
+   "chosen": [
+    "Chain Disappearance",
+    "Mother Grizzly",
+    "Vanity's Fiend"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl67568s.ydk",
+   "added_from_side": [
+    "Chain Disappearance"
+   ],
+   "sha256": "8fe43937025f4107450eb0879007302577ee2ce014b6182196b21d99b4991b8f",
+   "legal": true
+  },
+  {
+   "name": "w_fl1207s",
+   "corpus": "fl1207",
+   "archetype": "alien",
+   "sided": true,
+   "main": 43,
+   "chosen": [
+    "Ancient Forest",
+    "Divine Wrath",
+    "Thunder King Rai-Oh"
+   ],
+   "outside_the_choice": 14,
+   "ydk": "assets/edison/wide/fl1207s.ydk",
+   "added_from_side": [
+    "Ancient Forest",
+    "Divine Wrath",
+    "Divine Wrath"
+   ],
+   "sha256": "cb46d8e3569b835d3bf81fb1cda396cd6df0f992dfadd8bddf79388cf153aa37",
+   "legal": true
+  },
+  {
+   "name": "w_fl26012",
+   "corpus": "fl26012",
+   "archetype": "blackwing",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Blackwing - Mistral the Silver Shield"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl26012.ydk",
+   "sha256": "988862f5c3198a95f1b58e379a178a9ff3564fa664a67a90edae8cf760d80301"
+  },
+  {
+   "name": "w_fl27779",
+   "corpus": "fl27779",
+   "archetype": "blackwing",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Blackwing - Mistral the Silver Shield"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl27779.ydk",
+   "sha256": "7aad777a0bcc0e7362d2fb8cc0f9269cb24468d09b2bfe0d96e9c082939e6ca4"
+  },
+  {
+   "name": "w_fl36611",
+   "corpus": "fl36611",
+   "archetype": "frog_monarch",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Armed Sea Hunter"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl36611.ydk",
+   "sha256": "1e096a8ed0122da63134da03058c720424b7719eef3c811adec872dc386730e9"
+  },
+  {
+   "name": "w_fl37449",
+   "corpus": "fl37449",
+   "archetype": "frog_monarch",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Mother Grizzly"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl37449.ydk",
+   "sha256": "cda43d7f5fc06d04712a07a358dab272254fc63eb01113b692588f299b9bc2f4"
+  },
+  {
+   "name": "w_fl42880",
+   "corpus": "fl42880",
+   "archetype": "frog_monarch",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Armed Sea Hunter",
+    "D.3.S. Frog",
+    "My Body as a Shield"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl42880.ydk",
+   "sha256": "7fb589f618648a95655ec492d7022480302ecd74cbd9ce9022aea992862d2f96"
+  },
+  {
+   "name": "w_fl57995",
+   "corpus": "fl57995",
+   "archetype": "vayu_turbo",
+   "sided": false,
+   "main": 41,
+   "chosen": [
+    "Blackwing - Elphin the Raven",
+    "Escape from the Dark Dimension"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl57995.ydk",
+   "sha256": "92968c88c54339a723dc8a0dc6b1c80301d4dd4dcaae4253f45c4a5e6be5e91f"
+  },
+  {
+   "name": "w_fl83443",
+   "corpus": "fl83443",
+   "archetype": "diva_frog",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Creature Swap",
+    "Dark Dust Spirit",
+    "Kinka-byo"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl83443.ydk",
+   "sha256": "5262b5b7c4eebbd1bf5ac0d6d544711f5939c35b5d77168115c7a2be53dc9ff5"
+  },
+  {
+   "name": "w_fl84936",
+   "corpus": "fl84936",
+   "archetype": "lightsworn",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Cold Wave",
+    "Phantom of Chaos"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl84936.ydk",
+   "sha256": "ff82b9a1dbf88dd3c1097205786b04845cfaa60ff3f5641d436b0895965632a0"
+  },
+  {
+   "name": "w_fl87751",
+   "corpus": "fl87751",
+   "archetype": "gladiator_beast",
+   "sided": false,
+   "main": 42,
+   "chosen": [
+    "Ojama King",
+    "Waboku"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl87751.ydk",
+   "sha256": "7425f2d81e8ce274b77c9c968370c55992ac9997a377f89621b78ffd9459bd40"
+  },
+  {
+   "name": "w_fl87757",
+   "corpus": "fl87757",
+   "archetype": "gladiator_beast",
+   "sided": false,
+   "main": 44,
+   "chosen": [
+    "Cold Wave",
+    "Sanwitch",
+    "Waboku"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/corpus/ydk/fl87757.ydk",
+   "sha256": "0a4b385094ac6ce8d4252b14c56d3c8a5c6b3f365d55d4d520b9b5dfd25ce1ba"
+  },
+  {
+   "name": "w_fl1206",
+   "corpus": "fl1206",
+   "archetype": "phantom_turbo",
+   "sided": false,
+   "main": 40,
+   "chosen": [
+    "Cold Wave",
+    "Phantom of Chaos",
+    "Red-Eyes Wyvern"
+   ],
+   "outside_the_choice": 3,
+   "ydk": "assets/edison/corpus/ydk/fl1206.ydk",
+   "sha256": "0aea07bc1eba720dfec8f694a934a63dc3f90f4848adb9125b8e23749687c69c"
+  },
+  {
+   "name": "w_fl1478s",
+   "corpus": "fl1478",
+   "archetype": "hero_frog",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "G.B. Hunter"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl1478s.ydk",
+   "added_from_side": [
+    "G.B. Hunter",
+    "G.B. Hunter"
+   ],
+   "sha256": "32cb2e1e820c36ee221b2496bf208505fbd31666828c4db5a29c75e76c7aad31",
+   "legal": true
+  },
+  {
+   "name": "w_fl22797s",
+   "corpus": "fl22797",
+   "archetype": "diva_hero_beat",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "Banisher of the Radiance"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl22797s.ydk",
+   "added_from_side": [
+    "Banisher of the Radiance",
+    "Banisher of the Radiance"
+   ],
+   "sha256": "8bbf8b16e439873b09884cc40e26685e95e1e89b24ae52f2beaee9a8605199bd",
+   "legal": true
+  },
+  {
+   "name": "w_fl24356s",
+   "corpus": "fl24356",
+   "archetype": "dragon_turbo",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "G.B. Hunter",
+    "Musician King"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl24356s.ydk",
+   "added_from_side": [
+    "G.B. Hunter",
+    "G.B. Hunter"
+   ],
+   "sha256": "ac97f17a477ac86117c1c33fead0f96014b160b17c4b003fce73f78343b05a5f",
+   "legal": true
+  },
+  {
+   "name": "w_fl30039s",
+   "corpus": "fl30039",
+   "archetype": "vayu_turbo",
+   "sided": true,
+   "main": 41,
+   "chosen": [
+    "Needle Ceiling",
+    "Spirit Reaper"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl30039s.ydk",
+   "added_from_side": [
+    "Needle Ceiling"
+   ],
+   "sha256": "bd4325bf4458c25c6223f721175a60385b42f5550e2b00ea39b12eeeb17fb926",
+   "legal": true
+  },
+  {
+   "name": "w_fl60936s",
+   "corpus": "fl60936",
+   "archetype": "gigavise",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "UFO Turtle",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl60936s.ydk",
+   "added_from_side": [
+    "UFO Turtle",
+    "UFO Turtle"
+   ],
+   "sha256": "02731c974994cb9f4de97d4adc128b8b7707fe24b1a4065b0cf51909236549bf",
+   "legal": true
+  },
+  {
+   "name": "w_fl62332s",
+   "corpus": "fl62332",
+   "archetype": "gigavise",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "UFO Turtle",
+    "XX-Saber Gottoms"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl62332s.ydk",
+   "added_from_side": [
+    "UFO Turtle",
+    "UFO Turtle"
+   ],
+   "sha256": "015cbcc7eeaa1e4bf56af73ec004f34fee30856eff91e4e5a94f80af1c6db3ff",
+   "legal": true
+  },
+  {
+   "name": "w_fl73823s",
+   "corpus": "fl73823",
+   "archetype": "vayu_turbo",
+   "sided": true,
+   "main": 42,
+   "chosen": [
+    "Divine Wrath"
+   ],
+   "outside_the_choice": 0,
+   "ydk": "assets/edison/wide/fl73823s.ydk",
+   "added_from_side": [
+    "Divine Wrath"
+   ],
+   "sha256": "474191b1c64bee3084bb26265ee714dc09702404ec04f468376c57c4fe114a93",
+   "legal": true
+  }
+ ],
+ "also_known": [
+  "Alien Ammonite",
+  "Alien Kid",
+  "Alien Overlord",
+  "Alien Shocktrooper",
+  "Alien Telepath",
+  "Alien Warrior",
+  "Big Piece Golem",
+  "Bone Temple Block",
+  "Code A Ancient Ruins",
+  "Cosmic Fortress Gol'gar",
+  "Cyber End Dragon",
+  "Dark Calling",
+  "Dark Horus",
+  "Dragon Ice",
+  "Elemental HERO Terra Firma",
+  "Evil HERO Dark Gaia",
+  "Evil HERO Malicious Fiend",
+  "Exploder Dragon",
+  "Fiendish Chain",
+  "Giant Kozaky",
+  "Gravity Bind",
+  "Hammer Shot",
+  "Koa'ki Meiru Guardian",
+  "Megamorph",
+  "Messenger of Peace",
+  "Multiple Piece Golem",
+  "Overload Fusion",
+  "Planet Pollutant Virus",
+  "Pole Position",
+  "Prohibition",
+  "Quillbolt Hedgehog",
+  "Road Warrior",
+  "Sky Scourge Norleras",
+  "Swords of Revealing Light",
+  "The Dark Creator",
+  "Volcanic Shell"
+ ]
+}
