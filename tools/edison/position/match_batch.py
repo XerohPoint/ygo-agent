@@ -126,7 +126,7 @@ def totals(lines, skipped):
     for (pair, ok), n in pairs.items():
         table.setdefault(pair, [0, 0])[0 if ok else 1] += n
     return {"games_run": len(lines), "outcomes": dict(by), "not_taken": dict(skipped),
-            "clean_with_replay_check_equal": sum(1 for l in clean if l.get("replay") == "OK" and l.get("replay_equal")),
+            "clean_with_replay_check_equal": sum(1 for l in clean if l.get("replay") in ("OK", "OVER") and l.get("replay_equal")),
             "decisions_in_clean_games": sum(l.get("decisions") or 0 for l in clean),
             "how_the_clean_games_decisions_are_established": dict(sum((collections.Counter(l.get("evidence") or {}) for l in clean), collections.Counter())),
             "causes_of_not_followed": dict(collections.Counter(str(l.get("cause")) for l in lines if l["outcome"] in (NOT, "no result"))),

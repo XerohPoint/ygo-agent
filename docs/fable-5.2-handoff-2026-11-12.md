@@ -78,7 +78,10 @@ Edison expert.
   `tools/edison/position/`. Seeds 98000000 to 98099999 are its own. `match_log.py` turns a Dueling Book replay log
   into a loader script and says, decision by decision, how the log establishes the choice; only games "followed,
   life points equal throughout" and only established decisions are used. On our own games it follows 184 of 240;
-  of the first 198 human games, 35. `review.py` makes "what's the play?" positions from a clean game. Human logs
+  of the archive's 486 first games with both lists published, 88 (`batch-g1-v2` under the directory below).
+  `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
+  and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
+  under `agree-g1-v2/` beside the batch. Human logs
   and decklists, supplied by the owner on December 8 as exports of 707 matches from 87 tournaments, are kept
   outside the repository under `/home/mada/ygo-agent/build/edison-position/human-logs/`: `raw/` as supplied, with
   names; `matches/<EVENT>/<NN>/` as written by `import_exports.py`, players named A and B. Never commit either, and

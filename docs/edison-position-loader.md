@@ -1,9 +1,10 @@
 # Edison position loader
 
 **Status: the loader works and passes its acceptance test, and a matcher turns Dueling Book replay logs into loader
-scripts (December 8, 2026). On our own games rendered as logs it follows 184 of 240 cleanly; of the first 198 human
-games tried, 35. Both were reviewed independently and the findings fixed. The first 20 review
-positions are with the owner.**
+scripts (December 8, 2026). On our own games rendered as logs it follows 184 of 240 cleanly; of the archive's 486
+first games with both lists published, 88 (18%). Both were reviewed independently and the findings fixed. The
+owner graded the ten positions of one game where the networks differ from the player: all ten are the networks'
+mistakes. How often the networks' move is the players' over all 88 games is being measured.**
 
 Until now the network and the search could be asked about a position only if it came from one of our own seeded
 games. This closes the gap the [handoff](fable-5.2-handoff-2026-11-12.md) lists as "real external positions": a
@@ -235,10 +236,31 @@ second "direct attack" typed in one Battle Phase, an effect resolved with no act
 order.
 
 **On the archive** (`match_batch.py`: the first games of the 486 two-list matches whose game 1 shows only cards on
-the main lists, 100,000 engine steps a search pass). A first run, with the matcher before the fixes, was stopped
-after 198 games: 35 followed with life points equal throughout (18%); 1 with a life-point gap; 161 not followed
-(155 at the search budget); 1 crashed the matcher. A game not followed got through 56% of its turns at the median.
-The run with the fixed matcher is in progress; its counts replace these.
+the main lists, 100,000 engine steps a search pass), with the fixed matcher:
+
+| | Games |
+| --- | ---: |
+| Followed, life points equal throughout | 88 (18%) |
+| Followed to the last card change, the log's last lines not met | 13 |
+| Followed with a life-point gap | 1 |
+| Not followed: the search budget ran out | 358 |
+| Not followed: no option left that fits the log | 26 |
+| No result (crash or time-out) | 0 |
+
+- All 88 clean games pass the replay check: the script, played again in a fresh process, ends where the matcher
+  did (82 at a decision, 6 at the end of the duel).
+- Their 13,044 decisions are established by a log line in 6,670, by the result in 3,997, by what follows alone in
+  301, and not at all in 2,076 (16%). Those last are not presented as the player's choice.
+- A game not followed gets through half of its turns at the median. The clean games are no shorter than the rest
+  (a median of 8.5 turns in the log against 9).
+- By pairing, among the commonest: Blackwing against Vayu Turbo 10 clean of 56, Blackwing mirror 7 of 29, Vayu
+  Turbo mirror 5 of 24, Blackwing against Hero Frog 6 of 23, Gladiator Beast against Vayu Turbo 9 of 22, Frog
+  Monarch against Vayu Turbo 3 of 21.
+- The share is the same as in a first run made before the fixes, which was stopped at 198 games with 35 clean
+  (18%). The fixes made the decisions honest about their evidence; they did not make more games follow. What
+  stops a game is still, where traced, a log that leaves out or reorders something the engine needs.
+- The matching took 16 hours of processor time. Totals are in the batch's own `summary.json`, outside the
+  repository.
 
 ### What an independent review of the matcher found (December 8), and what was done
 
