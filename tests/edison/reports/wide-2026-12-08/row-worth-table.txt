@@ -1,0 +1,11 @@
+blank-all 1702 1560d45f1cff7bcc5925e6f59499310d0fd435112596db2a3a25e544524a5e33 225
+blank-all 1703 61c9fea6d8b40254fe0e63f43714211f2b59d0a25f30329352ccda60bbda3532 225
+blank-all 1704 a9c80aff9ca96992c71929abc014450d0cb2e98a35a4275b41c015107697ec72 225
+blank-half 1702 1405bcff21b146220340215904bfffe76416b3b19c5eb9aa767cdae1273a99c7 112
+blank-half 1703 6f9ba7cbb60882d0fced41d9fab85269f385801aa908cf5b41eca532b95b4021 112
+blank-half 1704 9af379dc86e18f66d342f7ffa01df5dbadcb4316ed7f593fdd8473a6b76edf38 112
+{"set": "blank-all", "games": 30240, "void": 0}
+{"set": "blank-half", "games": 30240, "void": 0}
+blank-all   against the start  32.31 (31.61 to 32.99)  games 30240   by network 31.9 32.1 33.0   by block 33.1 33.5 31.4 31.6 32.4 32.0 33.1 32.1 34.0 31.5 32.2 30.8   void 0 of 30240
+blank-half  against the start  39.38 (38.78 to 39.99)  games 30240   by network 39.8 38.8 39.6   by block 39.3 41.3 38.7 40.3 39.9 38.9 39.9 38.0 39.3 37.6 40.4 39.0   void 0 of 30240
+reading (docs/edison-wide-pilot.md): rows are worth teaching faster

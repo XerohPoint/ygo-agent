@@ -1,8 +1,9 @@
 # Edison wider pilot: networks that know more cards
 
 **Status: development, first round played December 8, 2026. By the reading stated beforehand, that knowing the added
-cards helps is not shown, and the old lists are not harmed.** The design and the reading below were written before
-any wide network was trained. Nothing here gives a verdict.
+cards helps is not shown, and the old lists are not harmed. A second look the same day: a card's learned row is
+worth a great deal to these networks, so the new rows are worth teaching faster than a round teaches them.** The
+design and each reading below were written before the games they read. Nothing here gives a verdict.
 
 The networks know 225 cards, the ones their 21 training lists play. Every other card reads one shared "unknown" row
 and is played from its printed features. The owner's [archive of tournament matches](edison-position-loader.md) shows
@@ -236,3 +237,26 @@ Known limits, before the games:
 
 The tool's own smoke run (six list pairs, 36 games a set, seeds 99996000 onward) was seen before this was committed.
 It is not part of the result.
+
+### Result of the look
+
+60,480 games, none void. Reports are beside the round's, named `row-worth-*`.
+
+| Set | Against the same network left whole | By network |
+| --- | --- | --- |
+| `blank-all`: all 225 rows read as unknown | 32.31% (31.61 to 32.99) | 31.9, 32.1, 33.0 |
+| `blank-half`: 112 rows read as unknown | 39.38% (38.78 to 39.99) | 39.8, 38.8, 39.6 |
+
+**By the reading: rows are worth teaching faster.** A network that reads half its cards as unknown loses about
+three games in five to itself, in every network and every block. A round of the loop adds about one point.
+
+- So the level A of the first round is not evidence that knowing the added cards is worth little. It says the
+  round did not teach them: the new rows had moved a twentieth of the way to where known rows stand.
+- It is an upper bound, as said beforehand. These networks were trained to lean on the rows; what a row would add
+  to a network raised without it is less, by an amount this does not measure.
+- The added lists' 40% against the old lists in the first round is the size this would predict for lists piloted
+  half blind. That is a likeness, not a finding: those lists may also be weaker decks.
+- What follows for the design: plain rounds of labels move a row far too slowly, and a second reading after a few
+  more of them would most likely be level again. The new rows need their own training: self-play on the 72 lists
+  as the old rows had, or search labels with a larger step for the new rows alone, or both. That design is the
+  next piece of this work and is not written yet.
