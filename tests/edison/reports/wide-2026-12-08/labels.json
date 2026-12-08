@@ -1,0 +1,20 @@
+{
+ "90": {
+  "layer": 90,
+  "games": 816,
+  "void": 0,
+  "searching_seat_wins": 616,
+  "searched": 52786,
+  "departed": 7790,
+  "cpu_seconds_a_game": 61.1
+ },
+ "95": {
+  "layer": 95,
+  "games": 816,
+  "void": 0,
+  "searching_seat_wins": 410,
+  "searched": 53755,
+  "departed": 10021,
+  "cpu_seconds_a_game": 63.2
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "newly_known_rows": 116,
+ "1702": {
+  "seen_in_its_new_rows": 116,
+  "moved_in_wide": 116,
+  "moved_but_not_seen": [],
+  "seen_but_not_moved": [],
+  "wide_apart_from_narrow": 116,
+  "mean_distance_wide_to_narrow": 0.026779,
+  "narrow_unknown_row_moved": true,
+  "wide_and_narrow_measured_alike_before_training": true
+ },
+ "1703": {
+  "seen_in_its_new_rows": 116,
+  "moved_in_wide": 116,
+  "moved_but_not_seen": [],
+  "seen_but_not_moved": [],
+  "wide_apart_from_narrow": 116,
+  "mean_distance_wide_to_narrow": 0.024302,
+  "narrow_unknown_row_moved": true,
+  "wide_and_narrow_measured_alike_before_training": true
+ },
+ "1704": {
+  "seen_in_its_new_rows": 116,
+  "moved_in_wide": 116,
+  "moved_but_not_seen": [],
+  "seen_but_not_moved": [],
+  "wide_apart_from_narrow": 116,
+  "mean_distance_wide_to_narrow": 0.029377,
+  "narrow_unknown_row_moved": true,
+  "wide_and_narrow_measured_alike_before_training": true
+ }
+}

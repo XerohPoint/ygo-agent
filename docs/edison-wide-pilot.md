@@ -1,7 +1,8 @@
 # Edison wider pilot: networks that know more cards
 
-**Status: designed December 8, 2026, before any wide network was made or trained. The widening is built and passes
-its tests; no wide network is trained yet. Development only: nothing here gives a verdict.**
+**Status: development, first round played December 8, 2026. By the reading stated beforehand, that knowing the added
+cards helps is not shown, and the old lists are not harmed.** The design and the reading below were written before
+any wide network was trained. Nothing here gives a verdict.
 
 The networks know 225 cards, the ones their 21 training lists play. Every other card reads one shared "unknown" row
 and is played from its printed features. The owner's [archive of tournament matches](edison-position-loader.md) shows
@@ -140,4 +141,63 @@ third of the label games an old list had each round. If it harms, widening is do
 | Labels, the search plays | 99080000 onward |
 | Labels, the search watches | 99085000 onward |
 | Games | 99200000, 99210000, … 99310000, a seed a list pair |
+| The check that a trained `narrow` network plays the same when widened | 99205000 onward |
 | The tools' own tests | 99900000 to 99999999 |
+
+## Result
+
+Labels: 1,632 games on the widened start networks, none void, no row dropped, 106,541 decisions. Where the search
+played one seat it won 75.5% of the games (616 of 816); on the old lists alone it was 74.4% a round earlier. Each
+network trained on 258,000 to 268,000 rows, its own and the kept ones, for about 4,100 updates. All 116 newly known
+rows were met in the new rows and moved in every `wide` network. The trained `narrow` networks play the same when
+widened: 144 games of 144 identical. Games without search: 118,368, none void. Reports are in
+`tests/edison/reports/wide-2026-12-08/`.
+
+| | Score | Reading |
+| --- | --- | --- |
+| **A.** `wide` against `narrow`, pairs holding an added list | 50.05% (49.72 to 50.36) | **not shown** |
+| **B.** `wide` against the start networks, the old lists | 50.96% (50.55 to 51.36) | **the old lists are not harmed** |
+| C. `wide` against the start, A's pairs | 51.14% (50.75 to 51.53) | |
+| C. `narrow` against the start, A's pairs | 50.76% (50.37 to 51.14) | |
+| C. `wide` less `narrow`, game by game | +0.38 points (0.02 to 0.74) | |
+
+- **Knowing the added cards made no difference that these games show.** Head to head the two sets are level in
+  every way the table cuts them: by network 50.5, 49.8 and 49.9%, and in seven blocks of twelve above 50.
+- **C's difference leans the other way and is not the reading.** Against the start networks `wide` scores 0.38
+  points more than `narrow`, and that range just clears zero. It is above in two networks of three (+0.7, −0.2,
+  +0.6) and one block of the twelve gives +2.2. A was stated as the measure, and A is level.
+- **The round did its ordinary work on the old lists.** 50.96% against the start is a round's step, though this
+  round gave the old lists few label games of their own: an old list was in 0 to 9 of the 408 label pairs, one of
+  them (`g_gladiator_beast`) in none. The round before, by the same recipe on the old lists only, stepped 51.49%
+  on other seeds.
+- **A round on the wider lists helps on them with or without the cards' rows:** both `wide` and `narrow` beat the
+  start on A's pairs.
+
+Two looks that were not stated beforehand (`tools/edison/wide/round_look.py`):
+
+- **By who pilots what.** 293 of A's pairs set two added lists against each other, and there `wide` scores 50.12%
+  (49.73 to 50.50). In the other 115 an added list meets an old one: piloting the added list `wide` scores 39.8%,
+  and `narrow` piloting it in the same pairs scores 40.1%. No sign in either role. The added lists lose to the old
+  ones about 60 to 40 whichever network pilots them. Whether that is the lists (36 of them carry Side Deck cards
+  in the Main Deck) or the piloting is not told apart.
+- **How far the new rows moved.** After the round a newly known card's row sits 0.20 to 0.23 from the unknown row
+  (the median over the 116, in each network). Two cards known all along sit about 4.1 apart, and a card's nearest
+  other card is about 2.5 away. The round moved a new row by about 0.15 and an old row by about 0.10. So a `wide`
+  network still reads an added card very nearly as it reads an unknown one, and a level A is what that would give.
+
+## What follows, and what this does not show
+
+- By the rule above the next step is more rounds before a second reading. `narrow` was a fair twin for this round
+  only, so a second reading needs its design written first: what the wide line is compared with after several
+  rounds.
+- The row distances say plain rounds teach a card's identity slowly: at this rate a new row would need many rounds
+  to stand as far from the unknown row as known cards stand from each other. The old rows got there in the
+  original training by self-play, over far more games than the labels give. A faster way to teach the new rows
+  (self-play on the 72 lists, or a larger step for the new rows alone) is a design question this round raises and
+  does not answer.
+- Nothing measured counts against going on with the wide networks: they are level with their twin and they step
+  on the old lists as before. They also let a human game from the archive be replayed with its cards known, which
+  the measure this work is for needs.
+- One round, one training run a set. A difference of a few tenths of a point between `wide` and `narrow`, either
+  way, would not have been seen.
+- Whether a wide network agrees more often with what tournament players did is still not measured.

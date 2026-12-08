@@ -1,0 +1,89 @@
+{
+ "A-wide-narrow": {
+  "added v old": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.3981,
+   "range": [
+    0.3642,
+    0.4324
+   ]
+  },
+  "old v added": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.599,
+   "range": [
+    0.5647,
+    0.6324
+   ]
+  },
+  "added v added": {
+   "games": 21096,
+   "blocks": 293,
+   "score": 0.5012,
+   "range": [
+    0.4973,
+    0.505
+   ]
+  }
+ },
+ "C1-wide-start": {
+  "added v old": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.3942,
+   "range": [
+    0.3604,
+    0.429
+   ]
+  },
+  "old v added": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.6169,
+   "range": [
+    0.5848,
+    0.6488
+   ]
+  },
+  "added v added": {
+   "games": 21096,
+   "blocks": 293,
+   "score": 0.5137,
+   "range": [
+    0.5091,
+    0.5184
+   ]
+  }
+ },
+ "C2-narrow-start": {
+  "added v old": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.3908,
+   "range": [
+    0.357,
+    0.4254
+   ]
+  },
+  "old v added": {
+   "games": 4140,
+   "blocks": 115,
+   "score": 0.6184,
+   "range": [
+    0.587,
+    0.649
+   ]
+  },
+  "added v added": {
+   "games": 21096,
+   "blocks": 293,
+   "score": 0.5088,
+   "range": [
+    0.5042,
+    0.5135
+   ]
+  }
+ }
+}
