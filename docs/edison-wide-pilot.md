@@ -145,6 +145,8 @@ third of the label games an old list had each round. If it harms, widening is do
 | The check that a trained `narrow` network plays the same when widened | 99205000 onward |
 | What a learned row is worth: the draw of the half, and the games | 99072000; 99400000, 99410000, … 99510000 |
 | A better start for a new row: the games | 99600000, 99610000, … 99710000 |
+| Can self-play teach a row: the games against the start | 99730000, 99740000, … 99840000 |
+| Rows-only self-play training | 101000000 to 103999999 |
 | The tools' own tests | 99900000 to 99999999 |
 
 ## Result
@@ -303,3 +305,38 @@ result), and how far each start lands from the true rows. That distance is about
 row 3.1 to 3.4, the mean 2.8 to 3.1, the nearest card 3.9 to 4.2, ridge 3.1 to 3.2), where a row's own length is
 about 2.9. So no rule here predicts a row from what is printed, and the games are expected to show little. They
 are played as designed, for the record.
+
+## Can self-play teach a row: a look, designed before its games
+
+The rows the networks know were learned in league self-play, not from search labels. `tools/edison/wide/rows_train.py`
+is that trainer (the learner's own loss, update and league, imported unchanged) started from a trained network and
+allowed to change only chosen rows of the identity table. Every other number stays the start's, bit for bit, which
+each saved checkpoint is checked for. So a position holding none of the chosen cards is played exactly as before,
+and training the 116 new rows this way cannot harm games between two old lists. Its tests (28 checks, three
+minutes) pass.
+
+Before it is spent on the new cards it is tried where the answer is known: the 112 rows of `blank-half`, on the 21
+old lists. The start is `blank-half` of network 1702, which scores 39.8% against itself left whole. Three runs of
+640 rounds (12 cells of 8 games a round, the league as the learner had it), differing only in learning rate:
+3e-4 (the learner's), 3e-3 and 1e-2. The tool's six-round smoke run at 3e-4 moved a row 0.015 a round with the
+update's own limits never engaging, which is why two faster rates are tried.
+
+Snapshots at rounds 80, 160, 320 and 640 play network 1702 left whole, both seats, on the 420 ordered pairs of the
+old lists and twelve new blocks of seeds (99730000, 99740000, … 99840000), 10,080 games a snapshot, as does
+`blank-half` itself (`rows_eval.py`). For each snapshot: its score less `blank-half`'s game by game, with a 95%
+range from resampling the list pairs, and the share of `blank-half`'s loss won back.
+
+- **Self-play teaches rows** if at round 640 some run's range is wholly above +2.5 points, a quarter of the loss.
+  The 116 new rows are then trained the same way, at the rate that won back most, from all three networks, and
+  read against their twin on pairs holding an added list, by a design written before those games.
+- **Too slow at this budget** otherwise.
+
+Known limits, before the games:
+
+- One network. The rate is chosen on the same games that show it works.
+- This flatters the new cards' case. The rest of the network was trained together with these 112 rows and still
+  expects them; it never met the new cards' rows. And every old list holds a blanked card, so every game teaches,
+  where a new card is in two to a few of 72 lists.
+- The value head is frozen with everything else and was fitted to the network left whole.
+- Training seeds are 101000000 onward, a new range (101000000 to 103999999 is this trainer's; its tests use
+  103900000 onward). No file in the repository used it before.
