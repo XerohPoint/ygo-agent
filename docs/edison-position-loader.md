@@ -285,19 +285,20 @@ The owner then chose to grade only the ten positions where the networks' first c
 with the key in hand, instead of answering all 20 blind. The replay already says what the player did; what it
 cannot say is whether the networks' other move is a mistake.
 
-**The owner's grades (December 8).** Eight of the ten graded so far, and all eight are mistakes by the networks;
-none is "fine too". The reasons fall into four kinds:
+**The owner's grades (December 8).** All ten are mistakes by the networks; none is "fine too". The reasons fall
+into four kinds:
 
 | What the networks got wrong | Positions |
 | --- | --- |
-| Spending a card for tempo: discarding to Special Summon Swap Frog for 1,000 damage, a card down and open to Mirror Force and Torrential Tribute | 4, 11, 15 |
+| Spending a card for tempo: discarding to Special Summon Swap Frog for 1,000 damage, a card down and open to Mirror Force and Torrential Tribute | 4, 11, 15, 18, 20 |
 | Using a flexible card early: Foolish Burial fired before the hand says what it should fetch; Dark Grepher summoned under the player's own set Torrential Tribute | 2, 5, 9 |
 | A trap at the wrong moment: Torrential Tribute in the Standby Phase, with the opponent's Normal Summon still to come and Treeborn Frog able to return | 6 |
 | The wrong target: a second Vayu for Foolish Burial when the Graveyard needs Sirocco beside the Vayu already there | 12 |
 
-- The small search (budget 64) made the player's move in two of the eight (12 and 15), the networks' mistake in
-  four (4, 6, 9, 11), and a third move in two (2 and 5).
-- In the two not graded yet (18, 20) the networks' move is again the discard for Swap Frog.
+- The small search (budget 64) made the player's move in two of the ten (12 and 15), the networks' mistake in
+  five (4, 6, 9, 11, 18), and a third move in three (2, 5, 20; those three are not graded).
+- Half of the ten are one move, the discard for Swap Frog. The owner's rule for it: it is right when a Treeborn
+  Frog in hand should go to the Graveyard and a Monarch in hand is waiting for the Swap Frog as its Tribute.
 - So in this game a difference from the player is a real error, not another reasonable line. That is one game and
   one expert, and it supports reading the networks' agreement with the players, over the decisions the archive's
   logs establish, as a measure of play.
