@@ -345,6 +345,79 @@ is named; a monster Special Summoned face-down is named if the log names it; an 
 from its card number; and the events shown are cut by which decision the matcher hung a log line on, which is the
 same weakness that hid the chained-to line.
 
+### Do the networks play the players' moves? Designed before its run
+
+One graded game says a difference from the player was an error ten times of ten. `agree_batch.py` asks the same
+question of every game the archive's logs let the engine follow: at each decision the log establishes, is the
+networks' move the player's?
+
+- **Games:** the first games of the archive run with the fixed matcher (`batch-g1-v2`) that are followed with life
+  points equal throughout and whose replay check ends where the matcher did.
+- **Decisions:** the review tool's candidates, by its rule and its code. The kinds are a main-phase or
+  battle-phase action, a chain prompt, an optional effect, a card to choose and a Tribute; the log must establish
+  the choice; there must be two merged options or more; a prompt that only confirms the click before it is left out.
+- **Networks:** round 7's three, as in the graded game. The game's script goes once through an engine
+  process of its own and must stand at each decision's table and options; then `rank`, a process of its own for
+  each network, replays the script up to the decision and gives the network's policy from the acting player's own
+  observation, and a search from that view (budget 64, depth 48, four candidates, the
+  opponent's list assumed known). The networks' move is the option with the highest mean probability.
+- **Figures:** the share of decisions where the networks' move is the player's, the same for the search's move,
+  the mean probability the networks give the player's option, and what choosing among the options at random would
+  score. Each has a 95% range from resampling the games, and none where fewer than five games hold such a
+  decision.
+- **Splits:** prompts the player let pass, prompts the player answered by acting, and the player's other moves;
+  by kind; by what the player did; by whether either list holds a card the networks do not know; by deck type.
+  Where they differ: counts of what the player did against what the networks would do.
+- **The Special Summon of Swap Frog from the hand,** where a main-phase decision offers it: how often the player
+  made it and what the networks give it. The scripts' own count over every such decision is given beside the
+  established ones, because here the rule cuts the other way: a player who holds the Frog is offered the move at
+  every main-phase decision, each pass is a decision, and a pass is established more often than the Summon. The
+  share taken among established decisions is therefore too low, and the count by turns is the one to set against
+  the players' one time in four.
+- **A game is left out whole** when any of its decisions cannot be read (the script does not stand at it, a rank
+  fails, or the game runs out of time). The summary counts them by cause.
+- **Seeds:** the policy uses none. The search of decision k of a game uses 105000000 + 4000 × (a number below 249
+  made from the game's event and match) + k. Seeds 105000000 to 105999999 are this tool's.
+
+It gives no verdict. Known limits, before the run:
+
+- A player's move is one strong player's choice, not the right answer. The figure measures likeness to tournament
+  play, which the one graded game supports as a measure of play and does not prove.
+- **Prompts are counted apart for a reason.** Dueling Book asks a player nothing; the engine asks at every moment
+  a card could be chained. A player who holds a card through a turn lets many prompts pass, and each is a
+  decision here. The tool's trial read two of these games before this was written: nearly half their decisions
+  were prompts the player let pass (113 of 245), and at 83 of them the networks' move was to activate. A third
+  trial game went the other way, the networks passing at most. A card that is used up when activated would not
+  have been offered again, so many of those counts repeat one choice; how many is not counted. The figure over
+  all decisions is led by the prompts, so the three parts are read apart.
+- The log establishes what a player did more often than what a player declined. A prompt let pass is established
+  only where activating would have changed the cards in a way the log contradicts.
+- The games are not a sample of tournament play: both lists published, every card seen in game 1 on its list,
+  and followed cleanly, about one in six of those run. They are no shorter than the rest (a median of nine turns
+  in the log either way); what else sets them apart is not known.
+- The networks know 225 cards. Most tournament lists hold others, which the networks read as unknown.
+- The search is told the opponent's list, which the player was not.
+- The three networks and their search were trained together; they are not three opinions.
+- A slice with few games has a wide range or none. The Swap Frog figures come from a handful of games.
+
+**The wider networks, on the same decisions.** The measure the [wider pilot](edison-wide-pilot.md) is for can now
+be taken. The tool is run twice more under the wide switch, on the same games: once with the three widened start
+networks, which read the 116 added cards as unknown (the twins), and once with the three whose new rows were
+taught by self-play (round 1,920). These two runs give the search its smallest budget, to save the time: only the
+networks' own policies are read from them, and their search figures are not reported. `--compare` then gives, over the decisions both read, the
+taught networks' figures less the twins': the share where the networks' move is the player's, and the probability
+given to the player's option, each with a range from resampling the games.
+
+- **Teaching the cards moves the networks toward the players** if the range of the difference in the probability
+  of the player's option, over the player's other moves in games where a list holds a card only the wide map
+  knows, is wholly above zero. **Away from them** if wholly below. **Not shown** otherwise.
+- The same difference over all decisions, by part, and in the games where no list holds such a card is shown
+  beside it. In those last games the two sets must agree exactly, since no new card is on the table; that is a
+  check, not a result.
+- The twins are the round-8 networks, not round 7's, so their own figures also say what one more round did.
+- Limits: the taught rows won one point in a hundred games against the twins, so a small difference here is the
+  expectation. Only cards among the 116 are newly known; most lists hold others still unknown.
+
 Human logs and decklists are kept outside the repository, with the players named A and B.
 
 ## Limits
