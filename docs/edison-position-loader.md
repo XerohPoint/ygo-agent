@@ -301,8 +301,8 @@ none is "fine too". The reasons fall into four kinds:
 - So in this game a difference from the player is a real error, not another reasonable line. That is one game and
   one expert, and it supports reading the networks' agreement with the players, over the decisions the archive's
   logs establish, as a measure of play.
-- Most of these are errors of patience: keeping cards and information for later. The networks were trained
-  against each other and against a simple heuristic, which rarely punish haste.
+- Most of these are errors of patience: keeping cards and information for later. A likely cause, not tested: the
+  networks were trained against each other and against a simple heuristic, which rarely punish haste.
 
 The owner's own words are kept with the positions, outside the repository.
 
