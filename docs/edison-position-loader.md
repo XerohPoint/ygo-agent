@@ -308,6 +308,38 @@ into four kinds:
 
 The owner's own words are kept with the positions, outside the repository.
 
+**When do tournament players make that move?** The owner asked for a look at every game. `swap_frog_look.py` reads
+the logs alone (no engine): it follows each hand from the draws and moves, finds every Special Summon of Swap Frog
+from the hand, and every own Main Phase 1 entered with Swap Frog and another WATER monster in hand, which is when
+the move is possible. Over all 1,827 games of the archive, for the players whose published deck type is Frog
+Monarch:
+
+| | |
+| --- | ---: |
+| Main Phases where the move was possible | 294 |
+| The player made it that turn | 73 (25%) |
+| With Treeborn Frog in hand | 18 of 49 (37%) |
+| Without | 55 of 245 (22%) |
+| With no Treeborn Frog or Monarch in hand and Treeborn Frog already in the Graveyard | 15 of 74 (20%) |
+| The opponent has no Spell or Trap on the field | 34 of 115 (30%) |
+| The opponent has one | 39 of 179 (22%) |
+
+- When they pass on it, the commonest thing they do instead is Normal Summon the Swap Frog (79 of 221), as the
+  owner said of position 4.
+- Half of the turns in which they make it include a Tribute Summon (36 of 73); of the turns in which they pass, a
+  quarter do (50 of 221).
+- In all 86 such Summons: the discard is Treeborn Frog 20 times, Dupe Frog 19, a second Swap Frog 18; in 42 a
+  monster is then returned to the hand, which is Swap Frog's own effect and gives another Normal Summon of a Frog.
+- The other decks that play Swap Frog show the same shape on four times the numbers: 220 of 818 (27%), 36% with
+  Treeborn Frog in hand, 14% with neither card in hand and Treeborn Frog already in the Graveyard.
+- So the players make this move about one time in four when they can, more with Treeborn Frog in hand. In the five
+  positions where the owner called it a mistake the networks gave it 41% to 60%.
+- Limits. A log shows what was done, not why. "Possible" is judged when Main Phase 1 is entered; 13 of the 86
+  Summons came in a turn that did not begin as one. A Tribute Summon is taken to be a Normal Summon of a Level 5 or
+  higher monster. The counts for one deck type are small.
+
+Counts in `tests/edison/reports/position-2026-12-08/swap-frog-look.json`.
+
 Open in the review tool, for games that have what this one does not: a card banished face-down and later returned
 is named; a monster Special Summoned face-down is named if the log names it; an option that has no place is named
 from its card number; and the events shown are cut by which decision the matcher hung a log line on, which is the

@@ -1,0 +1,372 @@
+{
+ "matches": 703,
+ "games": 1827,
+ "log_lines_not_read": 0,
+ "type": "Frog Monarch",
+ "of the type": {
+  "special_summons_from_hand": 86,
+  "what_was_discarded": {
+   "treeborn frog": 20,
+   "dupe frog": 19,
+   "swap frog": 18,
+   "unifrog": 7,
+   "substitoad": 7,
+   "des frog": 6,
+   "fishborg blaster": 4,
+   "not found beside the Summon": 3,
+   "flip flop frog": 2
+  },
+  "what_the_turn_then_shows": {
+   "a Tribute Summon followed that turn": 27,
+   "Treeborn Frog put in the Graveyard, no Tribute Summon that turn": 20,
+   "none of these": 18,
+   "a monster returned to the hand and another Normal Summon": 15,
+   "another card sent from the Deck, nothing else": 6
+  },
+  "just_before_the_summon": {
+   "Treeborn Frog in hand (the discard counted)": {
+    "of": 86,
+    "count": 21,
+    "share": 0.244
+   },
+   "a Monarch in hand": {
+    "of": 86,
+    "count": 28,
+    "share": 0.326
+   },
+   "a Level 5 or higher monster in hand": {
+    "of": 86,
+    "count": 49,
+    "share": 0.57
+   },
+   "both: Treeborn Frog in hand (the discard counted) and a Monarch in hand": {
+    "of": 86,
+    "count": 12,
+    "share": 0.14
+   },
+   "Treeborn Frog already in the Graveyard": {
+    "of": 86,
+    "count": 48,
+    "share": 0.558
+   },
+   "no Treeborn Frog in hand or Graveyard": {
+    "of": 86,
+    "count": 23,
+    "share": 0.267
+   },
+   "the Normal Summon already used": {
+    "of": 86,
+    "count": 35,
+    "share": 0.407
+   },
+   "the opponent has no set or face-up Spell or Trap": {
+    "of": 86,
+    "count": 52,
+    "share": 0.605
+   },
+   "on the player's own turn": {
+    "of": 86,
+    "count": 85,
+    "share": 0.988
+   }
+  },
+  "after_the_summon_that_turn": {
+   "a Tribute Summon": {
+    "of": 86,
+    "count": 27,
+    "share": 0.314
+   },
+   "of a Monarch": {
+    "of": 86,
+    "count": 15,
+    "share": 0.174
+   },
+   "Treeborn Frog sent from the Deck": {
+    "of": 86,
+    "count": 29,
+    "share": 0.337
+   },
+   "a monster returned to the hand": {
+    "of": 86,
+    "count": 42,
+    "share": 0.488
+   },
+   "Swap Frog attacked": {
+    "of": 86,
+    "count": 20,
+    "share": 0.233
+   }
+  },
+  "chances_at_main_phase_1": {
+   "all": {
+    "chances": 294,
+    "taken": 73,
+    "share": 0.248
+   },
+   "Treeborn Frog and a Monarch in hand": {
+    "chances": 32,
+    "taken": 11,
+    "share": 0.344
+   },
+   "Treeborn Frog in hand, no Monarch": {
+    "chances": 17,
+    "taken": 7,
+    "share": 0.412
+   },
+   "a Monarch in hand, no Treeborn Frog in hand": {
+    "chances": 118,
+    "taken": 27,
+    "share": 0.229
+   },
+   "neither in hand": {
+    "chances": 127,
+    "taken": 28,
+    "share": 0.22
+   },
+   "neither in hand, Treeborn Frog in the Graveyard": {
+    "chances": 74,
+    "taken": 15,
+    "share": 0.203
+   },
+   "neither in hand, no Treeborn Frog in the Graveyard": {
+    "chances": 53,
+    "taken": 13,
+    "share": 0.245
+   },
+   "a Monarch in hand, Treeborn Frog in the Graveyard": {
+    "chances": 58,
+    "taken": 14,
+    "share": 0.241
+   },
+   "the opponent has a Spell or Trap on the field": {
+    "chances": 179,
+    "taken": 39,
+    "share": 0.218
+   },
+   "the opponent has none": {
+    "chances": 115,
+    "taken": 34,
+    "share": 0.296
+   },
+   "the player has no monster": {
+    "chances": 97,
+    "taken": 28,
+    "share": 0.289
+   },
+   "the player has a monster": {
+    "chances": 197,
+    "taken": 45,
+    "share": 0.228
+   },
+   "Treeborn Frog in hand": {
+    "chances": 49,
+    "taken": 18,
+    "share": 0.367
+   },
+   "no Treeborn Frog in hand": {
+    "chances": 245,
+    "taken": 55,
+    "share": 0.224
+   }
+  },
+  "what_else_the_turn_shows_when_not_taken": {
+   "Swap Frog Normal Summoned": 79,
+   "a Tribute Summon": 50,
+   "another monster Normal Summoned": 48,
+   "a monster Set": 28,
+   "no Normal Summon or Set": 16
+  },
+  "what_else_the_turn_shows_when_taken": {
+   "a Tribute Summon": 36,
+   "another monster Normal Summoned": 28,
+   "Swap Frog Normal Summoned": 5,
+   "no Normal Summon or Set": 3,
+   "a monster Set": 1
+  },
+  "summons_in_a_turn_that_was_not_a_chance_at_main_phase_1_or_were_a_second_one": 13
+ },
+ "everyone else": {
+  "special_summons_from_hand": 300,
+  "what_was_discarded": {
+   "treeborn frog": 76,
+   "elemental hero ocean": 48,
+   "fishborg blaster": 46,
+   "dupe frog": 32,
+   "swap frog": 32,
+   "des frog": 20,
+   "substitoad": 16,
+   "unifrog": 15,
+   "not found beside the Summon": 6,
+   "flip flop frog": 6,
+   "beelze frog": 3
+  },
+  "what_the_turn_then_shows": {
+   "Treeborn Frog put in the Graveyard, no Tribute Summon that turn": 94,
+   "a monster returned to the hand and another Normal Summon": 72,
+   "none of these": 57,
+   "a Tribute Summon followed that turn": 40,
+   "another card sent from the Deck, nothing else": 37
+  },
+  "just_before_the_summon": {
+   "Treeborn Frog in hand (the discard counted)": {
+    "of": 300,
+    "count": 90,
+    "share": 0.3
+   },
+   "a Monarch in hand": {
+    "of": 300,
+    "count": 79,
+    "share": 0.263
+   },
+   "a Level 5 or higher monster in hand": {
+    "of": 300,
+    "count": 159,
+    "share": 0.53
+   },
+   "both: Treeborn Frog in hand (the discard counted) and a Monarch in hand": {
+    "of": 300,
+    "count": 24,
+    "share": 0.08
+   },
+   "Treeborn Frog already in the Graveyard": {
+    "of": 300,
+    "count": 166,
+    "share": 0.553
+   },
+   "no Treeborn Frog in hand or Graveyard": {
+    "of": 300,
+    "count": 81,
+    "share": 0.27
+   },
+   "the Normal Summon already used": {
+    "of": 300,
+    "count": 136,
+    "share": 0.453
+   },
+   "the opponent has no set or face-up Spell or Trap": {
+    "of": 300,
+    "count": 162,
+    "share": 0.54
+   },
+   "on the player's own turn": {
+    "of": 300,
+    "count": 300,
+    "share": 1.0
+   }
+  },
+  "after_the_summon_that_turn": {
+   "a Tribute Summon": {
+    "of": 300,
+    "count": 40,
+    "share": 0.133
+   },
+   "of a Monarch": {
+    "of": 300,
+    "count": 25,
+    "share": 0.083
+   },
+   "Treeborn Frog sent from the Deck": {
+    "of": 300,
+    "count": 111,
+    "share": 0.37
+   },
+   "a monster returned to the hand": {
+    "of": 300,
+    "count": 169,
+    "share": 0.563
+   },
+   "Swap Frog attacked": {
+    "of": 300,
+    "count": 97,
+    "share": 0.323
+   }
+  },
+  "chances_at_main_phase_1": {
+   "all": {
+    "chances": 818,
+    "taken": 220,
+    "share": 0.269
+   },
+   "Treeborn Frog and a Monarch in hand": {
+    "chances": 74,
+    "taken": 27,
+    "share": 0.365
+   },
+   "Treeborn Frog in hand, no Monarch": {
+    "chances": 127,
+    "taken": 46,
+    "share": 0.362
+   },
+   "a Monarch in hand, no Treeborn Frog in hand": {
+    "chances": 204,
+    "taken": 63,
+    "share": 0.309
+   },
+   "neither in hand": {
+    "chances": 413,
+    "taken": 84,
+    "share": 0.203
+   },
+   "neither in hand, Treeborn Frog in the Graveyard": {
+    "chances": 212,
+    "taken": 30,
+    "share": 0.142
+   },
+   "neither in hand, no Treeborn Frog in the Graveyard": {
+    "chances": 201,
+    "taken": 54,
+    "share": 0.269
+   },
+   "a Monarch in hand, Treeborn Frog in the Graveyard": {
+    "chances": 127,
+    "taken": 43,
+    "share": 0.339
+   },
+   "the opponent has a Spell or Trap on the field": {
+    "chances": 536,
+    "taken": 134,
+    "share": 0.25
+   },
+   "the opponent has none": {
+    "chances": 282,
+    "taken": 86,
+    "share": 0.305
+   },
+   "the player has no monster": {
+    "chances": 335,
+    "taken": 101,
+    "share": 0.301
+   },
+   "the player has a monster": {
+    "chances": 483,
+    "taken": 119,
+    "share": 0.246
+   },
+   "Treeborn Frog in hand": {
+    "chances": 201,
+    "taken": 73,
+    "share": 0.363
+   },
+   "no Treeborn Frog in hand": {
+    "chances": 617,
+    "taken": 147,
+    "share": 0.238
+   }
+  },
+  "what_else_the_turn_shows_when_not_taken": {
+   "Swap Frog Normal Summoned": 218,
+   "another monster Normal Summoned": 159,
+   "a Tribute Summon": 87,
+   "a monster Set": 83,
+   "no Normal Summon or Set": 51
+  },
+  "what_else_the_turn_shows_when_taken": {
+   "another monster Normal Summoned": 113,
+   "a Tribute Summon": 74,
+   "no Normal Summon or Set": 17,
+   "a monster Set": 11,
+   "Swap Frog Normal Summoned": 5
+  },
+  "summons_in_a_turn_that_was_not_a_chance_at_main_phase_1_or_were_a_second_one": 80
+ }
+}
