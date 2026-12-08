@@ -144,6 +144,7 @@ third of the label games an old list had each round. If it harms, widening is do
 | Games | 99200000, 99210000, … 99310000, a seed a list pair |
 | The check that a trained `narrow` network plays the same when widened | 99205000 onward |
 | What a learned row is worth: the draw of the half, and the games | 99072000; 99400000, 99410000, … 99510000 |
+| A better start for a new row: the games | 99600000, 99610000, … 99710000 |
 | The tools' own tests | 99900000 to 99999999 |
 
 ## Result
@@ -260,3 +261,37 @@ three games in five to itself, in every network and every block. A round of the 
   more of them would most likely be level again. The new rows need their own training: self-play on the 72 lists
   as the old rows had, or search labels with a larger step for the new rows alone, or both. That design is the
   next piece of this work and is not written yet.
+
+## A better start for a new row: a look, designed before its games
+
+A new card's row starts as a copy of the unknown row, which no game had trained. The look above gives a way to test
+other starts on cards whose true rows are known. Take the 112 rows of `blank-half`. Fill each from the 113 rows
+left whole, by a rule that uses only what is printed on the card, and play the network against itself left whole
+(`tools/edison/wide/row_init.py`). A start that wins back part of the ten points `blank-half` loses can be given
+to the 116 new cards at no cost in games.
+
+| Set | Each of the 112 rows becomes |
+| --- | --- |
+| `blank-half` | the unknown row (played again on these seeds) |
+| `mean` | the mean of the 113 rows |
+| `kind-mean` | the mean of the rows of its kind: monster, Spell or Trap |
+| `nearest` | the row of the nearest of the 113 by printed features: kind, card type bits, attribute, race, level, ATK, DEF, and whether the two share an archetype code |
+| `ridge` | a ridge regression from the same features to the row, fitted on the 113 |
+
+The features are the card database's, fixed in the tool before any game. Each set plays the start networks as in the
+look above, on twelve new blocks of seeds (99600000, 99610000, … 99710000). Read, for each of the four starts: its
+score less `blank-half`'s, game by game, with a 95% range from resampling the list pairs.
+
+- **A start is worth using** if that range is wholly above +2.5 points, a quarter of what `blank-half` lost.
+- Otherwise it is not shown to be.
+
+Known limits, before the games: the 113 rows left whole come from the same 21 lists as the 112, so a held-out card
+often has a sibling of its own archetype to borrow from, which many of the 116 new cards (Side Deck cards mostly)
+do not. Four starts are read on the same blocks with no allowance, and the best of four is flattered. A start is
+only where training begins: this does not show how fast a row then learns.
+
+Seen before this was committed: the tool's smoke run (six list pairs, seeds 99997000 onward, not part of the
+result), and how far each start lands from the true rows. That distance is about 3 for every start (the unknown
+row 3.1 to 3.4, the mean 2.8 to 3.1, the nearest card 3.9 to 4.2, ridge 3.1 to 3.2), where a row's own length is
+about 2.9. So no rule here predicts a row from what is printed, and the games are expected to show little. They
+are played as designed, for the record.
