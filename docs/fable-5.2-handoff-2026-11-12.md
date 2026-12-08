@@ -64,6 +64,48 @@ Round 7's networks are `build/edison-distill3-2026-12-03/train/round-7-<optimize
 `native/final`). Seeds 95000000 to 95999999 are spent; a longer loop needs a new range (96000000 onward) and its own
 rule. Nothing is running. The next decision is the owner's: run the loop longer as it is, or first test changes
 meant to stop the step shrinking (earlier rounds' labels kept, the value head trained, more labels a round).
+
+**December 7 and 8, 2026.** The owner decided: test training changes first, then widen the cards the networks know
+(225 now; the corpus's placed lists play 581); build a position loader alongside; the owner reviews positions as the
+Edison expert.
+
+- **Round-8 comparison: done.** [edison-distill4.md](edison-distill4.md). Training each round on the rows of every
+  round so far is better than the pilot's recipe by the reading stated beforehand (51.5% against round 7, where the
+  pilot's recipe gives 50.4%); two rounds' rows and a trained value head show no clear difference. A longer loop
+  should keep every round's rows. Outputs in `/home/mada/ygo-agent/build/edison-distill4-2026-12-07/`; seeds
+  96000000 to 96999999 are spent.
+- **Position loader and matcher: work, reviewed, fixed.** [edison-position-loader.md](edison-position-loader.md),
+  `tools/edison/position/`. Seeds 98000000 to 98099999 are its own. `match_log.py` turns a Dueling Book replay log
+  into a loader script and says, decision by decision, how the log establishes the choice; only games "followed,
+  life points equal throughout" and only established decisions are used. On our own games it follows 184 of 240;
+  of the first 198 human games, 35. `review.py` makes "what's the play?" positions from a clean game. Human logs
+  and decklists, supplied by the owner on December 8 as exports of 707 matches from 87 tournaments, are kept
+  outside the repository under `/home/mada/ygo-agent/build/edison-position/human-logs/`: `raw/` as supplied, with
+  names; `matches/<EVENT>/<NN>/` as written by `import_exports.py`, players named A and B. Never commit either, and
+  do not collect replays past Dueling Book's verification step. The owner has the first 20 positions (game 1 of
+  the IMNCS06 final) and on December 8 chose to grade only the ten where the networks differ from the player,
+  with the key in hand. The archive rerun with the fixed matcher writes to `batch-g1-v2/` there.
+- **A deck-testing tool** is at `tools/edison/deckbuilder/try_list.py` (seeds 97000000 onward).
+- **Wider pilot: first round played.** [edison-wide-pilot.md](edison-wide-pilot.md), `tools/edison/wide/`. The
+  owner said on December 8 to add about 80 cards. They are chosen from the archive (`cards.json`), with 51 corpus
+  lists added to the 21 training lists (`lists.json`); 116 cards become known. The frozen files are not edited: the
+  wide map and registry are switched on from outside (`run.py`). One round of labels and training on the wider
+  lists: against a twin that reads the added cards as unknown the wide networks score 50.05% (49.72 to 50.36), so
+  that knowing the cards helps is not shown; on the old lists they step 50.96% against their start, so those are
+  not harmed. After the round a new card's row is still about 0.2 from the unknown row, where known cards sit 4
+  apart. Seeds 99000000 to 99999999 are spent. Outputs in `/home/mada/ygo-agent/build/edison-wide-2026-12-08/`.
+  Three looks followed, each designed before its games. Blanking half the known rows costs a network about ten
+  points, so a learned row is worth a great deal. No start built from a card's printed features beats starting a
+  new row as the unknown row. League self-play that changes only chosen rows (`rows_train.py`) won back 70% of
+  that loss in 640 rounds at the learner's own rate. The 116 new rows of the three widened start networks are
+  being taught that way (1,920 rounds, seed bases 102000000, 102300000, 102600000; outputs in
+  `rows-train/new-170{2,3,4}`), to be read by `rows_new_eval.py` against their twins on seeds 104000000 onward.
+  That reading is stated in the doc and is not made yet.
+- **Next:** read the new rows' run at round 1,920 by its stated reading; write up the archive rerun (how many human
+  games follow cleanly, and the networks' agreement with the players on established decisions); take in the
+  owner's grades of the ten disagreements; harden `review.py` against the four leak cases its second review
+  listed before it is used on other games.
+
 The rest of this section is as written on November 12.
 
 - **Branch:** `edison` at `e21b7cd`. It was pushed to `origin/edison` (the owner's fork on GitHub) on November 11. The

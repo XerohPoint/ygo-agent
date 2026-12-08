@@ -1,0 +1,303 @@
+# Edison position loader
+
+**Status: the loader works and passes its acceptance test, and a matcher turns Dueling Book replay logs into loader
+scripts (December 8, 2026). On our own games rendered as logs it follows 184 of 240 cleanly; of the first 198 human
+games tried, 35. Both were reviewed independently and the findings fixed. The first 20 review
+positions are with the owner.**
+
+Until now the network and the search could be asked about a position only if it came from one of our own seeded
+games. This closes the gap the [handoff](fable-5.2-handoff-2026-11-12.md) lists as "real external positions": a
+position from a game people played can be loaded, shown, and put to the network and the search.
+
+## How a position is loaded
+
+By replaying the game from its opening. A script names the two lists, fixes the opening hands, and then gives each
+decision in order; the engine plays it. Every piece of turn state (a Normal Summon already used, a card set this
+turn, an effect used once this turn, equips, counters, a chain in progress) is then the engine's own.
+
+Building the board directly was tried in November and [failed](edison-forward-model.md): boards built through the
+core's interface offered exactly the right actions 8% of the time, because that state cannot be put in from outside.
+
+A transcript cannot supply two things, and those are the loader's only privileged inputs:
+
+| Script line | What it does |
+| --- | --- |
+| `decks NAME0 NAME1` | The two lists, by registry name or `.ydk` path. Seat 0 takes the first turn and draws on it |
+| `order SEAT CODE...` | The top of that seat's Main Deck at the start, top first: the opening hand and first draws |
+| `top SEAT CODE...` | The next cards of that seat's Deck, top first, from here on. The rest keep their order |
+| `seed N` | Reseeds the random streams, for a shuffle followed by a draw in one step, a coin, a die, a random pick |
+| `play INDEX [ROW]` | Takes option INDEX of the pending decision. With ROW the option must be that one, byte for byte |
+
+`top` rearranges the same card objects the way the core's own shuffle does. It refuses whenever something holds the
+Deck's order: a pending shuffle, a face-up Deck card, a card a player has been shown in place, a prompt that offers
+Deck cards, or an effect in progress that holds a Deck card. A refused line stops the script with its line number
+and reason; the transcriber puts the `top` after the next play.
+
+The true duel is kept exactly as the search's referee keeps it, so the search opened on a loaded position is the
+search that would have been opened had the game been ours. Nothing on the network's or the search's path reads
+hidden cards: the network sees the acting seat's own observation, and the search must deal the opponent's hidden
+cards before it can step.
+
+```
+nice -n 19 bash tools/edison/position/build.sh
+JAX_PLATFORMS=cpu .venv/bin/python tools/edison/position/position.py show SCRIPT
+JAX_PLATFORMS=cpu .venv/bin/python tools/edison/position/position.py rank SCRIPT --round 7
+JAX_PLATFORMS=cpu .venv/bin/python tools/edison/position/position.py find-seed SCRIPT --expect "hand 0 CODE CODE"
+```
+
+`show` prints the board in words and the numbered options. `rank` prints each network's probabilities over the
+options and the search's ranking. `find-seed` tries seeds before the script's last play until the result matches.
+
+## Acceptance test: a scripted duel must reproduce a natural one
+
+`test_position.py`, 12 minutes at four processes. A natural duel A is played the production way. A scripted duel B
+starts from another seed with `order` set to A's starting Decks, and before every play a `top` forces both Decks to
+A's order. At every decision the acting seat, the option rows, every byte of the acting seat's observation and every
+zone are compared. Where a step's own randomness makes B differ (confirmed by rolling B back, giving it A's random
+streams, and seeing it then follow A), a seed is searched for that makes B's step come out as A's, a `seed` line is
+written into the script, and the duel goes on. Where none is found the script ends there and the test goes on
+without it.
+
+The numbers are from the run of December 8 after the fixes below.
+
+| Games | Played by | Decisions compared | Followed to the end | Unexplained differences |
+| --- | --- | ---: | ---: | ---: |
+| 2,100, all 21 lists | random legal options | 501,811 | 1,947 | 0 |
+| 630 | the three round-7 networks | 82,124 | 580 | 0 |
+| 420, compared by card id | random | 103,012 | 409 | 0 |
+| 420, same seed (control) | random | 104,851 | 420, identical to the last byte | 0 |
+| 420, `top` disabled (must fail) | random | 30,948 | 35 | 385 games stop on an unforced Deck |
+
+- **Random events needing a reseed, random play:** 9,536 in 2,100 games: a Deck shuffled and used inside one step
+  4,796, a coin, die or random pick 2,510, a hand shuffle 2,204, the End Phase discard 26. A seed was found and
+  written as a script line 4,563 times. 1,085 scripts end at a random step no seed was found for, most often a
+  shuffle followed by a draw.
+- **Games that stop early: copy identity.** 109 of the 2,100 and 44 of the 630. A transcript names cards, not
+  copies, and two copies of a card can differ in ways nobody sees: one that has been in the hand and gone back is
+  marked differently from one that never left the Deck, and the engine lists same-name options in object order. The
+  test, which demands byte equality with one particular natural duel, stops there. For a real transcript there is no
+  such twin to equal: either copy gives a legal game. A stop is in this class only if the two duels hold the same
+  card names in every place, the same life points and positions, and the same pending decision with its options in
+  another order at most.
+- **Games that stop early: copy numbering.** 37 of the 2,100 and 4 of the 630. Here something visible differs at
+  the stop: another card picked at random, a different card summoned. The cause is still which copy sat where: the
+  engine orders a group of cards by its internal card numbers, so a random pick or "the first of the group" lands
+  on another card. Each is proved by replay: B rolled back up to eight steps and given A's card numbering and A's
+  random streams then follows A. Among them: Power Tool Dragon's random pick of three Equip Spells, Thestalos
+  discarding at random, Return from the Different Dimension summoning in card-number order, and a position prompt
+  for another card two steps after such a pick.
+- **Games that stop early: `top` refused.** 7 of 2,100 and 2 of 630, where a legitimate refusal left an order
+  unforced. `top` now also refuses to move a card whose place in the Deck is known because it was put there since
+  the last shuffle; that fired in 6 games.
+- **Replay.** All 2,100 scripts, run again by `show` in a fresh process, reproduce the scripted duel's state,
+  including 4,563 `seed` lines after the start in 1,479 of them.
+- **The search.** On a natural position, `edison_position rank` and the pinned `edison_search rank` give the same
+  option rows, network outputs and search estimates, exactly.
+
+The network games are fewer and shorter than the random ones, and the test is on our own lists. It shows the loader
+reproduces engine games. It does not show that human games can be transcribed; that is the next section's work.
+
+### What an independent review found (December 8), and what was done
+
+A reviewer who did not write the loader read the binary, the Python side, the tests and the build, and ran its own
+snapshot tests. It found no case where a well-formed script leaves the engine somewhere other than where the script
+put it. In about 190 snapshots taken mid-chain and mid-selection across 9 games, every restore gave back the full
+state exactly and every later step matched a fresh process. `rank` reads only the acting seat's observation.
+
+Fixed the same day, by an engineer other than the reviewer, and the acceptance test run again on the rebuilt
+binary (17 stages, all pass). On ten scripts of every outcome the old and new binaries give the same answers line
+for line.
+
+- **"0 unexplained" claimed more than the test showed.** A stop was classed as copy identity as soon as any
+  physical copy differed, so a real fault that put a wrong card somewhere would have landed there. The class is now
+  the strict one above. Every stop that left it, the 11 the reviewer found among them, is in the proved "copy
+  numbering" class; none is unexplained. A mutant binary with the old rule fails five of the new checks.
+- **The replayed scripts were prefixes** with no `seed` line after the start. They now carry them, as above.
+- **`serve` failed open in three ways.** After a void it now refuses everything but a restore or a drop. A number
+  too large to parse is a plain refusal. A refused line no longer starts the duel, and `seed` answers whether it
+  set the start seed or reseeded.
+- **A card code above 2^32 wrapped** to another card. It is refused.
+- **Tests that could not fail** now can, and a void, a partial `order` and `top`, `drop` and the `.ydk` path are
+  tested. The void is forced by a test hook: no real engine failure could be provoked.
+- **`position.py`** writes its shared files atomically and gives two `.ydk` files of one name separate places.
+
+Still open:
+
+- **The hashes leave things out:** the chain, changed ATK and DEF, what an equip is on, counters, whether the
+  Normal Summon is used. Two states that differ only in those hash the same.
+- **`serve`'s `state` is privileged throughout,** including the card named in each option, which can be an
+  opponent's face-down card. Anything shown to a player or a reviewer as "what the actor saw" must not be built
+  from it unchecked.
+- **The build** pins the certified core but not the worktree's own headers, the Lua library or the script set, and
+  two builds of the same source differ in their bytes.
+- The seed search fails on about one random step in five, and the script ends there.
+
+## From a human game to a script
+
+`duel_log.py` reads a Dueling Book replay log, in either of the two layouts met so far, into events: draws, summons,
+activations, cards moved, attacks, life changes, phases. `import_exports.py` takes a folder of exported matches
+(header, published decklists, log) and writes each as a log with the players named A and B, the lists as `.ydk`
+files given to the seat whose draws they hold, and a summary.
+
+**What the owner's archive holds** (supplied December 8, 2026: 707 matches from 87 tournaments played between July
+2023 and November 2026):
+
+| | |
+| --- | ---: |
+| Matches read | 703 of 707 (three have no game in the log, one has a third person acting) |
+| Log lines read | 541,311; one line not read |
+| Games | 1,827, of 20,529 turns and 98,517 logged plays |
+| Matches with both lists published | 490 (1,270 games); with one, 207; with neither, 6 |
+| Of the 490, game 1 draws only cards on the two main lists | 486 |
+| Games after the first, in those 490, where a sided-in card is drawn | 749 of 780 |
+| Distinct published lists | 511, every one legal in production |
+| Of the 490, the networks know every Main and Extra Deck card of both lists | 134 |
+| Of the 490, they know every Side Deck card as well | 1 |
+
+A logged play is a summon, an activation, a declared effect, an attack or a turn ended. It is not an engine
+decision: the engine asks more questions than a player clicks.
+
+- **The field is narrow.** Of 1,394 seats, Blackwing and Vayu Turbo are 626, then Hero Frog 127, Gladiator Beast 90,
+  Frog Monarch 70, Dragon Turbo 59, Frog OTK 48, Lightsworn 46; 52 deck types in all.
+- **The networks' 225 cards are not enough.** The two-list matches hold 188 Main and Extra Deck cards they do not
+  know, and 247 counting Side Decks. In the main lists the commonest are Jar of Greed (94 copies), Pyramid Turtle
+  (69), Spirit Reaper (67), Waboku (56), My Body as a Shield (54), Gravekeeper's Spy (45), Creature Swap (44) and
+  Prime Material Dragon (44). Adding cards in the order that completes the most matches:
+
+  | Cards added | Game 1 fully known, of 490 | Every game fully known, Side Decks included |
+  | ---: | ---: | ---: |
+  | 0 | 134 | 1 |
+  | 20 | 306 | 134 |
+  | 40 | 364 | 238 |
+  | 80 | 437 | 366 |
+  | 120 | 458 | 422 |
+
+  The two columns are separate orders: the cards that complete game 1s are not the cards that complete Side Decks.
+  One set of 80 chosen for both reaches 391 and 361. It is the [wider pilot](edison-wide-pilot.md)'s choice.
+- **Side decks are used in nearly every later game,** and the log shows what came in, never what went out. Only
+  game 1 has both lists exact.
+
+None of this says how many of these games the engine will follow. That is the matcher's result, below.
+
+A log is not a game record. Dueling Book has no rules engine, so the log is what the players did with the cards by
+hand: no line for a prompt declined, costs and effects as separate clicks in any order, life points typed in,
+misclicks and corrections.
+
+### The matcher
+
+`match_log.py` replays the log's own card movements to know the expected table after every event, then searches the
+engine's options at each decision, depth first with snapshots, for a path that keeps the engine on that track.
+Nothing is forced: the engine only ever takes legal options.
+
+- **Attacks and life points bind the path.** The engine may not pass an attack line without declaring that attack,
+  nor a life point line without its own life points equal to the log's running total there or within eight lines.
+  An earlier version used life points only to break ties and "followed" games in which attacks never happened: it
+  ended game 1 of the IMNCS06 final with the loser on 7100 where the log has 1700.
+- **Battle positions bind too**, wherever the log states them, and so do the log's last lines: the attacks and life
+  point totals after its last card change, and the win.
+- **Four outcomes.** *Followed, life points equal throughout*: the only class used for anything. *Followed with a
+  life-point gap*: the search could not meet the log's totals from some line on. *Followed to the last card
+  change, the log's last lines not met.* *Not followed*: the event reached and the cause are reported.
+- **Each decision says how the log establishes it.** `line`: the log has a line for this very choice. `result`: the
+  first later line naming any of the decision's cards names the chosen one. `only_follows`: no other option keeps
+  the engine on the log. `none`: the log does not say, and the matcher's pick is only a pick. At a chain or yes/no
+  prompt the matcher declines unless declining cannot follow the log, since a log does not say at which of several
+  prompts in a row a card was activated. Nothing downstream may call a `none` decision "what the player chose".
+- **Replay check.** A followed game's script is run again by `show` in a fresh process and must end on the same
+  table.
+
+**On our own games** (`test_match_log.py`: 240 engine duels rendered as logs, so the truth is known; 32 minutes at
+four processes). The test now passes or fails on three rules: decisions the log establishes must be the original
+duel's choice, no clean game may end in other cards, life points or battle positions than the original, and at
+least 180 games must be clean.
+
+| | Games |
+| --- | ---: |
+| Followed, life points equal throughout | 184 |
+| Followed with a life-point gap | 1 |
+| Followed to the last card change, last 2 or 3 lines not met | 3 |
+| Not followed (51 at the search budget) | 52 |
+
+- Of 15,425 established decisions that line up with the original duel, 15,395 are its choice or an equivalent one
+  (99.8%). Of the 30 others, 9 are tokens of one name with different codes and 5 are a summon the test's log
+  writer does not print. Decisions marked `none` differ from the original in 824 of 2,566: that is the class the
+  first version silently presented as the player's choice.
+- With 30% of the "declared effect" lines dropped from the logs, as people's logs lack them: 184 clean again, and
+  99.75% of established decisions equal (the engineer's run; not repeated after the last small change).
+- The rendered logs have none of a person's other habits (clicks out of order, typed totals), so this is an upper
+  bound on what real logs give.
+
+**On the 16 games of the IMNCS06 top 8** (the development set): 5 followed with life points equal throughout, all
+passing the replay check; 1 followed to its last card change with its last line not met (the log ends on a direct
+attack declared and then a concession, which the engine cannot reproduce without dealing the damage); 10 not
+followed, 9 of them at the search budget. Where the cause was traced it is usually the log, not the engine: a
+second "direct attack" typed in one Battle Phase, an effect resolved with no activation line, costs clicked out of
+order.
+
+**On the archive** (`match_batch.py`: the first games of the 486 two-list matches whose game 1 shows only cards on
+the main lists, 100,000 engine steps a search pass). A first run, with the matcher before the fixes, was stopped
+after 198 games: 35 followed with life points equal throughout (18%); 1 with a life-point gap; 161 not followed
+(155 at the search budget); 1 crashed the matcher. A game not followed got through 56% of its turns at the median.
+The run with the fixed matcher is in progress; its counts replace these.
+
+### What an independent review of the matcher found (December 8), and what was done
+
+Checked by the reviewer's own replay of four clean games against their logs: every attack line before the end is
+answered in order by the attacker the log names, every life-point line is met, the final totals are the log's. The
+life-point-gap path can never report a clean game. The decisions file's bookkeeping is right after backtracking.
+The problems, all fixed the same day and the tests run again:
+
+- **"What the player chose" was often the matcher's choice.** Where several options left the compared table alike
+  the matcher picked by a fixed preference, and preferred activating an optional effect to declining it. Now every
+  decision carries its evidence, as above, and declining comes first.
+- **Battle positions never had to match:** 22 of the 185 games then called clean ended with a monster in the other
+  position. They bind now.
+- **Nothing was checked after the log's last card change.** The last attacks, totals and the win are checked, and
+  a game that misses them has its own outcome.
+- **The review tool's recent events could name a hidden card,** and its name check passed any name that was public
+  anywhere. Event lines are now built by a rule for each kind of event: the opponent's draws, Sets and moves
+  between hidden places name no card, and an unknown kind of event from the opponent is written without one. Names
+  are matched whole and counted against the copies the player sees. Options that are one card in different places
+  are no longer merged.
+- **Think time** is given only for a choice the log answers with a line of its own.
+- **The self-test could not fail.** It can now, as above, and its logs can drop effect lines.
+
+### Review positions
+
+`review.py` turns a game followed with life points equal throughout into "what's the play?" positions for an expert:
+the board as the player to act saw it, the last public events, and the legal options with copies of one card in
+one place merged. The player's choice, the networks' probabilities and the search's ranking go to a separate key.
+Only decisions the log establishes are used. A card the player could not see is written by its place, never by
+name, in the board and in the options, and the tool checks that mechanically. Positions are drawn half from
+decisions where the networks' first choice is the player's and half from where it is not, in game order.
+
+The first set, 20 positions from game 1 of the IMNCS06 final (Frog Monarch against Vayu Turbo), went to the owner
+on December 8 after a second independent review. That reviewer rebuilt all 20 boards by hand from the log and
+found no hidden card shown, every board right, and every "played" the log's. It found two things that would
+mislead, both fixed before the set was sent:
+
+- A chain prompt did not show the activation it answers when that line sat later in the log.
+- This engine offers no "End turn" in a Main Phase 1 where the Battle Phase can be entered, so a player who ended
+  the turn appeared to have gone to battle. The option now says it is also how the turn is ended, and the key says
+  whether the player then attacked.
+
+The owner then chose to grade only the ten positions where the networks' first choice differs from the player's,
+with the key in hand, instead of answering all 20 blind. The replay already says what the player did; what it
+cannot say is whether the networks' other move is a mistake.
+
+Open in the review tool, for games that have what this one does not: a card banished face-down and later returned
+is named; a monster Special Summoned face-down is named if the log names it; an option that has no place is named
+from its card number; and the events shown are cut by which decision the matcher hung a log line on, which is the
+same weakness that hid the chained-to line.
+
+Human logs and decklists are kept outside the repository, with the players named A and B.
+
+## Limits
+
+- The search is told the opponent's list and deals the unseen cards evenly from it. A real opponent's list is known
+  here only because the tournament published it.
+- The networks know 225 cards. A list with others is piloted partly blind, and their opinion on those cards means
+  little, until the networks are widened.
+- Games after the first in a match use lists that are partly assumed: the log shows side cards coming in, not what
+  went out.
+- A position is one moment of one game. What the player did there is one strong player's choice, not the right answer.

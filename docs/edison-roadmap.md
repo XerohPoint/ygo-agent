@@ -175,6 +175,25 @@ round two, with nothing chosen on the way, ended with round 7 beating round 2 by
 in rounds 3 to 5, 0.7 in round 7), and search still beats the network it uses in about 77% of games.
 [Report](edison-distill3.md). A longer loop, and whether to change the recipe first, is the owner's decision.
 
+**Round-8 comparison, December 8, 2026 (development).** The owner chose to test training changes before a longer
+loop. From the round-7 networks, one more round of labels was trained four ways. By the pilot's recipe an eighth round
+scores 50.4% (50.0 to 50.8) against round 7: the step has nearly gone. Trained on the rows of every round so far it
+scores 51.5% (51.1 to 51.9), better than the pilot's recipe by the reading stated beforehand and at no cost in label
+games. Keeping two rounds' rows, and training the value head toward the search's estimate, show no clear difference.
+One run each, one round. [Report](edison-distill4.md).
+
+**Real positions, December 8, 2026.** A [position loader](edison-position-loader.md) replays a transcribed game from
+its opening with the draws fixed, so the engine itself produces the turn state; 2,730 of our own games replayed by
+script with no unexplained difference. A matcher turns Dueling Book replay logs into such scripts and marks which
+decisions the log establishes: 184 of 240 of our own games rendered as logs follow cleanly, and 35 of the first 198
+human games. Both tools were reviewed independently and the findings fixed. The owner has the first 20 positions,
+from one game of Frog Monarch against Vayu Turbo, and grades the ten where the networks differ from the player.
+
+**Wider pilot, December 8, 2026 (development).** [Report](edison-wide-pilot.md). 116 more cards made known to the
+networks. One round of search labels did not show that knowing them helps (50.05% against a twin that reads them
+as unknown), because a new card's row hardly moved. League self-play that changes only chosen rows won back 70% of
+the loss from blanking known rows, and is now teaching the new rows; not read yet.
+
 ### M3 — Real metagame coverage
 
 Expand from 3 fixtures to a sourced gauntlet of Edison archetypes, and fix the rule
