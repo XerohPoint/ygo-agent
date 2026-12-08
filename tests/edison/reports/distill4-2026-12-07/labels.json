@@ -1,0 +1,34 @@
+[
+ {
+  "layer": 80,
+  "games": 840,
+  "void": 0,
+  "searching_seat_wins": 625,
+  "searched": 54753,
+  "departed": 7885,
+  "cpu_seconds_a_game": 61.9
+ },
+ {
+  "layer": 80,
+  "games": 840,
+  "rows": 54753,
+  "dropped": 0,
+  "parts": 21
+ },
+ {
+  "layer": 85,
+  "games": 840,
+  "void": 0,
+  "searching_seat_wins": 405,
+  "searched": 55035,
+  "departed": 10069,
+  "cpu_seconds_a_game": 66.2
+ },
+ {
+  "layer": 85,
+  "games": 840,
+  "rows": 55035,
+  "dropped": 0,
+  "parts": 21
+ }
+]
