@@ -296,7 +296,8 @@ into four kinds:
 | The wrong target: a second Vayu for Foolish Burial when the Graveyard needs Sirocco beside the Vayu already there | 12 |
 
 - The small search (budget 64) made the player's move in two of the ten (12 and 15), the networks' mistake in
-  five (4, 6, 9, 11, 18), and a third move in three (2, 5, 20; those three are not graded).
+  five (4, 6, 9, 11, 18), and a third move in three (2, 5, 20). The owner's reasons rule out the search's move in
+  2 and 5 as well (both spend a card that should be held); its move in 20, ending the turn, is not graded.
 - Half of the ten are one move, the discard for Swap Frog. The owner's rule for it: it is right when a Treeborn
   Frog in hand should go to the Graveyard and a Monarch in hand is waiting for the Swap Frog as its Tribute.
 - So in this game a difference from the player is a real error, not another reasonable line. That is one game and
