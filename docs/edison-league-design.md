@@ -87,26 +87,51 @@ would teach hoarding in place of playing well.
 
 ### Stage 1. Can a network of the same kind beat them by learning to? (about a day of machine time)
 
+*The settings and the reading in this section were fixed on December 9, after the owner said to start and before
+any training game.*
+
 For each of round 7's three networks, an **exploiter**: a copy of it, trained on results, whose only opponent is
-that network, frozen. 61,440 games each, a quarter of what made the sealed networks, on the 21 lists in both seats.
-The exploiter sees what any seat sees and no more.
+that network, frozen. The exploiter sees what any seat sees and no more.
 
-Read, on new seeds, the pilot's block layout:
+- **Training.** The learner's own loss, update and settings, unchanged (`tools/edison/learner/train.py`: learning
+  rate 3e-4, four epochs, clip 0.2), with every weight free and a new optimizer. 640 rounds of 12 cells of 8 games,
+  61,440 games a network, a quarter of what made the sealed networks. Each cell is a random ordered pair of the 21
+  lists and a random seat, drawn as the learner draws them, by the seed base and the round alone.
+- **The opponent** plays in training as it plays in every reading: its top choice, with the repeat guard. The
+  exploiter samples its moves while it trains and is read playing its top choice with the guard.
+- **Snapshots** at rounds 80, 160, 320 and 640. The reading is round 640's. The earlier ones play their target only
+  and are a curve to look at.
 
-- **Against its own target** (it starts at 50%), and **against the other two round-7 networks**, which it never met.
-- **Exploitable:** 55% or more against its target with the range above 53%, and at least 2 points more than
-  against the other two. The networks have holes a few hours of training finds. Stage 2 is earned.
-- **Plain improvement:** 53% or more against its target, and no such difference. Learning from results still adds
-  to these networks where the copying step has stopped. Stage 2 is earned, with past selves in place of
+**The games read.** Every ordered pair of the 21 lists, both seats, on four new blocks of seeds: 3,360 games for
+one network against another. Each exploiter plays its target and each of the other two round-7 networks, and the
+round-7 networks play each other on the same seeds. Without search. Ranges are 95%, from resampling the list
+pairs, as in the pilot.
+
+- **A:** the exploiters' score against their own targets, the three pooled. A network against itself scores 50% on
+  this layout by construction, so A less 50 is what the training gained against the target.
+- **B:** against the other two round-7 networks, the exploiter's score less its start's score against the same
+  opponent, game by game. This is what the training gained against networks it never met.
+- **D:** A less 50, less B.
+
+The reading:
+
+- **Exploitable:** A is 55% or more with its range above 53%, and D is 2 points or more with its range above 0.
+  The networks have holes a few hours of training finds. Stage 2 is earned.
+- **Plain improvement:** not the above, and A is 53% or more with its range above 50%. Learning from results
+  still adds to these networks where the copying step has stopped. Stage 2 is earned, with past selves in place of
   exploiters as the first thing to try.
-- **Neither:** under 53%. At this cost their own kind does not beat them, and the owner's games stay the only
+- **Neither:** otherwise. At this cost their own kind does not beat them, and the owner's games stay the only
   punisher we have. Stage 2 is not earned; the next design learns from the owner's games and the tournament
   players' directly.
+
+A, B and D are also given network by network, as description. One training a network, so the ranges do not carry
+the luck of training.
 
 Also read, as description: in the exploiter's games against its target, the waste meters below, set beside the
 same meters in the target's games against itself. Does the exploiter win the way the owner does, by cards, or by
 something a person would not count (a quirk of the simulator, the repeat guard's forced moves)? And on Frog
 Monarch: how often does it reach two Dupe Frogs, and how many turns does its target then pass without an attack?
+The meters are first run on the owner's four games, where what they should find is known.
 
 ### Stage 2. A league round (about two days)
 
@@ -184,8 +209,11 @@ networks, which is a different weakness. Finding exploits by the hundred thousan
 
 ## Seeds
 
-New to the repository, set aside before any run: 107000000 to 107999999 for stage 1's training, 108000000 to
-108999999 for stage 1's readings, 109000000 to 109999999 held for stage 2. The search readings above used the
+New to the repository, set aside before any run: 107000000 to 107999999 for stage 1's training (bases 107000000,
+107300000 and 107600000 for networks 1702, 1703 and 1704, a block of 300,000 each; the trainer's tests use
+107900000 onward), 108000000 to 108999999 for stage 1's readings (the four blocks are 108000000, 108010000,
+108020000 and 108030000; the meters' games use 108500000 onward; tests of the reading tools 108900000 onward),
+109000000 to 109999999 held for stage 2. The search readings above used the
 board's range (106000000 onward) with the board's formula.
 
 ## Cost, as estimates
