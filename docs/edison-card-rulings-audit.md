@@ -96,6 +96,8 @@ with no free zone; Black Whirlwind with Blizzard as Chain Link 1.
 - **Icarus Attack and Soul Exchange:** both rulings stand (an own face-down Winged Beast may be Tributed, an
   opponent's through Soul Exchange may not). The engine does that.
 - **Shrink:** every monster whose ATK is set by its own effect goes to 0, as Chimeratech Fortress Dragon does.
+  Tragoedia is not one of them: Shrink does not make its ATK 0, because its printed ATK is "?" and not 0, and
+  it keeps what it gains from the hand (the owner, the same day, and Tragoedia's own ruling).
 
 With the first two, the differences come to 29. The owner said to fix them. The fixes are being made in
 two separate worktrees (`rulings-fix-a`, `rulings-fix-b`), as script overrides wherever a script can do it, each
