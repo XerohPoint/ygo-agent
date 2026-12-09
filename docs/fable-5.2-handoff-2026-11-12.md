@@ -131,7 +131,10 @@ Edison expert.
   spent for nothing, and 4,000 Life Points paid to Royal Oppression against a Treeborn Frog that can try again. The
   networks hold both near even and the search does not settle them. It also showed the repeat guard forcing an
   activation where the networks had passed (2.0% of decisions between the networks); the board now passes again
-  there, and the guard elsewhere is unchanged and its cost unmeasured. The owner offered to play
+  there, and the guard elsewhere is unchanged and its cost unmeasured. After three games (all won by the
+  owner, eight marked mistakes, all confirmed) the owner's reading is that the networks lose card advantage: in the
+  records the gap opens by about a card a turn, while against each other the networks keep cards at nearly a
+  tournament player's rate. Games between these networks cannot see it. The owner offered to play
   Frog Monarch against it; their games and notes are the next evidence on the stopping habit.
 - **Next:** stopping has to be learned from the players' games themselves or judged by the owner, not by
   self-play. Design, before any run, a term fitted to the players' moves in cleanly followed games, read on

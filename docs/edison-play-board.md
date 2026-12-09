@@ -1,9 +1,9 @@
 # Edison play board
 
 **Status: a person can play the networks on a board in the browser, and each game is recorded as a position-loader
-script (December 8, 2026). Built for the owner's games against the networks. The owner has played two games, won both,
-and marked plain mistakes by the networks in each, which the records confirm; where it was asked, the search did
-not avoid them reliably (below).**
+script (December 8, 2026). Built for the owner's games against the networks. The owner has played three games, won
+all three, and marked plain mistakes by the networks in each, which the records confirm, with the networks falling
+behind by about a card a turn; where it was asked, the search did not avoid the mistakes reliably (below).**
 
 Why: the networks go on where tournament players stop, and neither more search nor games between the networks see
 that as a mistake ([loader report](edison-position-loader.md)). A strong player at the table tests it directly, and
@@ -171,14 +171,56 @@ server took up "Passing again", so the guard again flipped Royal Oppression in a
 - **Royal Oppression against Treeborn Frog again**, three times (0.57, 0.56, 0.52), 2,400 Life Points; the fourth
   time they passed at an even 0.50.
 
-What it shows, from two games: these are not the stopping habit. They are costs paid for nothing, at choices the
+**Third game.** The owner first, 15 turns, the owner won; three notes. Played with "Passing again" (14 such passes).
+
+- **Book of Moon on their own Dark Grepher**, in their own Battle Phase after their attacks. Owner: no reason for
+  it, a card lost. The networks gave activating it 0.76 (0.55, 0.95, 0.79).
+- **Brain Control, 800 Life Points, on a Monarch** that then could neither attack (the owner had Dupe Frogs out)
+  nor be Tributed. Owner: a card and 800 Life Points for nothing. 0.46 (0.15, 0.57, 0.66).
+- **Book of Moon not chained to Caius the Shadow Monarch's effect.** Owner: face-down, Caius could not have
+  attacked that turn, and the Book was lost either way. The networks passed at 0.75.
+
+**Cards.** The owner's reading of all three games: the networks lose card advantage, which is why the owner wins
+with a full hand. The records say the same. The owner's cards in hand and on the field less the networks', at the
+first decision of each turn:
+
+| Game | By turn |
+|---|---|
+| 1 | +1, 0, +2, +3, +4 |
+| 2 | -1, 0, -1, +1, +2, +3, +3, +4 |
+| 3 | +1, 0, +2, +1, +4, +5, +6, +7, +8, +8, +9, +9, +11, +9, +10 |
+
+In the third game the networks held one card or none in hand from turn 5 to the end and the owner six to eight,
+while the networks led 8,000 to 2,300 on Life Points and could not finish in ten turns.
+
+Is that the networks against anyone, or against a player who makes them pay? Cards a player keeps after each of
+their own turns (hand; share of turns ending with one card or none; hand and field together), for tournament
+players in the 88 cleanly followed games and for the networks in 88 games against each other on random pairs of
+the 21 lists:
+
+| Own turn | Players: hand | 0 or 1 | hand + field | Networks: hand | 0 or 1 | hand + field |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3.74 | 6% | 5.69 | 3.44 | 12% | 5.58 |
+| 2 | 2.94 | 13% | 5.22 | 2.80 | 22% | 4.69 |
+| 3 | 2.50 | 27% | 4.57 | 2.34 | 37% | 4.27 |
+| 4 | 2.14 | 41% | 4.35 | 2.09 | 42% | 3.93 |
+| 5 | 1.91 | 47% | 4.07 | 1.94 | 46% | 3.78 |
+
+The same direction, and small: the networks end their first three turns with an empty or one-card hand about half
+again to twice as often as players do, and hold 0.1 to 0.5 fewer cards in all. The lists differ between the two
+columns (tournament lists against the registry's), no interval is given, and this was not designed before it was
+run, so it is a description and not a test. Its use is the contrast: against each other the networks lose cards at
+nearly a player's rate, because the other side wastes as much; against the owner the gap opens by a card a turn.
+Games between these networks cannot see what the owner sees.
+
+What it shows, from three games: these are not the stopping habit. They are costs paid for nothing, at choices the
 networks hold near even and split on, and the search does not settle them because its playouts are the same
 networks' play on both sides. Both points are exact loader positions with the owner's verdict, kept with the game
 outside the repository.
 
 ## Limits
 
-- Two finished games by a person so far.
+- Three finished games by a person so far, one matchup (Frog Monarch against `blackwing`), the networks alone.
 - With a search, the time the networks take can tell that they were asked something (above).
 - The 21 old lists only, with round 7's networks. The wider networks and added lists are not wired in.
 - One game at a time, one browser. No takebacks: a misclick stands, as the record must be the game.
