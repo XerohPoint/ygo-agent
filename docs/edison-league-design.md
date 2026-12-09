@@ -167,14 +167,23 @@ tree means when the opponent's hand is unknown, is a design of its own.
 - **The owner's marked positions.** Eleven mistakes in four games, exact positions. For each, the probability the
   networks give the marked move (for Royal Oppression against Substitoad, the probability of turning it up). No
   training or tuning reads them. Eleven positions from one matchup and one player: a description.
-- **Waste meters**, counted by program in any game, written down now from the owner's notes and not changed after
-  a result is seen:
+- **Waste meters**, counted by program in any game, written down from the owner's notes. They were made exact on
+  December 9, on the owner's four games (where what they should find is known) and after an independent review,
+  before any game of stage 1 was read, and are not changed after one is:
   - cards in hand, and in hand and on the field, after each own turn, and the gap to the opponent by turn;
-  - a Spell or Trap that destroys the player's own card;
+  - a Spell or Trap that destroys the player's own card: a card it targeted or chose, or any of the player's
+    cards under one that destroys both sides' (Heavy Storm, Torrential Tribute). A cost is not counted;
   - a monster taken for a turn that neither attacks, is Tributed nor is used as material before it goes back;
   - Life Points paid to stop an effect the opponent then activates again in the same Phase;
-  - a card activated in the player's own Battle Phase with no attack declared after it;
-  - turns passed holding an Attack Position monster with no attack on offer.
+  - a card the player chose to activate in their own Battle Phase with no attack declared after it. Effects that
+    trigger after the last attack are totalled apart;
+  - own turns in which the player went to the Battle Phase holding an Attack Position monster and was offered no
+    attack. Turns with such a monster where the player did not go to the Battle Phase are totalled apart.
+
+  On the owner's four games the meters find every marked mistake they are meant to, and one the owner did not mark
+  (game 3, turn 2: Mind Control on a face-down Dupe Frog, given back unused). One known false count: turning a
+  Continuous Trap face-up at the battle command counts as a card activated with no attack after it (game 4, Royal
+  Oppression).
 - **Tournament players' moves** in the cleanly followed games of the [loader](edison-position-loader.md): the
   share of decisions where the networks' move is the player's must not fall.
 - **The owner's new games.**
