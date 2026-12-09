@@ -71,7 +71,7 @@ collect for it, which is little.
 | The estimate is trained on who won those games | **No.** Held fixed for seven rounds |
 | The search looks ahead with the network's estimate, building a tree | Partly: playouts by the network's choices to a depth, then the estimate; no tree |
 | Every card of the position is in view | **No.** Hands, set cards and Deck orders are hidden; the search deals them at random from what is known |
-| About 4.9 million games, a network of millions of weights | 1,680 search games a round; about 208,000 weights |
+| About 4.9 million games, a network of millions of weights | 1,680 search games a round; 326,424 weights |
 | The opponent is always the latest self | The same, and **this is the part that fails here** |
 
 In Go the search finds the punishment for a bad move, so playing oneself is enough. Here the search plays the
