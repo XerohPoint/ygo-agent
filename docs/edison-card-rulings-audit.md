@@ -1,12 +1,12 @@
 # Card rulings audit: every card the networks know
 
-**Status: measured December 9, 2026, at the owner's request. The engine differs from the Edison rulings in 29
-ways: 27 seen in a duel (one with its cause not isolated) and two more by the owner's rulings on what was
-seen. One reported at first, the Gladiator Beast tag-out under Skill Drain, was the test's mistake and is not a
-difference. The owner said to fix them. Group B's eight script fixes are reviewed and merged on the local
-branch (December 9); group A's fourteen are written and reviewed and are having the review's follow-ups done;
-three need the core and are recorded as known failures D13 to D15 for the owner's decision. No binary in use
-has been rebuilt with the fixes yet.**
+**Status: measured December 9, 2026, at the owner's request. The engine differed from the Edison rulings in 29
+ways: 27 seen in a duel and two more by the owner's rulings on what was seen. One reported at first, the
+Gladiator Beast tag-out under Skill Drain, was the test's mistake and is not a difference. The owner said to
+fix them. 22 script fixes covering 26 of the 29 are written, reviewed independently and merged on the local
+branch (December 9): the merged engine passes the certification (619 of 619) and 221 ruling cases, with 13
+recorded failures, three of them new. Those three need the core and wait for the owner's decision (D13 to
+D15). The binaries in use (the board, the matcher, the search) are not rebuilt yet, and nothing is pushed.**
 
 ## What was checked
 
@@ -119,7 +119,31 @@ Transporter, Gren Maju Da Eiza, Protector of the Sanctuary).
 Every fix is a card override under rule 1 in `historical_scripts.h` with a conformance test of the ruling that
 fails on the unfixed engine and passes after; the certification (619 fixtures) passes before and after, and
 every earlier conformance case is unchanged. Each group was written by one helper and read by another against
-the rulings.
+the rulings. With both groups merged: certification 619 PASS, 0 FAIL, the replay identical;
+conformance 141 tests, 234 rule cases, 221 pass and 13 recorded failures (the ten of before and D13 to D15), no
+control or setup failure.
+
+**Group A, merged on the local branch** (tests 500 to 514): Royal Oppression (a Set copy can be flipped and
+used against a Special Summon that starts no chain, 800 paid; not against a Normal or Flip Summon, not in the
+Damage Step, not twice in one window); Future Fusion (Oppression answers the activation and not the Standby
+Phase Summon; under Koa'ki Meiru Drago no LIGHT or DARK Fusion Monster can be named; no destruction when it left
+the field negated, which was the Overdragon and Cyber Phoenix case); Deck Devastation Virus ("?" ATK is 0 in the
+hand); Dimensional Prison (the attacker is banished though the attack was stopped in the chain; not after a
+control change, a flip face-down or Negate Attack); Shrink (below); Stratos (the number destroyed is chosen at
+resolution, none allowed, and Stardust Dragon cannot answer); Armory Arm (ATK on the field); Ancient Fairy
+Dragon (once per turn for each copy on the field, a new card after leaving the field or being flipped
+face-down); Flip Flop Frog (its owner's monsters too); Charge of the Light Brigade (four cards needed); Mega
+Hamster (mandatory, the Summon chosen at resolution); Soul Exchange (the target can be Tributed after being
+flipped face-down; Icarus Attack still cannot take it); Super Rejuvenation (a Tributed Dragon counts for the
+player who Tributed it); Ultimate Offering (can be chained to itself; once in the chain where it was flipped).
+
+*Shrink.* Chimeratech Fortress Dragon and Chimeratech Overdragon go to 0 and stay there until the End Phase; a
+second Shrink does not halve again; Tragoedia keeps its gain, because its printed ATK is "?" and Shrink does
+not make it 0 (the owner). Gladiator Beast Laquari at 2100 was found by the review: the unfixed engine gave
+1050, then 1800 after the End Phase and 1800 on every later Summon by a Gladiator Beast, because Shrink's effect
+removed Laquari's own for the rest of the duel. Now it is 1050, then 2100 again. The 1050 is half the original
+ATK as the Shrink ruling says; the Edison card text says half the printed ATK, which would be 900, and the
+owner is asked which.
 
 **Group B, merged on the local branch** (tests 550 to 561): Darius (the revived monster is negated only while
 Darius is face-up on the field and linked; the exception for Darius banished by Bottomless Trap Hole as the
@@ -141,8 +165,12 @@ package and is the owner's decision.
 
 **What the networks will meet that they were not trained on.** Secutor asks which of two Gladiator Beasts to
 Summon when one zone is free; Samnite's search is offered after a Forbidden Chalice has worn off; Laquari is
-2100 in more positions; Infernal Prodigy draws from the banished pile. Group A adds a Royal Oppression option
-in the Summon window and yes-or-no questions when Stratos's and Hamster's effects resolve.
+2100 in more positions; Infernal Prodigy draws from the banished pile. From group A: a Royal Oppression option
+in the Special Summon window, and Oppression offered against Future Fusion's activation and on every Hamster
+flip; a yes-or-no question when Stratos's destroy effect resolves and when Hamster's resolves, Hamster's old
+question gone; Ancient Fairy Dragon's effects offered again after a new Summon; Flip Flop Frog offered whenever
+it flips, with its owner's monsters in the list; a face-down Soul Exchange target in Tribute lists; Ultimate
+Offering as a repeated chain option.
 
 ## What a fix involves
 

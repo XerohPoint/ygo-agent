@@ -93,9 +93,14 @@ Edison expert.
   **Card rulings audit (December 9, at the owner's request):** [edison-card-rulings-audit.md](edison-card-rulings-audit.md).
   All 222 cards the networks know were read against edisonformat.net's Edison rulings and the suspected points
   played out in the engine: 29 differences with the owner's five rulings (a thirtieth, the Gladiator Beast
-  tag-out under Skill Drain, was the audit test's mistake). The owner said to fix them: two
-  fixers work in worktrees `rulings-fix-a` and `rulings-fix-b` (script overrides in `historical_scripts.h`,
-  conformance tests 500 to 599; no core change without a separate decision). Nothing merged yet.
+  tag-out under Skill Drain, was the audit test's mistake). The owner said to fix them: 22
+  script overrides in `historical_scripts.h` (conformance tests 500 to 561) are reviewed and merged on the local
+  branch; the merged engine passes the certification, 619 of 619, built in worktree `rulings-fix-b`. Three need
+  the core and are known failures D13 to D15, the owner's decision. Still to do: rebuild every binary in use
+  (position binary, board, search), then rerun the matcher's batch and the players' rows on the fixed engine; the
+  board server needs a restart to play with the fixes, the owner's call. Open with the owner: Shrink on a 2100
+  Laquari (1050 now).
+  The stage 0 row writer of the players design is built and reviewed (`tools/edison/players/`).
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move
