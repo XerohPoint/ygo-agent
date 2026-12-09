@@ -82,6 +82,20 @@ new trainer beside them that reads their rows and adds the player rows.
 The twin is what makes the reading mean anything: both copies get the same extra training, so a difference is
 the player rows'.
 
+**Settled before any training, from the row writer's review (December 9).**
+
+- *Copies of one card.* Where the player's option is one of several copies of a card in one place, which copy
+  the script took is arbitrary. The target at a player row is the group of such options, with the moved weight
+  shared among them, and a pupil's move counts as the player's when it is any option of the group.
+- *Prompts let pass.* 41% of rows are prompts the player let pass. Dueling Book never showed the player such a
+  prompt; the row says only that the player did nothing there. They are kept as rows at the same weight,
+  because answering where a player would not is the commonest difference of all, and reading A stays on the
+  player's own moves so that they cannot carry it.
+- *Several cards chosen at once.* Twelve rows choose more than one card and the order of the picks is the
+  matcher's, not the player's. They are not rows.
+- *Unknown cards.* 38% of rows show a card the networks read as the unknown row. They are kept, as said under
+  the risks.
+
 **Settings.** Four are tried: *s* of 0.5 and 1.0, *w* of 1 and 4. The one with the highest share of the
 player's own moves on the validation part, averaged over the three networks, is kept. If none beats the twin
 there by two points, stage 1 ends as "Not learned" and the exam part is not read.
