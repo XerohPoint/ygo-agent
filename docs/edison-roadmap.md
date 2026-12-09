@@ -191,7 +191,10 @@ fixed. From one game of Frog Monarch against Vayu Turbo the owner graded the ten
 differ from the player: all ten are the networks' mistakes, half of them one move, and most of them haste. Over
 all 88 clean games the networks' move is the player's in 45% of the player's own moves (28% by chance); where the
 player ends the turn or goes to battle the networks would go on three times in four. One more round of labels or
-116 more known cards does not move that by a point.
+116 more known cards does not move that by a point. A search of 512 playouts over every option values the
+players' stop and the networks' next move the same (+0.19 points, −0.48 to +0.88), so search labels will not
+teach stopping and win rate between these networks does not see it; it has to be learned from the players' games
+or judged by the owner.
 
 **Wider pilot, December 8, 2026 (development).** [Report](edison-wide-pilot.md). 116 more cards made known to the
 networks. One round of search labels did not show that knowing them helps (50.05% against a twin that reads them

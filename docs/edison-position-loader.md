@@ -6,7 +6,8 @@ first games with both lists published, 88 (18%). Both were reviewed independentl
 owner graded the ten positions of one game where the networks differ from the player: all ten are the networks'
 mistakes. Over all 88 games the networks' move is the player's in 45% of the player's own moves (28% by chance):
 they agree where the player acts and not where the player stops. Knowing 116 more cards moves that by a tenth of a
-point.**
+point, and a search of 512 playouts over every option does not prefer the players' stop either (+0.19 points,
+−0.48 to +0.88): search labels will not teach it.**
 
 Until now the network and the search could be asked about a position only if it came from one of our own seeded
 games. This closes the gap the [handoff](fable-5.2-handoff-2026-11-12.md) lists as "real external positions": a
@@ -554,6 +555,61 @@ Known limits, before the run: the estimate is the mean result of playouts by the
 what a tournament player would; the search knows the opponent's list; an estimate from about a hundred playouts an
 option has an error of several points, so only the mean over many decisions is read; the players' move is not
 proven right.
+
+### Result of the larger search (December 8)
+
+All 88 games were read, none left out: 2,925 main-phase decisions, 4.37 million playouts, 1,632 deals refused.
+Every option was searched, with 1,536 playouts a decision over the three networks (about 360 an option where the
+player leaves, 240 where the player goes on, more than the hundred the limits above assumed).
+
+| | Decisions | Networks | Search, 512 over every option |
+| --- | ---: | ---: | ---: |
+| Move is the player's, all main-phase decisions | 2,925 | 37.7% (35.2 to 40.3) | 39.4% (37.2 to 41.7) |
+| Would leave the Main Phase, where the player leaves | 1,073 | 283 (26.4%) | 435 (40.5%) |
+| Would leave the Main Phase, where the player goes on | 1,852 | 112 (6.0%) | 245 (13.2%) |
+
+| Where the networks' move is not the player's and both were searched | Decisions | Player's move less the networks', points of winning chance | Player's move has the higher estimate |
+| --- | ---: | ---: | ---: |
+| The player leaves the Main Phase | 772 in 83 games | +0.19 (−0.48 to +0.88) | 49.1% (44.9 to 53.3) |
+| The player goes on | 1,016 in 88 games | +0.60 (+0.12 to +1.06) | 53.7% (50.8 to 56.4) |
+
+**Reading, by the rule above: not shown.** Where the player leaves, the range holds zero. A search of 512
+playouts over every option values the players' stopping move and the networks' next move the same, to within a
+point of winning chance either way, and picks the players' side in half of those decisions.
+
+What follows from it:
+
+- **Search labels of this kind will not teach the networks to stop, and will not teach against it.** The search
+  leaves the Main Phase more often than the networks do, but it does so where the player goes on as well as where
+  the player leaves (13.2% against 6.0%), and over all main-phase decisions its move is the player's no more often
+  than the networks' move is.
+- **The games these networks play among themselves do not show the habit as a mistake.** The owner graded ten of
+  ten such disagreements as the networks' mistakes. By the playouts, a stop and one more move come to the same
+  result on average. Two explanations fit and this run does not separate them: each such decision is worth less
+  than a point against these networks, or the networks as opponents do not punish what a tournament player would.
+  Either way, win rate between these networks is a poor measure of this habit.
+
+Looked at after the run, not readings (six splits of the first row were made, so one may stand apart by chance):
+
+| The player leaves; split | Decisions | Player's move less the networks', points |
+| --- | ---: | ---: |
+| The player ends the turn | 376 | +0.93 (+0.14 to +1.75) |
+| The player goes to the Battle Phase | 396 | −0.51 (−1.46 to +0.56) |
+| The networks would Special Summon | 141 | +2.09 (+0.85 to +3.45) |
+| The networks would Activate | 281 | +0.36 (−0.85 to +1.69) |
+| The networks would Set | 169 | −0.54 (−1.55 to +0.60) |
+| The networks would Normal Summon | 139 | −0.46 (−1.62 to +0.86) |
+
+The one lead is the Special Summon: where the player stops and the networks would Special Summon, the search
+sides with the player by two points. That is the kind of move the owner named (Swap Frog from the hand with no
+use for it). It was found by looking, on the same games, and needs its own test before it is relied on.
+
+The differences between two options at one decision are small against the noise: the mean size of the difference
+is 4.5 points where the player leaves, and playout noise alone would give about 3 if the options' playouts
+were independent. In 18 decisions where the player leaves and 16 where the player goes on, one of the two moves
+had no estimate and the decision is left out of the second table.
+
+Totals: `tests/edison/reports/position-2026-12-08/agree-round7-main-b512.json`.
 
 Human logs and decklists are kept outside the repository, with the players named A and B.
 

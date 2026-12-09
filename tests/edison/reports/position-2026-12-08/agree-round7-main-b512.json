@@ -1,0 +1,1308 @@
+{
+ "games": 88,
+ "decisions": 13044,
+ "excluded": {
+  "kind select_place": 1907,
+  "evidence none (the log does not establish the choice)": 1901,
+  "one merged option (copies of one card)": 98,
+  "kind select_position": 520,
+  "kind select_yesno": 40,
+  "a kind this run does not read": 5521,
+  "kind select_sum": 7,
+  "kind select_unselect_card": 88,
+  "kind select_option": 11,
+  "kind announce_number": 18,
+  "confirms the activation chosen just before": 8
+ },
+ "all": {
+  "candidates": 2925,
+  "games": 88,
+  "networks_top_is_the_players": {
+   "share": 0.3770940170940171,
+   "range": [
+    0.3522074581401708,
+    0.40347999614383495
+   ]
+  },
+  "search_top_is_the_players": {
+   "share": 0.39418803418803416,
+   "range": [
+    0.3715364908567261,
+    0.41677264804721464
+   ]
+  },
+  "probability_of_the_players_option": {
+   "share": 0.31255022933530746,
+   "range": [
+    0.29886312205817334,
+    0.32667198668187397
+   ]
+  },
+  "choosing_at_random": {
+   "share": 0.23532138767885366,
+   "range": [
+    0.22478617899506706,
+    0.24542752739309873
+   ]
+  }
+ },
+ "by_part": {
+  "prompts the player let pass": {
+   "candidates": 0
+  },
+  "prompts the player answered by acting": {
+   "candidates": 0
+  },
+  "the player's other moves": {
+   "candidates": 2925,
+   "games": 88,
+   "networks_top_is_the_players": {
+    "share": 0.3770940170940171,
+    "range": [
+     0.35098878709821557,
+     0.40705559975249717
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.39418803418803416,
+    "range": [
+     0.3711321865381995,
+     0.4177479986179799
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.31255022933530746,
+    "range": [
+     0.2988146660557417,
+     0.3259541508341154
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.23532138767885366,
+    "range": [
+     0.22547452202497062,
+     0.2449688094929269
+    ]
+   }
+  }
+ },
+ "by_what_the_player_did": {
+  "Activate": {
+   "candidates": 618,
+   "games": 85,
+   "networks_top_is_the_players": {
+    "share": 0.4482200647249191,
+    "range": [
+     0.397326107654953,
+     0.4992511520737326
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3932038834951456,
+    "range": [
+     0.3453544124704208,
+     0.4396932031615587
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.328818947249356,
+    "range": [
+     0.30679990808238705,
+     0.35184768024175783
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.1931771219927988,
+    "range": [
+     0.18193459917341565,
+     0.20634816510809956
+    ]
+   }
+  },
+  "End turn": {
+   "candidates": 560,
+   "games": 87,
+   "networks_top_is_the_players": {
+    "share": 0.31607142857142856,
+    "range": [
+     0.2634561258278146,
+     0.37319696529693624
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.49464285714285716,
+    "range": [
+     0.44308925291529627,
+     0.5451201849294046
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.33074096950746074,
+    "range": [
+     0.30298847471707613,
+     0.359718169850895
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.30993435631828486,
+    "range": [
+     0.29336456168420827,
+     0.32783678291598806
+    ]
+   }
+  },
+  "Set": {
+   "candidates": 531,
+   "games": 85,
+   "networks_top_is_the_players": {
+    "share": 0.3032015065913371,
+    "range": [
+     0.26785362767154103,
+     0.34146886862428555
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3220338983050847,
+    "range": [
+     0.28091518134586224,
+     0.364286039552433
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.2696240049236567,
+    "range": [
+     0.2543305361412061,
+     0.28569469261606756
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.26489075634555853,
+    "range": [
+     0.2511834686484249,
+     0.27875990748171536
+    ]
+   }
+  },
+  "Go to Battle Phase": {
+   "candidates": 513,
+   "games": 87,
+   "networks_top_is_the_players": {
+    "share": 0.20662768031189083,
+    "range": [
+     0.16871423754444762,
+     0.2476007677543186
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3079922027290448,
+    "range": [
+     0.2612915473691974,
+     0.3562831497348021
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.2627574278706726,
+    "range": [
+     0.24098463635696266,
+     0.2857477245876829
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.2789103305185175,
+    "range": [
+     0.2630045484658143,
+     0.29448820022556776
+    ]
+   }
+  },
+  "Normal Summon": {
+   "candidates": 401,
+   "games": 86,
+   "networks_top_is_the_players": {
+    "share": 0.5386533665835411,
+    "range": [
+     0.49274728260869566,
+     0.5858585858585859
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.42643391521197005,
+    "range": [
+     0.3740447891145443,
+     0.4801017787588433
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.31460538551272943,
+    "range": [
+     0.29795731500954853,
+     0.3316775231728121
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.1376911741624958,
+    "range": [
+     0.131727034478761,
+     0.14413670301962156
+    ]
+   }
+  },
+  "Special Summon": {
+   "candidates": 148,
+   "games": 71,
+   "networks_top_is_the_players": {
+    "share": 0.7162162162162162,
+    "range": [
+     0.632904934125549,
+     0.8
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.5,
+    "range": [
+     0.4266666666666667,
+     0.5725394402035622
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.5371523668096397,
+    "range": [
+     0.48230407266507924,
+     0.5937935852318116
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.21799598674598666,
+    "range": [
+     0.19771031781507628,
+     0.23824883845993108
+    ]
+   }
+  },
+  "Set monster": {
+   "candidates": 110,
+   "games": 63,
+   "networks_top_is_the_players": {
+    "share": 0.43636363636363634,
+    "range": [
+     0.33653846153846156,
+     0.5413298797848779
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.42727272727272725,
+    "range": [
+     0.3303506414701803,
+     0.5272727272727272
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.2948695357904541,
+    "range": [
+     0.2557810362659984,
+     0.33433342604604743
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.1548051948051948,
+    "range": [
+     0.14003473488012957,
+     0.17052817256119138
+    ]
+   }
+  },
+  "Change position": {
+   "candidates": 44,
+   "games": 31,
+   "networks_top_is_the_players": {
+    "share": 0.2727272727272727,
+    "range": [
+     0.13953488372093023,
+     0.40476190476190477
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.2727272727272727,
+    "range": [
+     0.14285714285714285,
+     0.4117966751918157
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.22110233077265037,
+    "range": [
+     0.17605805654905218,
+     0.26706570785816774
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.16191428520973974,
+    "range": [
+     0.1275677011150531,
+     0.20809254886870376
+    ]
+   }
+  }
+ },
+ "where_they_differ": [
+  {
+   "kind": "select_idlecmd",
+   "the_player": "End turn",
+   "the_networks_top": "Activate",
+   "decisions": 145
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Go to Battle Phase",
+   "the_networks_top": "Activate",
+   "decisions": 142
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Set",
+   "the_networks_top": "Activate",
+   "decisions": 110
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Go to Battle Phase",
+   "the_networks_top": "Set",
+   "decisions": 107
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Activate",
+   "the_networks_top": "Normal Summon",
+   "decisions": 104
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Activate",
+   "the_networks_top": "Activate",
+   "decisions": 102
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Normal Summon",
+   "the_networks_top": "Normal Summon",
+   "decisions": 91
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "End turn",
+   "the_networks_top": "Normal Summon",
+   "decisions": 80
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Set",
+   "the_networks_top": "Normal Summon",
+   "decisions": 80
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "End turn",
+   "the_networks_top": "Special Summon",
+   "decisions": 74
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Go to Battle Phase",
+   "the_networks_top": "Special Summon",
+   "decisions": 69
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Go to Battle Phase",
+   "the_networks_top": "Normal Summon",
+   "decisions": 66
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "End turn",
+   "the_networks_top": "Set",
+   "decisions": 65
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Set",
+   "the_networks_top": "Set",
+   "decisions": 64
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Set",
+   "the_networks_top": "End turn",
+   "decisions": 58
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Set monster",
+   "the_networks_top": "Normal Summon",
+   "decisions": 43
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Activate",
+   "the_networks_top": "Set",
+   "decisions": 39
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Normal Summon",
+   "the_networks_top": "Activate",
+   "decisions": 39
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Activate",
+   "the_networks_top": "Special Summon",
+   "decisions": 38
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Normal Summon",
+   "the_networks_top": "Set monster",
+   "decisions": 30
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Special Summon",
+   "the_networks_top": "Special Summon",
+   "decisions": 29
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Activate",
+   "the_networks_top": "Set monster",
+   "decisions": 27
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Set",
+   "the_networks_top": "Special Summon",
+   "decisions": 27
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Set",
+   "the_networks_top": "Go to Battle Phase",
+   "decisions": 21
+  },
+  {
+   "kind": "select_idlecmd",
+   "the_player": "Activate",
+   "the_networks_top": "End turn",
+   "decisions": 18
+  }
+ ],
+ "main_phase_stop_or_go_on": {
+  "the player goes on, the networks would go on": 1740,
+  "the player leaves the Main Phase, the networks would go on": 790,
+  "the player goes on, the networks would leave": 112,
+  "the player leaves the Main Phase, the networks would leave": 283
+ },
+ "main_phase_stop_or_go_on_by_the_search": {
+  "the player goes on, the search would go on": 1607,
+  "the player leaves the Main Phase, the search would go on": 638,
+  "the player leaves the Main Phase, the search would leave": 435,
+  "the player goes on, the search would leave": 245
+ },
+ "main_phase_the_searchs_judgment": {
+  "the player leaves the Main Phase": {
+   "decisions": 772,
+   "games": 83,
+   "one_of_the_two_not_searched": 18,
+   "players_move_less_networks_top": {
+    "mean": 0.0019082604227000427,
+    "range": [
+     -0.004817541760548554,
+     0.00883034440759899
+    ]
+   },
+   "players_move_has_the_higher_estimate": {
+    "share": 0.49093264248704666,
+    "range": [
+     0.44860753249767876,
+     0.532903293276544
+    ]
+   }
+  },
+  "the player goes on": {
+   "decisions": 1016,
+   "games": 88,
+   "one_of_the_two_not_searched": 16,
+   "players_move_less_networks_top": {
+    "mean": 0.005977269478901493,
+    "range": [
+     0.0012095569593690016,
+     0.010587791764450398
+    ]
+   },
+   "players_move_has_the_higher_estimate": {
+    "share": 0.5374015748031497,
+    "range": [
+     0.5084426184531812,
+     0.5644867350015074
+    ]
+   }
+  }
+ },
+ "by_kind": {
+  "select_idlecmd": {
+   "candidates": 2925,
+   "games": 88,
+   "networks_top_is_the_players": {
+    "share": 0.3770940170940171,
+    "range": [
+     0.34912234286438476,
+     0.402892296046358
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.39418803418803416,
+    "range": [
+     0.3706890194943763,
+     0.41701814544091376
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.31255022933530746,
+    "range": [
+     0.29789217795765294,
+     0.3257380592923519
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.23532138767885366,
+    "range": [
+     0.22542330362786492,
+     0.24477379809169023
+    ]
+   }
+  },
+  "select_battlecmd": {
+   "candidates": 0
+  },
+  "select_chain": {
+   "candidates": 0
+  },
+  "select_effectyn": {
+   "candidates": 0
+  },
+  "select_card": {
+   "candidates": 0
+  },
+  "select_tribute": {
+   "candidates": 0
+  }
+ },
+ "by_whether_a_card_the_networks_do_not_know_is_involved": {
+  "False": {
+   "candidates": 2689,
+   "games": 88,
+   "networks_top_is_the_players": {
+    "share": 0.3815544812197843,
+    "range": [
+     0.35508687320607,
+     0.40931308634123076
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.39977686872443285,
+    "range": [
+     0.37530618816228556,
+     0.4245339937097675
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.31822036610595456,
+    "range": [
+     0.3030978663093747,
+     0.3329336602723799
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.24053299253023616,
+    "range": [
+     0.23062034854824087,
+     0.2513536208730147
+    ]
+   }
+  },
+  "True": {
+   "candidates": 236,
+   "games": 34,
+   "networks_top_is_the_players": {
+    "share": 0.326271186440678,
+    "range": [
+     0.24347596043248218,
+     0.4021064301552106
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3305084745762712,
+    "range": [
+     0.25364423366455885,
+     0.4059895833333333
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.24794430655450225,
+    "range": [
+     0.214983513757418,
+     0.27630416032476357
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.1759400086730596,
+    "range": [
+     0.15498144737413794,
+     0.19429792990679687
+    ]
+   }
+  }
+ },
+ "by_whether_a_list_holds_a_card_the_networks_do_not_know": {
+  "neither list holds one": {
+   "candidates": 1043,
+   "games": 25,
+   "networks_top_is_the_players": {
+    "share": 0.3374880153403643,
+    "range": [
+     0.3005894315530205,
+     0.37607388316151197
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3604985618408437,
+    "range": [
+     0.32384336549777337,
+     0.39632885264570705
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.2979698273420034,
+    "range": [
+     0.27528846104528243,
+     0.31974363897155744
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.23314020231142785,
+    "range": [
+     0.21784582243855494,
+     0.24872457884734547
+    ]
+   }
+  },
+  "only the opponent's list holds one": {
+   "candidates": 759,
+   "games": 50,
+   "networks_top_is_the_players": {
+    "share": 0.380764163372859,
+    "range": [
+     0.33290007227681245,
+     0.4328799003033406
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.4137022397891963,
+    "range": [
+     0.367943481984059,
+     0.46353588399147955
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.31687514192812366,
+    "range": [
+     0.29373293135500367,
+     0.34209456229978963
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.23417692686467384,
+    "range": [
+     0.21782277161888494,
+     0.25045475056480987
+    ]
+   }
+  },
+  "the player's own list holds one": {
+   "candidates": 1123,
+   "games": 63,
+   "networks_top_is_the_players": {
+    "share": 0.41139804096170973,
+    "range": [
+     0.36815021451151586,
+     0.4520331301139098
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.41228851291184326,
+    "range": [
+     0.3747729872729873,
+     0.4455654411244291
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.323168885275707,
+    "range": [
+     0.3028348913122868,
+     0.343082494678827
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.23812069497732907,
+    "range": [
+     0.2226849301623457,
+     0.25391926526767683
+    ]
+   }
+  }
+ },
+ "by_evidence": {
+  "line": {
+   "candidates": 2542,
+   "games": 88,
+   "networks_top_is_the_players": {
+    "share": 0.37490165224232885,
+    "range": [
+     0.3495211954303397,
+     0.3993842448202033
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3945712037765539,
+    "range": [
+     0.3716521786342119,
+     0.41694232148304866
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.30808276983727345,
+    "range": [
+     0.2947675098808185,
+     0.3211570302433628
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.23247348747938829,
+    "range": [
+     0.22254351654878857,
+     0.24181200214368298
+    ]
+   }
+  },
+  "result": {
+   "candidates": 206,
+   "games": 79,
+   "networks_top_is_the_players": {
+    "share": 0.49029126213592233,
+    "range": [
+     0.42210824766031996,
+     0.5594153572965992
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.4223300970873786,
+    "range": [
+     0.3539151154340656,
+     0.49505858842765005
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.40097478935064934,
+    "range": [
+     0.35846005732085956,
+     0.4448355371602769
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.2510337828298994,
+    "range": [
+     0.2282240156620253,
+     0.27424857918888207
+    ]
+   }
+  },
+  "only_follows": {
+   "candidates": 177,
+   "games": 63,
+   "networks_top_is_the_players": {
+    "share": 0.2768361581920904,
+    "range": [
+     0.18816387453216896,
+     0.37501893939393927
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3559322033898305,
+    "range": [
+     0.2727272727272727,
+     0.441180578376602
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.2737978151027752,
+    "range": [
+     0.23278994082134194,
+     0.31979614584245986
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.2579349973168518,
+    "range": [
+     0.23547798916398519,
+     0.2816630147617613
+    ]
+   }
+  }
+ },
+ "by_number_of_options": {
+  "2": {
+   "candidates": 379,
+   "games": 78,
+   "networks_top_is_the_players": {
+    "share": 0.5646437994722955,
+    "range": [
+     0.5024854692881745,
+     0.6312962064697419
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.6569920844327177,
+    "range": [
+     0.6062016344832575,
+     0.7110497324519988
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.5400493008984557,
+    "range": [
+     0.5090138673951695,
+     0.5729856102945052
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.5,
+    "range": [
+     0.5,
+     0.5
+    ]
+   }
+  },
+  "3 or 4": {
+   "candidates": 885,
+   "games": 84,
+   "networks_top_is_the_players": {
+    "share": 0.4327683615819209,
+    "range": [
+     0.39218006169080466,
+     0.47102136228743696
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.4429378531073446,
+    "range": [
+     0.4135215756783262,
+     0.4730252646619471
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.3719059804732607,
+    "range": [
+     0.35602145487284187,
+     0.38806569779655914
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.29227871939736344,
+    "range": [
+     0.2896580812810407,
+     0.2948165127294404
+    ]
+   }
+  },
+  "5 or more": {
+   "candidates": 1661,
+   "games": 88,
+   "networks_top_is_the_players": {
+    "share": 0.304635761589404,
+    "range": [
+     0.2760076671963944,
+     0.3355357808035916
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3082480433473811,
+    "range": [
+     0.2839798333932638,
+     0.334577952835342
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.22901501688526443,
+    "range": [
+     0.2181582478640999,
+     0.24020157050295102
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.14458060944851328,
+    "range": [
+     0.14124913811316275,
+     0.1477670594613607
+    ]
+   }
+  }
+ },
+ "by_deck_type_of_the_player": {
+  "Blackwing": {
+   "candidates": 862,
+   "games": 41,
+   "networks_top_is_the_players": {
+    "share": 0.3109048723897912,
+    "range": [
+     0.2769196428571429,
+     0.34621228371228363
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.37122969837587005,
+    "range": [
+     0.33656957837883394,
+     0.40476704720765194
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.289654035941587,
+    "range": [
+     0.2667671258822941,
+     0.3117736411186935
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.2361492754474193,
+    "range": [
+     0.21838127255362905,
+     0.2545346091578947
+    ]
+   }
+  },
+  "Vayu Turbo": {
+   "candidates": 714,
+   "games": 36,
+   "networks_top_is_the_players": {
+    "share": 0.3739495798319328,
+    "range": [
+     0.3302247818126556,
+     0.4188795761199246
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.38095238095238093,
+    "range": [
+     0.32939365431056716,
+     0.43706650107519457
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.31304032355546463,
+    "range": [
+     0.28742465532351885,
+     0.34055748650840745
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.22720395461992096,
+    "range": [
+     0.21074368863898282,
+     0.24555999772132242
+    ]
+   }
+  },
+  "Gladiator Beast": {
+   "candidates": 298,
+   "games": 21,
+   "networks_top_is_the_players": {
+    "share": 0.5134228187919463,
+    "range": [
+     0.4554712032949529,
+     0.5714285714285714
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.40604026845637586,
+    "range": [
+     0.3488372093023256,
+     0.4600793347981107
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.3665062184103326,
+    "range": [
+     0.3352164574884422,
+     0.395223662853926
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.25491903696601675,
+    "range": [
+     0.2357852124851137,
+     0.2739321032029743
+    ]
+   }
+  },
+  "Hero Frog": {
+   "candidates": 262,
+   "games": 13,
+   "networks_top_is_the_players": {
+    "share": 0.3320610687022901,
+    "range": [
+     0.2794600415923945,
+     0.4008810572687225
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.40458015267175573,
+    "range": [
+     0.3543602380509578,
+     0.4583522727272726
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.30665801117161606,
+    "range": [
+     0.2870334803086002,
+     0.3340614753336941
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.23934448185402385,
+    "range": [
+     0.2171779694584173,
+     0.2656024810084039
+    ]
+   }
+  },
+  "Frog Monarch": {
+   "candidates": 138,
+   "games": 8,
+   "networks_top_is_the_players": {
+    "share": 0.3115942028985507,
+    "range": [
+     0.21710398816809467,
+     0.43802765416401773
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.4492753623188406,
+    "range": [
+     0.37396250455041863,
+     0.5474010246856077
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.29819240129277585,
+    "range": [
+     0.2564757541944137,
+     0.3508277316984479
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.256483371700763,
+    "range": [
+     0.22617214754437695,
+     0.2958576658727867
+    ]
+   }
+  },
+  "Gigavise": {
+   "candidates": 89,
+   "games": 5,
+   "networks_top_is_the_players": {
+    "share": 0.5393258426966292,
+    "range": [
+     0.3655913978494624,
+     0.7368869617224878
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.3595505617977528,
+    "range": [
+     0.28846153846153844,
+     0.4594594594594595
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.34786519002822464,
+    "range": [
+     0.27826853974242577,
+     0.42566764306779287
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.20730377612400086,
+    "range": [
+     0.18770673770673774,
+     0.23484555984555983
+    ]
+   }
+  },
+  "Machina Control": {
+   "candidates": 68,
+   "games": 4,
+   "networks_top_is_the_players": {
+    "share": 0.5147058823529411,
+    "range": null
+   },
+   "search_top_is_the_players": {
+    "share": 0.4411764705882353,
+    "range": null
+   },
+   "probability_of_the_players_option": {
+    "share": 0.37816214206635146,
+    "range": null
+   },
+   "choosing_at_random": {
+    "share": 0.2733543417366947,
+    "range": null
+   }
+  },
+  "Lightsworn": {
+   "candidates": 59,
+   "games": 7,
+   "networks_top_is_the_players": {
+    "share": 0.5254237288135594,
+    "range": [
+     0.359974358974359,
+     0.6744500314267754
+    ]
+   },
+   "search_top_is_the_players": {
+    "share": 0.5423728813559322,
+    "range": [
+     0.36483415233415234,
+     0.6875256147540982
+    ]
+   },
+   "probability_of_the_players_option": {
+    "share": 0.36654077984043576,
+    "range": [
+     0.2983395033335276,
+     0.4660971883728108
+    ]
+   },
+   "choosing_at_random": {
+    "share": 0.24747291315087927,
+    "range": [
+     0.1940744176458462,
+     0.3042857142857143
+    ]
+   }
+  },
+  "Dragon Turbo": {
+   "candidates": 57,
+   "games": 3,
+   "networks_top_is_the_players": {
+    "share": 0.42105263157894735,
+    "range": null
+   },
+   "search_top_is_the_players": {
+    "share": 0.43859649122807015,
+    "range": null
+   },
+   "probability_of_the_players_option": {
+    "share": 0.2852952132282221,
+    "range": null
+   },
+   "choosing_at_random": {
+    "share": 0.18838783049309366,
+    "range": null
+   }
+  },
+  "Diva Hero Beat": {
+   "candidates": 53,
+   "games": 2,
+   "networks_top_is_the_players": {
+    "share": 0.4339622641509434,
+    "range": null
+   },
+   "search_top_is_the_players": {
+    "share": 0.37735849056603776,
+    "range": null
+   },
+   "probability_of_the_players_option": {
+    "share": 0.3354455747791438,
+    "range": null
+   },
+   "choosing_at_random": {
+    "share": 0.24743935309973045,
+    "range": null
+   }
+  }
+ },
+ "all_three_networks_top_is_the_players": 630,
+ "search_top_is_the_networks_top": 1370,
+ "search_totals": {
+  "rollouts": 4371234,
+  "deals_ok": 999711,
+  "deals_refused": 1632,
+  "worlds_void": 0,
+  "truncated": 0
+ },
+ "special_summon_of_swap_frog_from_the_hand": {
+  "every_main_phase_decision_that_offers_it": {
+   "games": 14,
+   "decisions": 136,
+   "taken": 10,
+   "taken_and_established": 4,
+   "not_taken_and_established": 119,
+   "turns_of_a_player": 47,
+   "turns_in_which_it_was_taken": 10
+  },
+  "candidates": {
+   "games": 14,
+   "offered": 123,
+   "taken_by_the_player": 4,
+   "the_networks_top": 64,
+   "mean_probability_the_networks_give_it": 0.3498920575133145,
+   "when_the_player_took_it": 0.4081328457609278,
+   "when_the_player_did_not": 0.3479343839587728,
+   "taken_by_the_player_share_range": [
+    0.007996850393700787,
+    0.07044768611670006
+   ],
+   "the_networks_top_share_range": [
+    0.4130298913043478,
+    0.6039655528052805
+   ]
+  }
+ },
+ "stamp": "1362bb947c7476cd-b512-d48-c0-idlecmd",
+ "networks": {
+  "names": [
+   "n441702",
+   "n441703",
+   "n441704"
+  ],
+  "params": {
+   "n441702": "1c275598729c16527b6072b72bab499e94d9a991fb6de683a5ce106e5db9e998",
+   "n441703": "2b51d45a7b5b3892bd7dd3f2c15b05727553563d0eb8ecb9e1a9212d9fc97463",
+   "n441704": "f07f71409f381febdbb6cc7734312d29e2828b0fc7117dae684f8224394c0f51"
+  },
+  "source": {
+   "round": 7
+  },
+  "map": "v2"
+ },
+ "search": {
+  "budget": 512,
+  "depth": 48,
+  "max_candidates": 0
+ },
+ "games_followed_cleanly": 88,
+ "games_not_read": 0,
+ "games_left_out_by_cause": {}
+}

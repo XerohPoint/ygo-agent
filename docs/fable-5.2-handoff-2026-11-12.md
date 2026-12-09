@@ -113,10 +113,19 @@ Edison expert.
   unchanged. The gain is small and did not grow after round 1,280 (51.28%), and the networks still score 41%
   piloting an added list against an old one: the rest of the network has not learned those decks. The round-1,920
   snapshots (`snap-1920/kept`) are the wide line's start for its next round of labels.
-- **Next:** read the larger-search look (`agree-g1-v2/round7-main-b512`, designed in the loader doc: does a
-  search of 512 rollouts over every option prefer the players' move where they stop?). Its answer decides how
-  stopping can be taught: by labels from a larger search, or by changing what the search plays out. The wide
-  line's next round of labels is held until then, its taught networks kept (`rows-train/new-170{2,3,4}/snap-1920`).
+- **The larger search does not prefer the players' stop (December 8).** 512 playouts over every option at the
+  2,925 main-phase decisions of the 88 games: where the player leaves the Main Phase and the networks would go
+  on, the search's estimate of the player's move less the networks' is +0.19 points (−0.48 to +0.88), not shown
+  by the rule written beforehand. Search labels will not teach stopping, and win rate between these networks
+  does not see the habit the owner graded as mistakes. One lead found by looking: where the networks would
+  Special Summon and the player stops, the search sides with the player by 2.09 points (0.85 to 3.45). Result in
+  the loader doc; totals in `tests/edison/reports/position-2026-12-08/agree-round7-main-b512.json`.
+- **Next:** stopping has to be learned from the players' games themselves or judged by the owner, not by
+  self-play. Design, before any run, a term fitted to the players' moves in cleanly followed games, read on
+  games held out, with the Special Summon lead as a stated second reading. It needs more followed games: 358 of
+  486 first games stop on the matcher's budget, and games after the first are not tried yet. The wide line's
+  next round of labels no longer waits on this question (labels neither teach nor unteach stopping); its taught
+  networks are kept (`rows-train/new-170{2,3,4}/snap-1920`).
   Harden `review.py` against the four leak cases its second review listed before it is used on other games. The
   owner's grades of the ten disagreements are in `docs/edison-position-loader.md`.
 

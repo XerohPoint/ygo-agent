@@ -495,3 +495,7 @@ from tournament players is not which cards they know: at main-phase decisions wh
 go on three times in four, with the old cards and the new alike. A next round of labels on the wide line would
 teach the new decks slowly and would not touch that. The wide line is therefore held where it is, taught networks
 kept, until the stopping habit has been looked into; that look is designed in the loader's report.
+
+That look is done (December 8): a search of 512 playouts over every option does not prefer the players' stop,
+so labels neither teach stopping nor teach against it. The wide line's next round no longer waits on that
+question; it is a separate choice of where the machine's time goes.
