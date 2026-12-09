@@ -1,0 +1,144 @@
+# Edison play board
+
+**Status: a person can play the networks on a board in the browser, and each game is recorded as a position-loader
+script (December 8, 2026). Built for the owner's games against the networks. Tested on games between the networks;
+no game by a person has been played on it yet.**
+
+Why: the networks go on where tournament players stop, and neither more search nor games between the networks see
+that as a mistake ([loader report](edison-position-loader.md)). A strong player at the table tests it directly, and
+a game played in our own engine is recorded exactly: every decision of both seats, with no log to decode.
+
+## How to play
+
+```bash
+tools/edison/play/build.sh
+```
+
+```bash
+JAX_PLATFORMS=cpu .venv/bin/python tools/edison/play/board.py
+```
+
+Then open `http://localhost:8765` in a browser on the same computer and press New game. Pick your list, the
+networks' list, who goes first, and whether the networks play alone or with a search.
+
+- The legal moves are listed on the right and the cards they belong to are outlined on the board. Click a card or a
+  listed move. Keys 1 to 9 take that move; Space passes a "Respond?" prompt or answers No.
+- Phases: on your turn the phases you can go to are lit in the bar between the two fields, and the same moves are
+  in the list, in gold. The engine offers one step at a time: the Battle Phase from Main Phase 1, then Main Phase 2
+  or the end of the turn. Clicking End, or the E key, ends the turn from anywhere by taking those steps. There is no
+  Battle Phase on the first turn, and with nothing able to attack the engine goes on to Main Phase 2 by itself.
+- The engine asks at every point the rules allow a response, as an automatic simulator does. Dueling Book does not.
+- Point at any card you can see to read it. Graveyards and banished cards open as lists.
+- "Choose zones for me" (on by default) puts a card in the first free zone. A decision with one legal option is
+  made for you.
+- The note box keeps a line with the game at the point it was written: use it to mark a mistake by the networks.
+- Card text comes from the pinned card database, which has current wording; the rules are the March 2010 engine's.
+
+## What the person is shown
+
+The binary's `view SEAT` is the only source, and it names a card only where that seat may know it
+(`edison_play.cpp`, `seen_by`):
+
+- the seat's own cards in its hand, on its field, banished and in its Extra Deck;
+- any card in a Graveyard, a face-up banished card, a face-up card on the field;
+- an opponent's card in the hand or face-down on the field that the true duel's public memory tracks for that seat
+  (`fm_deal.h`): shown by a reveal, or seen going there, and not since mixed with unseen cards. The search's deal
+  pins the same cards for the same seat, so the person and the search are held to one rule;
+- a card of the seat's own Deck only as an option a search offers.
+
+Everything else is a place and a position. The event log is the difference between two such views, so it cannot
+name a card they do not. Card ids are removed before anything is sent to the page. The networks' probabilities,
+their option rows and both Deck orders stay in the server and the record.
+
+**That the networks are asked something is hidden too.** The engine puts a "Respond?" prompt only to a seat that
+holds something to respond with, so knowing the networks were asked is knowing they hold a Trap or a hand effect.
+The binary gives the kind of prompt and the options only to the seat that is asked. The server never gives the
+page the live game: it publishes a snapshot when the person is asked, when the game ends, and after a move of the
+networks that changed something the person can see, and the page reads only the last snapshot. A prompt the
+networks decline leaves nothing in what is published, in the count of decisions the page is given (the person's
+own only) or in when it is published. This was the independent review's main finding against the first version,
+which sent the live view with the pending prompt's kind in it.
+
+With a search this does not hold for time. The search takes a moment on each choice the networks have, so a pause
+before nothing happens can be noticed. Play against the networks alone where that matters.
+
+The page is given the person's Deck cards a search offers by name only, not by their place in the Deck. An error's
+detail stays in the server's log; the page is told only that the game stopped.
+
+Because events are differences between decisions, an action that starts and resolves with no decision in between
+shows as its result (a Spell "goes from the hand to the Graveyard" and its effect is seen on the board), not as an
+activation line. A log taken from the engine's own messages would say more and is not built.
+
+## The networks' seat
+
+`rank` evaluates the acting seat's own observation through each of round 7's three networks, as the loader's rank
+does. The move is the option with the highest mean probability among those the repeat guard allows, the same
+definition as "the networks' move" in the agreement measure. With a search, the first network's search chooses
+(budget 64 or 512, depth 48, four candidates), and the search is told the person's list, as in all of this
+project's search games. The networks alone are told nothing.
+
+## The record
+
+Under `/home/mada/ygo-agent/build/edison-play/games/<start time>/`, outside the repository:
+
+- `game.script`: the two lists, both Deck orders, the start seed and every `play INDEX HEXROW`.
+  `position.py show game.script` replays it, so every loader tool reads these games.
+- `decisions.jsonl`: one line a decision. For the networks: each network's probabilities and the choice. For the
+  person: the words shown, the choice, the seconds taken, and whether the table made it (a forced or zone choice).
+- `notes.jsonl`, `meta.json` (lists, seats, seeds, the networks' and the binary's hashes, the result).
+
+Seeds: start seeds 98200000 to 98299999; search seeds 106000000 to 106999999; Deck orders from a recorded seed.
+
+## How it is built
+
+`edison_play.cpp` includes `edison_position.cpp` whole with its `main` renamed, and adds a loop of its own with
+three ops (`view`, `rank`, `search`) beside the loader's `decks`, `order`, `seed` and `play`. It adds no rule and no
+engine state: the duel is started and stepped by the code the loader's acceptance test covers. The loader's source
+and binary are untouched. `play.py` is the game (deal, the networks' moves, views into words and events, the
+record), `board.py` the server (127.0.0.1 only) and `board.html` the page. One process holds one duel.
+
+## Tests
+
+`tools/edison/play/test_play.py`: the driver, on games between the networks over random pairs of the 21 lists. At
+every decision it reads both seats' views and holds them against each other: each seat's own cards are all named in
+its own view, so the other seat's view of them must agree on every place and position, name no face-down card
+without the memory flag, give the hand as a count, and tell of no hand card that is not there. Only the acting
+seat's view carries the prompt and the options. Option words and event lines may name only cards the views name.
+After each game the script is replayed by `position.py show` in a fresh process and must end with the same winner.
+
+`tools/edison/play/test_board.py`: the server, played through HTTP on its own port and record folder by a client
+that clicks at random; every fourth game with the small search. Every state the page would be given is checked: no
+card id, option row, spec or global decision count; no options and no word of who is asked unless the person is; no
+Deck place on a Deck option; the card texts sent are exactly the cards named. A stale click, a post from another
+site's page and a request under another host name must be refused. Each record must replay to its winner.
+
+December 8, on the code as committed: the driver's test over 40 games (5,526 decisions, 8,070 event lines) and the
+server's over 8 games (9,696 states read, 204 clicks), no failure. An earlier 60-game run of the driver's test
+(8,177 decisions) also passed, before the prompt was withheld from the other seat.
+
+**Independent review (December 8).** A reviewer with the hidden-information rule as its main question read the
+code and ran its own hunt: 298 games, about 38,000 decisions, both seats' views compared at each. It found no named
+card that the viewer could not know; it traced the cards named from memory by hand (all were shown by a card's
+effect or seen moving); and it confirmed that the networks' evaluation matches the loader's `rank` and that
+records replay to the same views. Its findings, all fixed: the pending prompt's kind reached the page (above); the
+person's Deck places in option specs; error text that could carry the networks' option row; opponent hand cards
+known to the person showing as bare numbers; the networks' files re-exported in place at each new game, which a
+second process could read half-written (now exported into the board's own folder under a lock); a card menu left
+open could send an old option under a new decision number; no check of the Host header, and a bad Content-Length
+could hang a request. Not checked by the reviewer: the page in a browser, and the time a 512-playout search takes.
+
+Known and left: the public memory forgets by counts between decisions, so an effect that both Sets from the hand
+and removes a face-down card in one step could slip past it; none was found. Whether a player may look at their own
+face-down banished cards is taken as yes.
+
+## Limits
+
+- No finished game by a person yet. The page was looked at and clicked through for a few turns, not played to the
+  end by hand.
+- With a search, the time the networks take can tell that they were asked something (above).
+- The 21 old lists only, with round 7's networks. The wider networks and added lists are not wired in.
+- One game at a time, one browser. No takebacks: a misclick stands, as the record must be the game.
+- Conceding is recorded by the server; the engine has no such move, so a conceded game's script stops mid-duel.
+- If the engine fails on a move the game is void and ends there; the record keeps what was played.
+- A prompt does not always say what it is for. The panel shows the chain and your last choice, which usually
+  settles it.

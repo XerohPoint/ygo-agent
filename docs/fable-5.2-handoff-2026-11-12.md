@@ -120,6 +120,15 @@ Edison expert.
   does not see the habit the owner graded as mistakes. One lead found by looking: where the networks would
   Special Summon and the player stops, the search sides with the player by 2.09 points (0.85 to 3.45). Result in
   the loader doc; totals in `tests/edison/reports/position-2026-12-08/agree-round7-main-b512.json`.
+- **A board for the owner to play the networks (December 8).** `tools/edison/play/` ([report](edison-play-board.md)):
+  `board.py` serves a page on localhost where a person plays a registry list against round 7's networks, alone or
+  with a search. The person is shown only what their seat may know (the binary's `view`, by the forward model's
+  public memory), and each game is recorded as a loader script with every decision of both seats, under
+  `build/edison-play/games/`. Tested on games between the networks (60 games, both seats' views held against each
+  other; the server played through HTTP with every page state checked; every record replays in the loader) and
+  reviewed independently, whose main finding, that the page could tell when the networks were asked to respond, is
+  fixed. No finished game by a person yet. The owner offered to play
+  Frog Monarch against it; their games and notes are the next evidence on the stopping habit.
 - **Next:** stopping has to be learned from the players' games themselves or judged by the owner, not by
   self-play. Design, before any run, a term fitted to the players' moves in cleanly followed games, read on
   games held out, with the Special Summon lead as a stated second reading. It needs more followed games: 358 of

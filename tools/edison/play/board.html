@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edison board</title>
+<style>
+  :root { --bg:#10161c; --felt:#17222b; --line:#2c3b47; --ink:#e6edf2; --dim:#8a9aa6; --accent:#f0b840; --good:#58c98b; --bad:#e2685f;
+          --normal:#c9a94f; --effect:#c9783a; --fusion:#8a62b5; --ritual:#4f7fc4; --synchro:#d9dde0; --spell:#2f9c84; --trap:#b3508f; --token:#7d8790; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: clamp(14px, 1.02vw, 22px)/1.35 system-ui, "Segoe UI", sans-serif; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { background: #22303b; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #3a2f12; border-color: var(--accent); }
+  #top { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  #top h1 { font-size: 1.15em; margin: 0; font-weight: 600; }
+  #top .grow { flex: 1; color: var(--dim); }
+  #wrap { display: grid; grid-template-columns: minmax(640px, 1fr) 27em; gap: 12px; padding: 12px; height: calc(100% - 3.4em); }
+  #board { background: var(--felt); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .who { font-weight: 600; }
+  .lp { font-size: 1.45em; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pile { border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; background: #1b2832; color: var(--dim); }
+  .pile.click { cursor: pointer; color: var(--ink); }
+  .pile.click:hover { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: repeat(6, minmax(0, 11em)); gap: 6px; justify-content: center; }
+  #hand, .bar, #phase { max-width: calc(66em + 30px); margin-left: auto; margin-right: auto; width: 100%; }
+  .zone { min-height: 6.2em; border: 1px dashed var(--line); border-radius: 6px; padding: 2px; position: relative; }
+  .zone .tag { position: absolute; right: 4px; bottom: 2px; font-size: .7em; color: #4d6070; }
+  .zone.field { border-style: dotted; }
+  .card { border-radius: 5px; padding: .3em .45em; min-height: 5.9em; color: #10161c; font-size: .88em; line-height: 1.2; display: flex; flex-direction: column;
+          justify-content: space-between; border: 2px solid transparent; cursor: default; overflow: hidden; }
+  .card .nm { font-weight: 600; }
+  .card .st { font-variant-numeric: tabular-nums; font-size: .92em; display: flex; justify-content: space-between; gap: 4px; }
+  .k-Normal { background: var(--normal); } .k-Effect { background: var(--effect); } .k-Fusion { background: var(--fusion); color: #fff; }
+  .k-Ritual { background: var(--ritual); color: #fff; } .k-Synchro { background: var(--synchro); } .k-Spell { background: var(--spell); color: #fff; }
+  .k-Trap { background: var(--trap); color: #fff; } .k-Token { background: var(--token); color: #fff; }
+  .card.back { background: repeating-linear-gradient(45deg, #4a3526, #4a3526 6px, #5a4130 6px, #5a4130 12px); color: #e9d9c6; }
+  .card.down { filter: saturate(.45) brightness(.8); }
+  .card.def { outline: 2px solid #7fb2ff; outline-offset: -4px; }
+  .card.can { border-color: var(--accent); box-shadow: 0 0 8px rgba(240,184,64,.7); cursor: pointer; }
+  .card.atk-now { box-shadow: 0 0 0 3px var(--bad); } .card.tgt-now { box-shadow: 0 0 0 3px #7fb2ff; }
+  #hand { display: flex; gap: 6px; flex-wrap: wrap; min-height: 6.2em; }
+  #hand .card { width: 9.2em; }
+  .opp-hand { display: flex; gap: 4px; flex-wrap: wrap; }
+  .opp-hand .card { width: 5em; min-height: 3em; font-size: .72em; }
+  #phase { display: flex; gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #phase .ph { padding: 2px 8px; border-radius: 10px; color: var(--dim); border: 1px solid transparent; }
+  #phase .ph.on { color: #10161c; background: var(--accent); font-weight: 600; }
+  #phase .turn { font-weight: 600; margin-right: 8px; }
+  #phase .ph.go { color: var(--ink); border-color: var(--accent); cursor: pointer; box-shadow: 0 0 6px rgba(240,184,64,.6); }
+  #phase .ph.go:hover { background: #3a2f12; }
+  #phase .hint { color: var(--dim); font-size: .86em; margin-left: auto; }
+  #options button.phase { border-color: var(--accent); background: #3a2f12; font-weight: 600; }
+  #side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .panel { background: var(--felt); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  #detail { height: 13.5em; flex: none; overflow: auto; }  /* a fixed height: the options below must not move under the pointer */
+  #detail .nm { font-weight: 700; font-size: 1.1em; } #detail .ty { color: var(--dim); margin: 2px 0 6px; } #detail .tx { white-space: pre-wrap; font-size: .95em; }
+  #prompt h2 { margin: 0 0 6px; font-size: 1.1em; }
+  #prompt .wait { color: var(--dim); }
+  #options { display: flex; flex-direction: column; gap: 5px; max-height: 32vh; overflow: auto; }
+  #why { color: var(--dim); font-size: .9em; margin: -2px 0 6px; }
+  #options button { text-align: left; }
+  #now { color: var(--accent); margin-bottom: 6px; font-size: .95em; }
+  #logbox { flex: 1; min-height: 8em; display: flex; flex-direction: column; }
+  #log { flex: 1; overflow: auto; font-size: .93em; }
+  #log div { padding: 1px 0; } #log .t { color: var(--accent); font-weight: 600; margin-top: 6px; } #log .p { color: var(--dim); }
+  #log .me { color: #bfe3cc; } #log .op { color: #f1c2bd; }
+  #note { display: flex; gap: 6px; } #note input { flex: 1; background: #1b2832; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  dialog { background: var(--felt); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 340px; max-width: 560px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog label { display: block; margin: 8px 0 2px; color: var(--dim); }
+  dialog select { width: 100%; background: #1b2832; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  dialog .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  dialog .list div { padding: 3px 0; border-bottom: 1px solid var(--line); cursor: default; }
+  .err { color: var(--bad); } .small { font-size: .86em; color: var(--dim); }
+  #menu { position: fixed; z-index: 10; background: #1b2832; border: 1px solid var(--accent); border-radius: 8px; padding: 6px; display: none; flex-direction: column; gap: 4px; max-width: 420px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Edison board</h1>
+  <div class="grow" id="info">No game yet.</div>
+  <label class="small"><input type="checkbox" id="autoplace" checked> choose zones for me</label>
+  <button id="concede">Concede</button>
+  <button class="primary" id="newbtn">New game</button>
+</div>
+<div id="wrap">
+  <div id="board">
+    <div class="bar" id="oppbar"></div>
+    <div class="row" id="opp-s"></div>
+    <div class="row" id="opp-m"></div>
+    <div id="phase"></div>
+    <div class="row" id="my-m"></div>
+    <div class="row" id="my-s"></div>
+    <div id="hand"></div>
+    <div class="bar" id="mybar"></div>
+  </div>
+  <div id="side">
+    <div class="panel" id="detail"><div class="small">Point at a card to read it.</div></div>
+    <div class="panel" id="prompt"><div id="now"></div><h2 id="ptitle"></h2><div id="why"></div><div id="options"></div></div>
+    <div class="panel" id="logbox"><div id="log"></div></div>
+    <div class="small">Keys: 1–9 choose an option · Space passes or answers No · E ends your turn</div>
+    <div class="panel" id="note"><input id="notetext" placeholder="Note on what just happened (kept with the game)"><button id="notebtn">Save note</button></div>
+  </div>
+</div>
+<div id="menu"></div>
+<dialog id="newdlg">
+  <form method="dialog">
+    <strong>New game</strong>
+    <label>Your list</label><select id="you"></select>
+    <label>The networks' list</label><select id="opp"></select>
+    <label>Who goes first</label><select id="first"><option value="random">Random</option><option value="you">You</option><option value="opponent">The networks</option></select>
+    <label>The networks play</label>
+    <select id="search"><option value="0">by the networks alone (instant)</option><option value="64">with a small search (64 playouts a move)</option><option value="512">with a larger search (512 playouts a move, slower)</option></select>
+    <div class="small" style="margin-top:6px">With a search, the search is told your list, as in all of this project's search games. The networks alone are told nothing.</div>
+    <div class="acts"><button value="cancel">Cancel</button><button class="primary" id="startbtn" value="go">Start</button></div>
+  </form>
+</dialog>
+<dialog id="piledlg"><strong id="piletitle"></strong><div class="list" id="pilelist"></div><div class="acts"><button id="pileclose">Close</button></div></dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const POS = {1: "ATK", 2: "face-down", 4: "DEF", 8: "face-down DEF"};
+const PHASES = [["draw", "Draw"], ["standby", "Standby"], ["main1", "Main 1"], ["battle", "Battle"], ["main2", "Main 2"], ["end", "End"]];
+let S = null, logLen = 0, gameId = null, lastKey = "", busy = false, endTurn = null;
+// The engine offers one phase move at a time: Battle Phase from Main Phase 1, then Main Phase 2, then the end of the turn.
+function phaseMoves() {
+  const out = {};
+  if (!S || !S.game || S.game.to_act !== "person") return out;
+  for (const o of S.game.options) {
+    if (o.words.startsWith("Go to Battle Phase")) out.battle = o;
+    else if (o.words.startsWith("Go to Main Phase 2")) out.main2 = o;
+    else if (o.words === "End turn") out.end = o;
+  }
+  return out;
+}
+function myCommand() {
+  const g = S && S.game, v = g && g.view;
+  return !!g && g.to_act === "person" && v.turn_player === g.you && (v.msg === "select_idlecmd" || v.msg === "select_battlecmd");
+}
+// "End turn" from anywhere in your turn: take each phase move as it is offered until the turn passes.
+function stepEndTurn() {
+  if (endTurn === null || !S || !S.game) return;
+  if (S.game.over || S.game.view.status !== "OK" || S.game.view.turn !== endTurn) { endTurn = null; return; }
+  if (!myCommand() || busy) return;
+  const m = phaseMoves(), next = m.end || m.main2 || m.battle;
+  if (next) play(next.index); else endTurn = null;
+}
+function startEndTurn() { if (myCommand()) { endTurn = S.game.view.turn; stepEndTurn(); } }
+
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function info(code) { return (S && S.game && S.game.cards[String(code)]) || {name: String(code), text: "", kinds: []}; }
+function kindClass(c) {
+  const k = c.kinds || [];
+  for (const w of ["Token", "Synchro", "Fusion", "Ritual", "Spell", "Trap", "Effect", "Normal"]) if (k.includes(w)) return "k-" + w;
+  return "k-Effect";
+}
+function showDetail(code) {
+  const c = info(code), d = $("detail");
+  d.textContent = "";
+  d.append(el("div", "nm", c.name));
+  const k = c.kinds || [];
+  let ty = k.join(" / ");
+  if (k.includes("Monster")) ty += ` · ${c.attribute} ${c.race} · Level ${c.level} · ATK ${c.atk < 0 ? "?" : c.atk} / DEF ${c.def < 0 ? "?" : c.def}`;
+  d.append(el("div", "ty", ty), el("div", "tx", c.text));
+}
+function optionsAt(seat, place, seq) {
+  return (S.game.options || []).filter(o => o.at && o.at.seat === seat && o.at.place === place && o.at.seq !== null && o.at.seq === seq);
+}
+function tile(card, seat, place, opts) {
+  // card: {seq,pos,code,id?,atk,def,remembered}; a card with no code is drawn as a back.
+  const mine = seat === S.game.you, faceUp = (card.pos & 5) !== 0, onField = place === "monsters" || place === "spells";
+  const t = el("div", "card");
+  if (card.code === null || card.code === undefined) {
+    t.classList.add("back");
+    t.append(el("div", "nm", place === "monsters" ? "Face-down monster" : place === "hand" ? "" : "Set card"));
+    if (place === "monsters") t.append(el("div", "st", POS[card.pos] || ""));
+  } else {
+    const c = info(card.code);
+    t.classList.add(kindClass(c));
+    t.append(el("div", "nm", c.name));
+    const st = el("div", "st");
+    if (place === "monsters" && faceUp) st.append(el("span", "", `${card.atk}/${card.def}`), el("span", "", POS[card.pos] || ""));
+    else if (onField && !faceUp) st.append(el("span", "", card.remembered ? "set (known)" : mine ? "set" : "set"), el("span", "", place === "monsters" ? (POS[card.pos] || "") : ""));
+    else if (place === "hand" && (c.kinds || []).includes("Monster")) st.append(el("span", "", `${c.atk < 0 ? "?" : c.atk}/${c.def < 0 ? "?" : c.def}`), el("span", "", "★" + c.level));
+    t.append(st);
+    if (onField && !faceUp) t.classList.add("down");
+    t.addEventListener("mouseenter", () => showDetail(card.code));
+  }
+  if (place === "monsters" && (card.pos === 4 || card.pos === 8)) t.classList.add("def");
+  const mineOpts = opts === false ? [] : optionsAt(seat, place, card.seq);
+  if (mineOpts.length && S.game.to_act === "person") {
+    t.classList.add("can");
+    t.addEventListener("click", ev => choose(mineOpts, ev));
+  }
+  const a = S.game.view.attack;
+  const same = e => e && e.controller === seat && ({mzone: "monsters", szone: "spells"}[e.place] || e.place) === place && e.card.seq === card.seq;
+  if (a && same(a.attacker)) t.classList.add("atk-now");
+  if (a && same(a.target)) t.classList.add("tgt-now");
+  for (const link of S.game.view.chain) for (const tg of link.targets) if (same(tg)) t.classList.add("tgt-now");
+  return t;
+}
+function choose(opts, ev) {
+  const at = S.game.decision;
+  if (opts.length === 1) return play(opts[0].index, at);
+  const m = $("menu");
+  m.textContent = "";
+  for (const o of opts) { const b = el("button", "", o.words); b.onclick = () => { m.style.display = "none"; play(o.index, at); }; m.append(b); }
+  m.style.display = "flex";
+  m.style.left = Math.min(ev.clientX, window.innerWidth - 430) + "px";
+  m.style.top = Math.min(ev.clientY, window.innerHeight - 40 * opts.length - 20) + "px";
+  ev.stopPropagation();
+}
+document.addEventListener("click", () => { $("menu").style.display = "none"; });
+// A move is sent with the decision it was drawn for, so a button left over from an earlier prompt cannot act on this one.
+async function play(index, decision) {
+  if (busy || !S || !S.game) return;
+  if (decision === undefined) decision = S.game.decision;
+  busy = true;
+  $("menu").style.display = "none";
+  try {
+    await post("/api/play", {index, decision});
+    // Until the server publishes again, show that the move is taken: the same whatever happens next.
+    $("ptitle").textContent = "…";
+    $("why").textContent = "";
+    $("options").textContent = "";
+  } catch (e) { $("now").textContent = e.message; }
+  busy = false;
+  poll();
+}
+function row(node, seat, place, cards, reverse) {
+  node.textContent = "";
+  const n = place === "spells" ? 6 : 5, zones = [];
+  for (let i = 0; i < n; i++) {
+    const z = el("div", "zone" + (place === "spells" && i === 5 ? " field" : ""));
+    z.append(el("span", "tag", place === "spells" ? (i === 5 ? "Field" : "S-" + (i + 1)) : "M-" + (i + 1)));
+    const c = cards.find(x => x.seq === i);
+    if (c) z.prepend(tile(c, seat, place));
+    zones.push(z);
+  }
+  if (place === "monsters") zones.push(el("div"));
+  // The opponent's zones are seen from across the table: their zone 1 is on your right.
+  const order = reverse ? [...zones.slice(0, 5).reverse(), zones[5]] : zones;
+  for (const z of order) node.append(z);
+}
+function pile(label, n, cards, seat, place) {
+  const p = el("span", "pile" + (cards ? " click" : ""), `${label} ${n}`);
+  const has = (S.game.options || []).some(o => o.at && o.at.seat === seat && o.at.place === place);
+  if (has && S.game.to_act === "person") p.style.borderColor = "var(--accent)";
+  if (cards) p.onclick = () => {
+    $("piletitle").textContent = label;
+    const l = $("pilelist");
+    l.textContent = "";
+    if (!cards.length) l.append(el("div", "small", "Empty."));
+    cards.forEach(c => {
+      const d = el("div", "", c.code === null ? "a face-down card" : info(c.code).name);
+      if (c.code !== null) d.addEventListener("mouseenter", () => showDetail(c.code));
+      l.append(d);
+    });
+    $("piledlg").showModal();
+  };
+  return p;
+}
+function render() {
+  const g = S.game;
+  $("menu").style.display = "none";
+  $("concede").style.display = g && !g.over ? "" : "none";
+  if (!g) { $("info").textContent = S.error || "No game yet. Press New game."; return; }
+  const v = g.view, me = g.you, op = 1 - me;
+  $("info").textContent = `You: ${g.lists.you}  ·  Networks: ${g.lists.opponent}` + (g.search ? `  ·  search ${g.search.budget}` : "  ·  networks alone") + `  ·  game ${g.id}`;
+  if (v.status !== "OK") {
+    $("ptitle").textContent = "The game is over";
+    $("now").textContent = "";
+    $("options").textContent = "";
+    const r = g.result;
+    $("options").append(el("div", "", r.void ? "The engine failed; the game is void." : r.conceded_by ? "You conceded." : r.winner === me ? "You won." : r.winner === op ? "The networks won." : "No winner."));
+    if (S.error) $("options").append(el("div", "err", S.error));
+    return;
+  }
+  const A = v.seats[me], B = v.seats[op];
+  const ob = $("oppbar");
+  ob.textContent = "";
+  ob.append(el("span", "who", "Networks"), el("span", "lp", String(v.lp[op])));
+  const oh = el("span", "opp-hand");
+  const known = [...B.hand_known];
+  for (let i = 0; i < B.hand_count; i++) oh.append(tile(i < known.length ? {seq: -1, pos: 1, code: known[i]} : {seq: -1, pos: 0, code: null}, op, "hand", false));
+  ob.append(el("span", "small", `Hand ${B.hand_count}:`), oh, pile("Deck", B.deck_count), pile("Extra", B.extra_count), pile("Graveyard", B.grave.length, B.grave, op, "grave"),
+            pile("Banished", B.removed.length, B.removed, op, "removed"));
+  row($("opp-s"), op, "spells", B.spells, true);
+  row($("opp-m"), op, "monsters", B.monsters, true);
+  const ph = $("phase");
+  ph.textContent = "";
+  ph.append(el("span", "turn", `Turn ${v.turn} · ${v.turn_player === me ? "yours" : "the networks'"}`));
+  const moves = phaseMoves(), mine = myCommand();
+  for (const [k, w] of PHASES) {
+    const p = el("span", "ph" + (v.phase === k ? " on" : ""), w);
+    if (mine && moves[k]) { p.classList.add("go"); p.title = moves[k].words; p.onclick = () => play(moves[k].index); }
+    else if (mine && k === "end" && (moves.battle || moves.main2)) { p.classList.add("go"); p.title = "End your turn"; p.onclick = startEndTurn; }
+    ph.append(p);
+  }
+  if (mine) ph.append(el("span", "hint", "Click a lit phase to go there. End ends your turn (key E)."));
+  row($("my-m"), me, "monsters", A.monsters, false);
+  row($("my-s"), me, "spells", A.spells, false);
+  const h = $("hand");
+  h.textContent = "";
+  A.hand.forEach(c => h.append(tile(c, me, "hand")));
+  if (!A.hand.length) h.append(el("span", "small", "Your hand is empty."));
+  const mb = $("mybar");
+  mb.textContent = "";
+  mb.append(el("span", "who", "You"), el("span", "lp", String(v.lp[me])), pile("Deck", A.deck_count, null, me, "deck"), pile("Extra", A.extra_count, A.extra || [], me, "extra"),
+            pile("Graveyard", A.grave.length, A.grave, me, "grave"), pile("Banished", A.removed.length, A.removed, me, "removed"));
+  // What is happening right now: the chain and the attack, as the view gives them.
+  const now = [];
+  v.chain.forEach((l, i) => now.push(`Chain ${i + 1}: ${l.player === me ? "you" : "networks"} — ${l.code ? info(l.code).name : "an effect"}`));
+  if (v.attack) now.push("An attack is in progress (red: attacker, blue: target" + (v.attack.target ? ")" : "; a direct attack)"));
+  $("now").textContent = now.join("  ·  ");
+  const o = $("options");
+  o.textContent = "";
+  $("why").textContent = g.to_act === "person" && g.last_choice && v.msg !== "select_idlecmd" && v.msg !== "select_battlecmd" ? "Your last choice: " + g.last_choice : "";
+  if (g.to_act === "person") {
+    $("ptitle").textContent = g.prompt || "Your decision";
+    g.options.forEach((x, i) => {
+      const b = el("button", "", (i < 9 ? (i + 1) + ". " : "") + x.words);
+      if (x.code !== null) b.addEventListener("mouseenter", () => showDetail(x.code));
+      if (x.words.startsWith("Go to Battle Phase") || x.words.startsWith("Go to Main Phase 2") || x.words === "End turn") b.classList.add("phase");
+      b.onclick = () => play(x.index, g.decision);
+      o.append(b);
+    });
+    if (mine && !moves.end && (moves.battle || moves.main2)) {
+      const b = el("button", "phase", "E. End turn (through the phases)");
+      b.onclick = startEndTurn;
+      o.append(b);
+    }
+  } else {
+    $("ptitle").textContent = "…";
+    if (S.error) o.append(el("div", "err", S.error));
+  }
+}
+function addLog(lines) {
+  const l = $("log");
+  for (const t of lines) {
+    const d = el("div", t.startsWith("—") ? "t" : /Phase( \d)?\.$/.test(t) ? "p" : t.startsWith("You") ? "me" : t.startsWith("Opponent") ? "op" : "", t);
+    l.append(d);
+  }
+  if (lines.length) l.scrollTop = l.scrollHeight;
+}
+async function poll() {
+  try {
+    const r = await fetch("/api/state?log=" + logLen);
+    S = await r.json();
+  } catch (e) { $("info").textContent = "The board server is not answering."; return; }
+  const g = S.game;
+  if (g && g.id !== gameId) { gameId = g.id; logLen = 0; $("log").textContent = ""; return poll(); }
+  if (g) { if (g.log_from === logLen) { addLog(g.log); logLen = g.log_length; } }
+  const key = g ? [g.id, g.decision, g.to_act, g.over, g.log_length, S.error].join("|") : "none|" + S.error;
+  if (key !== lastKey) { lastKey = key; render(); $("log").scrollTop = $("log").scrollHeight; }
+  stepEndTurn();
+  if (!$("you").options.length) for (const id of ["you", "opp"]) for (const n of S.lists) $(id).append(new Option(n, n));
+}
+$("newbtn").onclick = () => {
+  if (!$("you").value) { $("you").value = "frog_monarch"; $("opp").value = "blackwing"; }
+  $("newdlg").showModal();
+};
+$("newdlg").addEventListener("close", async () => {
+  if ($("newdlg").returnValue !== "go") return;
+  $("info").textContent = "Starting…";
+  try { await post("/api/new", {you: $("you").value, opponent: $("opp").value, first: $("first").value, search: Number($("search").value)}); }
+  catch (e) { $("info").textContent = e.message; }
+  poll();
+});
+$("pileclose").onclick = () => $("piledlg").close();
+$("concede").onclick = async () => { if (confirm("Concede this game?")) { await post("/api/concede"); poll(); } };
+$("autoplace").onchange = () => post("/api/settings", {auto_place: $("autoplace").checked});
+$("notebtn").onclick = async () => {
+  const t = $("notetext").value.trim();
+  if (!t) return;
+  await post("/api/note", {text: t});
+  addLog(["Note saved: " + t]);
+  $("notetext").value = "";
+};
+$("notetext").addEventListener("keydown", e => { if (e.key === "Enter") $("notebtn").click(); });
+// Keys: 1-9 take that option; Space takes "Pass" or "No" when the prompt has one.
+document.addEventListener("keydown", e => {
+  if (!S || !S.game || S.game.to_act !== "person" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey) return;
+  const opts = S.game.options;
+  if (e.key >= "1" && e.key <= "9" && Number(e.key) <= opts.length) { e.preventDefault(); play(opts[Number(e.key) - 1].index); }
+  else if (e.key === "e" || e.key === "E") { const m = phaseMoves(); e.preventDefault(); if (m.end) play(m.end.index); else startEndTurn(); }
+  else if (e.key === " ") {
+    const pass = opts.find(o => o.words.startsWith("Pass") || o.words === "No");
+    if (pass) { e.preventDefault(); play(pass.index); }
+  }
+});
+setInterval(poll, 500);
+poll();
+</script>
+</body>
+</html>
