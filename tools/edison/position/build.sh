@@ -7,7 +7,8 @@
 # build's. Keep EXPECT_HARDENING and EXPECT_CORE_SHA256 equal to that file's.
 #
 # It writes build/forward_model/edison_position and nothing else: one translation unit, no object files, no core-pin.txt.
-# Usage: build.sh
+# Usage: build.sh [OUTPUT]   OUTPUT, if given, is the path written instead (with the same checks), so a second binary can be
+#                            built beside one that a running job uses
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HERE="$ROOT/tools/edison/position"
@@ -52,7 +53,9 @@ SQLCPP="$PKG/s/sqlitecpp/3.2.1/933cfe1510514674b6adfaba68903085"
 UD="$PKG/u/unordered_dense/v4.4.0/658322d51189425c89b903e244f839f8"
 CQ="$PKG/c/concurrentqueue/v1.0.4/40b39cfb949741cfbb04b0eff8ec6596"
 OUT="$ROOT/build/forward_model"
-mkdir -p "$OUT"
+TARGET="${1:-$OUT/edison_position}"
+[ $# -le 1 ] || die "usage: build.sh [OUTPUT]"
+mkdir -p "$(dirname "$TARGET")"
 
 INCLUDES=(-I"$ROOT/ygoenv" -I"$FM" -I"$CORE/include" -I"$LUA/include" -I"$LUA/include/lua"
           -I"$FMT/include" -I"$GLOG/include" -I"$GFLAGS/include" -I"$SQL/include" -I"$SQLCPP/include"
@@ -64,6 +67,6 @@ FLAGS=(-std=c++17 -O3 -march=native -g -w -DGLOG_NO_EXPORT= -DGLOG_EXPORT=
        -DFM_CORE_PIN="\"$EXPECT_HARDENING:$EXPECT_CORE_SHA256\"")
 
 # Built under a temporary name and moved into place, so a failed build leaves no half-written binary.
-g++ "${FLAGS[@]}" "${INCLUDES[@]}" "$HERE/edison_position.cpp" -o "$OUT/edison_position.tmp" "${LIBS[@]}"
-mv "$OUT/edison_position.tmp" "$OUT/edison_position"
-echo "built $OUT/edison_position (core $(basename "$CORE"), hardening $EXPECT_HARDENING)"
+g++ "${FLAGS[@]}" "${INCLUDES[@]}" "$HERE/edison_position.cpp" -o "$TARGET.tmp" "${LIBS[@]}"
+mv "$TARGET.tmp" "$TARGET"
+echo "built $TARGET (core $(basename "$CORE"), hardening $EXPECT_HARDENING)"

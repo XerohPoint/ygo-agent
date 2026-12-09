@@ -7,6 +7,8 @@
 //   edison_position serve --root R --registry F [--code-list v2 --id-row-sha X]
 //                        the script's ops one line at a time on stdin, plus state, snapshot, restore, drop, hash (see
 //                        command_serve); for match_log.py, which tries options and backs up
+//   edison_position rows --root R --registry F --script S --cuts N1,N2,... [--code-list v2 --id-row-sha X]
+//                        the acting seat's observation at points of the script, for training rows (see command_rows)
 //   edison_position differential ...   the loader's own acceptance test, see test_position.py
 //   edison_position natural ...        a production duel's start order and a prefix of random moves, for the rank check
 //   edison_position selftest ...       the loader's own unit checks on constructed duels, see command_selftest
@@ -1992,6 +1994,84 @@ int command_serve(std::map<std::string, std::string> &args) {
   return 0;
 }
 
+// ---------------------------------------------------------------- rows: the acting seat's observation at chosen points
+// For tools/edison/players/player_rows.py, which writes training rows from the players' games. The script is run once, line
+// by line, as show runs it. Before line N+1 runs (after the script's first N lines, comments and blank lines counted), for
+// each N in --cuts, one JSON line:
+//   {"cut":N,"state":<serve's state at that point>,"obs":{"cards","global","decision","selection","actions","history"}}
+// "obs" is the acting seat's observation exactly as fill_observation hands it to the network (rank's to_raw reads the same
+// six fields): each byte field as hex, "decision" as its twelve int32 values, "actions" for the offered options only. It is
+// the production observation, oppo_info off: the opponent's hand, face-down cards and both Decks' unseen cards are not in it.
+// "state" is privileged (its options name any card) and is for checks only: the table hash and the option rows say the
+// script stands at the decision, and the options' places let the caller merge copies as review.py does. Nothing of it may
+// reach a row.
+// A cut at the end of the script is the state the whole script leaves. A cut before the duel has started starts it there, as
+// run_script ends rank's script; it is refused when a line after it would then change meaning (a `seed` before the start
+// sets the start seed, after it reseeds) or would be refused (`decks`, `order`, `discard_choice`). Nothing in this command
+// changes what any other command does.
+//   edison_position rows --root R --registry F --script S --cuts N1,N2,... [--code-list v2 --id-row-sha X]
+int command_rows(std::map<std::string, std::string> &args) {
+  std::set<size_t> cuts;
+  {
+    std::string text = args.count("cuts") ? args["cuts"] : "";
+    std::stringstream in(text);
+    std::string item;
+    while (std::getline(in, item, ',')) {
+      uint64_t n = 0;
+      if (!parse_number(item, UINT32_MAX, &n)) die("--cuts wants line counts separated by commas, not '" + item + "'");
+      cuts.insert(static_cast<size_t>(n));
+    }
+    if (cuts.empty()) die("rows wants --cuts");
+  }
+  const std::string path = args.at("script");
+  auto lines = read_script(path);
+  if (*cuts.rbegin() > lines.size()) die("a cut past the script's end: " + std::to_string(*cuts.rbegin()) + " of " + std::to_string(lines.size()) + " lines");
+  Runner r;
+  auto emit = [&](size_t n) {
+    if (!r.started) {
+      for (size_t m = n; m < lines.size(); ++m) {
+        auto w = words_of(lines[m]);
+        if (w.empty()) continue;
+        if (w[0] == "play" || w[0] == "top") break;
+        if (w[0] == "seed" || w[0] == "decks" || w[0] == "order" || w[0] == "discard_choice")
+          throw Refused(static_cast<int>(m + 1), "a cut before the duel starts would change this line's meaning; cut after it");
+      }
+      r.start(r.line_no);
+    }
+    std::string text = "{\"cut\":" + std::to_string(n) + ",\"state\":" + state_json(r);
+    if (!r.duel.env->done()) {
+      Observation obs = r.duel.observe();
+      auto f = r.duel.env->obs_fields();
+      auto bytes = [&](int i) { return "\"" + hex_row(static_cast<const uint8_t *>(f.data[i]), static_cast<int>(f.size[i])) + "\""; };
+      if (f.size[2] != ednet::kDecisionCols * sizeof(int32_t)) die("the decision field is not twelve int32 values");
+      std::string decision = "[";
+      for (int i = 0; i < ednet::kDecisionCols; ++i) decision += (i ? "," : "") + std::to_string(obs.decision[i]);
+      // The production info fields obs.audit checks, as WriteState left them for this observation.
+      auto info = [](auto &&a) { return std::to_string(*static_cast<const int *>(a.Data())); };
+      auto &st = *FmEnv::g_obs;
+      text += ",\"info\":{\"num_options\":" + info(st["info:num_options"_]) + ",\"legal_options\":" + info(st["info:legal_options"_]) +
+              ",\"action_overflow\":" + info(st["info:action_overflow"_]) + "}";
+      text += ",\"obs\":{\"n_options\":" + std::to_string(obs.n_options) + ",\"cards\":" + bytes(0) + ",\"global\":" + bytes(1) + ",\"decision\":" + decision +
+              "],\"selection\":" + bytes(3) + ",\"actions\":\"" + hex_row(obs.actions, obs.n_options * ednet::kActionCols) + "\",\"history\":" + bytes(5) + "}";
+    }
+    text += "}\n";
+    fputs(text.c_str(), stdout);
+  };
+  try {
+    for (size_t n = 0; n <= lines.size(); ++n) {
+      if (cuts.count(n)) emit(n);
+      if (n == lines.size()) break;
+      r.exec(lines[n]);
+    }
+  } catch (const Refused &refused) {
+    fflush(stdout);
+    fprintf(stderr, "edison_position: %s line %d: REFUSED: %s\n", path.c_str(), refused.line, refused.what());
+    exit(3);
+  }
+  fflush(stdout);
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -2023,6 +2103,7 @@ int main(int argc, char **argv) {
     if (command == "natural") return command_natural(args);
     if (command == "selftest") return command_selftest(args);
     if (command == "serve") return command_serve(args);
+    if (command == "rows") return command_rows(args);
   } catch (const std::exception &ex) {
     die(ex.what());
   }

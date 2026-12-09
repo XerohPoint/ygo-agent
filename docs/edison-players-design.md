@@ -1,8 +1,11 @@
 # Learning from the players' games: design
 
-**Status: design, written December 9, 2026 at the owner's request. The owner said to start stage 0 the same
-day: the row writer is being built and the baseline waits for the matcher's fixes to settle the set of clean
-games. Nothing is trained or played.**
+**Status: design, written December 9, 2026 at the owner's request, who said to start stage 0 the same day.
+Stage 0's row writer is built, reviewed independently and fixed (`tools/edison/players/`): 11,713 rows from the
+128 clean games, the same probabilities as the engine's own ranking to five parts in a million, no row changed
+by the opponent's hidden cards. The baseline and the value head's description wait for the rule fixes and the
+matcher's fixes to settle the engine and the set of clean games, after which the rows are written again.
+Nothing is trained or played.**
 
 ## The problem, and why this is the next thing to try
 
