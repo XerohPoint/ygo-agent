@@ -168,7 +168,7 @@ server took up "Passing again", so the guard again flipped Royal Oppression in a
   Owner: Bottomless alone would have banished it; with both, Torrential Tribute resolves first, the monster is only
   destroyed and Bottomless has nothing left, so one Trap is wasted and the other made worse. The networks gave
   Bottomless 0.56, then Torrential Tribute on top 0.61 (0.74, 0.56, 0.53).
-- **Royal Oppression against Treeborn Frog again**, three times (0.56, 0.56, 0.52), 2,400 Life Points; the fourth
+- **Royal Oppression against Treeborn Frog again**, three times (0.57, 0.56, 0.52), 2,400 Life Points; the fourth
   time they passed at an even 0.50.
 
 What it shows, from two games: these are not the stopping habit. They are costs paid for nothing, at choices the
