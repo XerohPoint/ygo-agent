@@ -386,17 +386,19 @@ Those figures are a guide: the real fixes are being built with tests and will be
   discarded with them does not count), and the player drew seven, both times it resolved. So the engine's eight
   is right and the log is the player's count; such a game cannot follow as typed.
 - *Royal Oppression* was normally turned face-up and paid for in the window of the Special Summon it negates.
-  The card script lets its negation be used only when it is already face-up (its activation is a separate free
-  chain). The owner's fourth board game shows the same: face-down, the only option offered was the bare
-  activation, and "Negate Special Summon" was offered only once the card was face-up.
-  The Edison rulings (edisonformat.com, individual card rulings P to R, read December 9) say the effect can be
-  used when the card is activated, that is flipped face-up; that it can be activated at the Summon negation
-  timing, as Black Horn of Heaven is; that it can answer a card or effect that would Special Summon; and that if
-  the card is flipped without the effect being used, the effect cannot be activated later in that same chain.
-  So a Set Royal Oppression can be turned face-up and used in one step, against a Summon or against an effect,
-  and our engine allows only the flip. It is a difference in our rules for a main Edison card, in play as well
-  as in matching. The page gives no example of a Summon that starts no chain other than by the comparison with
-  Black Horn of Heaven; the owner says players did it. Not fixed: a card-script change, the owner's decision.
+  The Edison rulings (edisonformat.com's card rulings P to R and edisonformat.net's card page, read December 9)
+  say the effect can be used the moment the card is activated, that is flipped face-up; that it can be
+  activated at the Summon negation timing, as Black Horn of Heaven is; that it can answer a card or effect that
+  would Special Summon; and that if the card is flipped without the effect being used, the effect cannot be
+  activated later in that same chain.
+  Tried in the engine (December 9, `build/edison-rulings-2026-12-09/tests/part2/t01`): chained to an effect
+  that Special Summons (One for One), a Set copy offers the flip and the engine then asks whether to use the
+  effect now; yes pays 800 and the Summon does not happen. That part follows the rulings. Against a Summon that
+  starts no chain (Cyber Dragon's own Special Summon, a Synchro Summon of Stardust Dragon), a Set copy offers
+  only the flip, nothing follows, and the monster stays; face-up, the negation is offered to both players and
+  works. So the difference is the Summon negation window only. An earlier version of this paragraph said the
+  engine never lets a Set copy be flipped and used in one step; that was a reading of the script and of one
+  game's option list, and it was wrong for effects. Not fixed: a card-script change, the owner's decision.
 - *Super-Nimble Mega Hamster:* the player shows the monster face-up so the opponent sees what was Summoned, then
   turns it face-down. The "Set" line a turn later is that. A logging habit the matcher can write out.
 - *Late Traps:* all six are take-backs, the owner says after seeing them (BEAK04/12 turn 13, ELCQ23B/01 turn 2,

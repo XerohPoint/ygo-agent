@@ -87,9 +87,9 @@ Edison expert.
   bugs; fixes are being built), with the owner's rulings of December 9. **Next design, at the owner's word:**
   [edison-players-design.md](edison-players-design.md), the players' moves as a second teacher beside the search
   (split by tournament fixed; stage 0 started at the owner's word: a row writer is being built; nothing
-  trained). Royal Oppression in the engine can only be flipped while Set, with its negation offered once it is
-  face-up; the Edison rulings and the owner say it is flipped and used in one step. A card-script change, not
-  made, the owner's decision.
+  trained). Royal Oppression, Set, can be flipped and used in one step against an effect that Special Summons, and
+  not against a Summon that starts no chain (Cyber Dragon, a Synchro Summon), where the Edison rulings and the
+  owner say it can: tried in the engine. A card-script change, not made, the owner's decision.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

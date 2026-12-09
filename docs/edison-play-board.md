@@ -197,8 +197,10 @@ Played with "Passing again" (14 such passes). On turn 3 the owner used Substitoa
 two Dupe Frogs on the field; from turn 4 to the end the networks were not offered one attack.
 
 - **Royal Oppression not used against Substitoad.** Owner: a mistake not to stop it. The card was set, and the
-  owner knew it from Trap Dustshoot. Face-down it cannot answer the activation it is chained to; turned up, it
-  answers the next. The networks left it face-down through all of turn 3: at 13 prompts up to the last Substitoad
+  owner knew it from Trap Dustshoot. (Corrected December 9: this line said a face-down copy cannot answer the
+  activation it is chained to. Tried in the engine, it can: flipped in answer to an effect that Special Summons,
+  the engine asks at once whether to use it, and yes pays 800 and stops the Summon. So each of the four
+  activations could have been stopped from face-down.) The networks left it face-down through all of turn 3: at 13 prompts up to the last Substitoad
   activation they gave turning it up 0.18 to 0.33. They turned it up on their own turn 4, in a Battle Phase with no
   attack to make, at 0.52, with the lock already built. Would they have used it face-up? The record was replayed
   with the card turned up in turn 3's Draw Phase and the owner's moves kept as played: the networks pass at all
