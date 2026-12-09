@@ -2045,17 +2045,16 @@ function c70342110.activate(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 )lua";
-  // Shrink: the original ATK becomes half the original ATK until the End Phase, then other changes
-  // apply on top; a second Shrink gives the same value. c55713623.halved is the one place the value is
-  // worked out:
+  // Shrink: the original ATK becomes half the printed ATK until the End Phase (the Edison card text),
+  // then other changes apply on top; a second Shrink gives the same value. c55713623.halved is the one
+  // place the value is worked out:
   //  - printed ATK "?" or 0 (Chimeratech Fortress Dragon, Chimeratech Overdragon, Tragoedia): 0. The
   //    core then removes the monster's own set value, so it stays 0 (Chimeratech ruling; owner's ruling
-  //    for Overdragon). Gains such as Tragoedia's still apply on top (Tragoedia ruling).
-  //  - printed ATK and an own effect that gives a new original ATK while it applies (Gladiator Beast
-  //    Laquari, 2100): that value is halved, worked out again if it changes (Gren Maju ruling), and
-  //    Shrink is registered as a SINGLE_RANGE effect so the core does not remove Laquari's own effect;
-  //    it gives 2100 again once Shrink ends and on every later Summon by a Gladiator Beast.
-  //  - otherwise half the printed ATK.
+  //    for Overdragon). Gains such as Tragoedia's still apply on top (Tragoedia ruling; the owner).
+  //  - otherwise half the printed ATK. Gladiator Beast Laquari at 2100 becomes 900, not 1050 (the
+  //    owner's ruling, December 9). For a monster with a printed ATK and an own effect that gives a new
+  //    original ATK, Shrink is registered as a SINGLE_RANGE effect so the core does not remove that
+  //    effect: Laquari is 2100 again once Shrink ends and on every later Summon by a Gladiator Beast.
   if(name == "c55713623.lua") return R"lua(
 --収縮
 function c55713623.initial_effect(c)
@@ -2085,11 +2084,6 @@ end
 function c55713623.halved(c)
 	local atk=c:GetTextAttack()
 	if atk<=0 then return 0 end
-	for _,te in ipairs(c55713623.own_set(c)) do
-		local v=te:GetValue()
-		if type(v)=="function" then v=v(te,c) end
-		atk=math.max(0,v)
-	end
 	return math.ceil(atk/2)
 end
 function c55713623.value(e,c)

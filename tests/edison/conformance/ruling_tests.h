@@ -1226,7 +1226,7 @@ inline void shrink_laquari(ConfAssets& a, int rule, bool trace, int point) {
   setup(p.activated(shrink) && resummoned >= 0, "Shrink did not resolve or Laquari was not Summoned again");
   observed("Laquari ATK: Summoned by Test Tiger " + std::to_string(before) + ", after Shrink " + std::to_string(after) +
            ", after the End Phase " + std::to_string(next_turn) + ", Summoned again by Test Tiger " + std::to_string(resummoned));
-  if (point == 0) expect_rule(after == 1050, "Shrink ruling: half the original ATK, 2100 by its own effect, is 1050");
+  if (point == 0) expect_rule(after == 900, "Owner's ruling and the Edison text: half the printed ATK, 1800, is 900 though Laquari is 2100");
   if (point == 1) expect_rule(next_turn == 2100, "Shrink ends in the End Phase; Laquari's own effect gives 2100 again");
   if (point == 2) expect_rule(resummoned == 2100, "Summoned again by a Gladiator Beast, Laquari has 2100 ATK");
 }
@@ -1982,7 +1982,7 @@ inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
   r.both("510C", "HAMSTER ANSWERED NO", "Activated; nothing Summoned.", [&a, t](int o, bool) { hamster_case(a, o, t, true, false); });
   r.both("511B", "ICARUS AND SOUL EXCHANGE TARGET FACE-DOWN", "Icarus is not offered.", [&a, t](int o, bool) { icarus_soul(a, o, t, false); });
   r.both("511C", "ICARUS WITH OWN FACE-DOWN WINGED BEAST", "Icarus is offered.", [&a, t](int o, bool) { icarus_soul(a, o, t, true); });
-  r.both("514A", "SHRINK ON LAQUARI", "1050 while Shrink applies.", [&a, t](int o, bool) { shrink_laquari(a, o, t, 0); });
+  r.both("514A", "SHRINK ON LAQUARI", "900 while Shrink applies.", [&a, t](int o, bool) { shrink_laquari(a, o, t, 0); });
   r.both("514B", "LAQUARI AFTER SHRINK ENDS", "2100 after the End Phase.", [&a, t](int o, bool) { shrink_laquari(a, o, t, 1); });
   r.both("514C", "LAQUARI SUMMONED AGAIN AFTER SHRINK", "2100 on a new Gladiator Beast Summon.", [&a, t](int o, bool) { shrink_laquari(a, o, t, 2); });
   r.both("505A", "STARDUST VERSUS STRATOS DESTROY", "Stardust is not offered.", [&a, t](int o, bool) { stratos_destroy(a, o, t, true); });
