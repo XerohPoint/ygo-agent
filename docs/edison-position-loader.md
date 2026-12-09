@@ -387,13 +387,21 @@ Those figures are a guide: the real fixes are being built with tests and will be
   is right and the log is the player's count; such a game cannot follow as typed.
 - *Royal Oppression* was normally turned face-up and paid for in the window of the Special Summon it negates.
   The card script lets its negation be used only when it is already face-up (its activation is a separate free
-  chain), so the engine should refuse what the players did: read from the script and from where EWC23/07
-  stops, not tried in a duel. If so it is a difference in our rules for a main Edison card, for play as well as
-  for matching. Open.
+  chain). The owner's fourth board game shows the same: face-down, the only option offered was the bare
+  activation, and "Negate Special Summon" was offered only once the card was face-up.
+  The Edison rulings (edisonformat.com, individual card rulings P to R, read December 9) say the effect can be
+  used when the card is activated, that is flipped face-up; that it can be activated at the Summon negation
+  timing, as Black Horn of Heaven is; that it can answer a card or effect that would Special Summon; and that if
+  the card is flipped without the effect being used, the effect cannot be activated later in that same chain.
+  So a Set Royal Oppression can be turned face-up and used in one step, against a Summon or against an effect,
+  and our engine allows only the flip. It is a difference in our rules for a main Edison card, in play as well
+  as in matching. The page gives no example of a Summon that starts no chain other than by the comparison with
+  Black Horn of Heaven; the owner says players did it. Not fixed: a card-script change, the owner's decision.
 - *Super-Nimble Mega Hamster:* the player shows the monster face-up so the opponent sees what was Summoned, then
   turns it face-down. The "Set" line a turn later is that. A logging habit the matcher can write out.
-- *Late Traps:* not answered; the owner asked for the examples (BEAK04/12 turn 13, ELCQ23B/01 turn 2, EWCQ03/07
-  turn 5, EWCQ09/04 turn 3, PBR34/01 turn 8, RGEF01/07 turn 5).
+- *Late Traps:* all six are take-backs, the owner says after seeing them (BEAK04/12 turn 13, ELCQ23B/01 turn 2,
+  EWCQ03/07 turn 5, EWCQ09/04 turn 3, PBR34/01 turn 8, RGEF01/07 turn 5): the turn player went on too fast and
+  stepped back to Main Phase 1 so the opponent could answer the Summon.
 
 **Limits.** The 39 games have not been through `agree_batch.py`, and `review.py`'s new label changes that
 tool's stamp, so its cached results are recomputed and `--table` on older folders refuses. A real activation

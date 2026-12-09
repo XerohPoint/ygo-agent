@@ -1,7 +1,8 @@
 # Learning from the players' games: design
 
-**Status: design, written December 9, 2026 at the owner's request. Nothing in it has been built, trained or
-played. Starting stage 0 is the owner's decision.**
+**Status: design, written December 9, 2026 at the owner's request. The owner said to start stage 0 the same
+day: the row writer is being built and the baseline waits for the matcher's fixes to settle the set of clean
+games. Nothing is trained or played.**
 
 ## The problem, and why this is the next thing to try
 
