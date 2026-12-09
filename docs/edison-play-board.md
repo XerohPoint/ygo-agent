@@ -1,8 +1,9 @@
 # Edison play board
 
 **Status: a person can play the networks on a board in the browser, and each game is recorded as a position-loader
-script (December 8, 2026). Built for the owner's games against the networks. Tested on games between the networks;
-no game by a person has been played on it yet.**
+script (December 8, 2026). Built for the owner's games against the networks. The owner has played one game, won it
+on turn 5, and marked two plain mistakes by the networks, which the record confirms; the search does not avoid them
+reliably (below).**
 
 Why: the networks go on where tournament players stop, and neither more search nor games between the networks see
 that as a mistake ([loader report](edison-position-loader.md)). A strong player at the table tests it directly, and
@@ -77,6 +78,15 @@ definition as "the networks' move" in the agreement measure. With a search, the 
 (budget 64 or 512, depth 48, four candidates), and the search is told the person's list, as in all of this
 project's search games. The networks alone are told nothing.
 
+**Passing again.** The engine may ask a seat "respond?" twice with nothing changed in what the seat sees: two
+windows of one phase. The repeat guard, made to stop loops, then takes away the pass it has already seen, and what
+is left is to activate something. In 40 games between the networks that was 92 of 4,687 decisions (2.0%), in 33 of
+the games: a card or a cost spent by the guard, not by the networks' choice. Found in the owner's first game.
+Passing a response window cannot loop, so on the board the networks pass again there, as they did at the same
+sight a moment before; the decision is recorded with `passed_again`. With the change, the same 40 pairings ran to
+5,496 decisions with 283 such passes. This is the board's rule only. The guard in self-play, training and every
+measured game is unchanged, and what it has cost there is not measured.
+
 ## The record
 
 Under `/home/mada/ygo-agent/build/edison-play/games/<start time>/`, outside the repository:
@@ -131,10 +141,32 @@ Known and left: the public memory forgets by counts between decisions, so an eff
 and removes a face-down card in one step could slip past it; none was found. Whether a player may look at their own
 face-down banished cards is taken as yes.
 
+## The owner's first game (December 8)
+
+Frog Monarch against the networks alone on `blackwing`, the owner first. The owner won on turn 5 and wrote three
+notes. The record was replayed with each network's probabilities, and the search was asked at the same points
+(first network, 64 and 512 playouts, the board's seeds for that game).
+
+- **Mind Control in Main Phase 2** on the owner's only monster, with nothing to Tribute it for and no Tuner: the
+  monster went back at the End Phase. Owner: a card wasted for no benefit. The networks gave it 0.55 (0.70, 0.65,
+  0.32), ending the turn 0.21. The search at 64 playouts also plays it; at 512 it ends the turn. Its four options
+  lie within 0.05 of each other at either budget, so neither choice is a finding.
+- **Royal Oppression against Treeborn Frog, five times in one Standby Phase**, 800 Life Points each, 4,400 down to
+  400. Owner: a mistake, as Treeborn Frog can be activated again and again. Each time the networks gave it 0.57 to
+  0.60 and disagreed among themselves (0.45 to 0.73). The search passes at the first two by 0.03 to 0.04 and then
+  sees no difference: it already puts the networks' result at -0.96 to -1.00 either way. The sixth activation could
+  not be answered, and Caius the Shadow Monarch's effect ended the game.
+- Between the two, the repeat guard made the networks flip Royal Oppression in the Draw Phase, where they had just
+  preferred to pass (0.51 to 0.49). That is the rule changed under "Passing again".
+
+What it shows, from one game: these are not the stopping habit. They are costs paid for nothing, at choices the
+networks hold near even and split on, and the search does not settle them because its playouts are the same
+networks' play on both sides. Both points are exact loader positions with the owner's verdict, kept with the game
+outside the repository.
+
 ## Limits
 
-- No finished game by a person yet. The page was looked at and clicked through for a few turns, not played to the
-  end by hand.
+- One finished game by a person so far.
 - With a search, the time the networks take can tell that they were asked something (above).
 - The 21 old lists only, with round 7's networks. The wider networks and added lists are not wired in.
 - One game at a time, one browser. No takebacks: a misclick stands, as the record must be the game.

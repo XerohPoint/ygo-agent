@@ -412,7 +412,13 @@ class Game:
 
     def networks_play(self):
         """One decision of the networks' seat: the option the three networks give the highest mean probability, among
-        those the repeat guard allows; or the search's choice when a search is asked for."""
+        those the repeat guard allows; or the search's choice when a search is asked for.
+
+        One exception to the guard. The engine may ask a seat "respond?" twice with nothing changed in what the seat
+        sees (two windows of one phase). The guard, made to stop loops, then takes away the pass it has already seen,
+        and what is left is to activate something: in games between the networks that was 2.0% of all decisions, each
+        a card or a cost spent because of the guard and not by the networks' choice. Passing a response window
+        cannot loop, so here the networks pass again, as they did at the same sight a moment before."""
         if self.to_act() != "networks":
             raise ValueError("it is not the networks' decision")
         ranked = [self.e(f"rank {n}") for n in self.e.nets]
@@ -430,7 +436,11 @@ class Game:
         chosen = max(allowed, key=lambda i: mean[i])
         record = {"n": len(self.decisions), "seat": first["seat"], "by": "networks", "rows": first["rows"], "allowed": allowed,
                   "probabilities": {n: [round(x, 5) for x in p] for n, p in zip(self.e.nets, probs)}, "networks_top": chosen}
-        if self.search and count > 1:
+        again = self._pass_again(first["seat"], allowed)
+        if again is not None:
+            record["passed_again"] = True
+            chosen = again
+        elif self.search and count > 1:
             s = self.e(f"search {self.e.nets[0]} {self.search['budget']} {self.search['depth']} {self.search['candidates']} {self.search['seed'] + len(self.decisions)}")
             if not s.get("ok"):
                 raise RuntimeError(f"search: {s.get('refused') or s.get('error')}")
@@ -438,6 +448,17 @@ class Game:
             chosen = s["chosen"]
         record["chosen"] = chosen
         self._play(chosen, first["rows"][chosen], record)
+
+    def _pass_again(self, seat, allowed):
+        """The index of "pass" when this is a response prompt and the repeat guard has taken the pass away; else None."""
+        import rank_position as RP
+        view = self.view if self.view.get("seat") == seat and "options" in self.view else self.e(f"view {seat}")
+        if view.get("msg") != "select_chain":
+            return None
+        for i, o in enumerate(view["options"]):
+            if RP.describe(o["row"], self.by_id) == "Cancel chain":
+                return i if i not in allowed else None
+        return None
 
     def note(self, text):
         self.notes.append({"decision": len(self.decisions), "turn": self.view.get("turn") if self.view else None, "text": text, "time": time.strftime("%Y-%m-%d %H:%M:%S")})

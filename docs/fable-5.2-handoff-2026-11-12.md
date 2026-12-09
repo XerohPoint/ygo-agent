@@ -127,7 +127,11 @@ Edison expert.
   `build/edison-play/games/`. Tested on games between the networks (60 games, both seats' views held against each
   other; the server played through HTTP with every page state checked; every record replays in the loader) and
   reviewed independently, whose main finding, that the page could tell when the networks were asked to respond, is
-  fixed. No finished game by a person yet. The owner offered to play
+  fixed. The owner's first game (won on turn 5) marked two plain mistakes, confirmed in the record: Mind Control
+  spent for nothing, and 4,000 Life Points paid to Royal Oppression against a Treeborn Frog that can try again. The
+  networks hold both near even and the search does not settle them. It also showed the repeat guard forcing an
+  activation where the networks had passed (2.0% of decisions between the networks); the board now passes again
+  there, and the guard elsewhere is unchanged and its cost unmeasured. The owner offered to play
   Frog Monarch against it; their games and notes are the next evidence on the stopping habit.
 - **Next:** stopping has to be learned from the players' games themselves or judged by the owner, not by
   self-play. Design, before any run, a term fitted to the players' moves in cleanly followed games, read on
