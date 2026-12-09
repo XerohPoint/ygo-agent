@@ -1,9 +1,9 @@
 # Edison play board
 
 **Status: a person can play the networks on a board in the browser, and each game is recorded as a position-loader
-script (December 8, 2026). Built for the owner's games against the networks. The owner has played one game, won it
-on turn 5, and marked two plain mistakes by the networks, which the record confirms; the search does not avoid them
-reliably (below).**
+script (December 8, 2026). Built for the owner's games against the networks. The owner has played two games, won both,
+and marked plain mistakes by the networks in each, which the records confirm; where it was asked, the search did
+not avoid them reliably (below).**
 
 Why: the networks go on where tournament players stop, and neither more search nor games between the networks see
 that as a mistake ([loader report](edison-position-loader.md)). A strong player at the table tests it directly, and
@@ -141,7 +141,9 @@ Known and left: the public memory forgets by counts between decisions, so an eff
 and removes a face-down card in one step could slip past it; none was found. Whether a player may look at their own
 face-down banished cards is taken as yes.
 
-## The owner's first game (December 8)
+## The owner's games (December 8)
+
+**First game.**
 
 Frog Monarch against the networks alone on `blackwing`, the owner first. The owner won on turn 5 and wrote three
 notes. The record was replayed with each network's probabilities, and the search was asked at the same points
@@ -159,14 +161,24 @@ notes. The record was replayed with each network's probabilities, and the search
 - Between the two, the repeat guard made the networks flip Royal Oppression in the Draw Phase, where they had just
   preferred to pass (0.51 to 0.49). That is the rule changed under "Passing again".
 
-What it shows, from one game: these are not the stopping habit. They are costs paid for nothing, at choices the
+**Second game.** The same lists, the networks first; the owner won on turn 8, with two notes. Played before the
+server took up "Passing again", so the guard again flipped Royal Oppression in a Draw Phase (pass 0.82).
+
+- **Bottomless Trap Hole, then Torrential Tribute chained on top of it**, against one Tribute Summoned monster.
+  Owner: Bottomless alone would have banished it; with both, Torrential Tribute resolves first, the monster is only
+  destroyed and Bottomless has nothing left, so one Trap is wasted and the other made worse. The networks gave
+  Bottomless 0.56, then Torrential Tribute on top 0.61 (0.74, 0.56, 0.53).
+- **Royal Oppression against Treeborn Frog again**, three times (0.56, 0.56, 0.52), 2,400 Life Points; the fourth
+  time they passed at an even 0.50.
+
+What it shows, from two games: these are not the stopping habit. They are costs paid for nothing, at choices the
 networks hold near even and split on, and the search does not settle them because its playouts are the same
 networks' play on both sides. Both points are exact loader positions with the owner's verdict, kept with the game
 outside the repository.
 
 ## Limits
 
-- One finished game by a person so far.
+- Two finished games by a person so far.
 - With a search, the time the networks take can tell that they were asked something (above).
 - The 21 old lists only, with round 7's networks. The wider networks and added lists are not wired in.
 - One game at a time, one browser. No takebacks: a misclick stands, as the record must be the game.
