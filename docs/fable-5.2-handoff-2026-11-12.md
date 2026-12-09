@@ -90,6 +90,9 @@ Edison expert.
   trained). Royal Oppression, Set, can be flipped and used in one step against an effect that Special Summons, and
   not against a Summon that starts no chain (Cyber Dragon, a Synchro Summon), where the Edison rulings and the
   owner say it can: tried in the engine. A card-script change, not made, the owner's decision.
+  **Card rulings audit (December 9, at the owner's request):** [edison-card-rulings-audit.md](edison-card-rulings-audit.md).
+  All 222 cards the networks know were read against edisonformat.net's Edison rulings and the suspected points
+  played out in the engine: 28 differences seen in a duel, none fixed, five questions with the owner.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

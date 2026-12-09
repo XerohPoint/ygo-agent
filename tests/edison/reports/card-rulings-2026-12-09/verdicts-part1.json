@@ -1,0 +1,161 @@
+{
+ "binary": "/home/mada/ygo-agent/.claude/worktrees/edison-tech-lead-handoff-a8ba76/build/forward_model/edison_position (Dec 8 10:07; /home/mada/ygo-agent/build/forward_model/ does not exist)",
+ "items": [
+  {
+   "item": 1,
+   "suspicion": "Gladiator Beast tag-out under Skill Drain",
+   "verdict": "CONFIRMED",
+   "tests": "t01_gb_skilldrain.py",
+   "evidence": "Bestiari (and Laquari) attack a Set Mystical Elf in turn 3. Without Skill Drain the tag-out is offered and resolves (Laquari Summoned). With Skill Drain face-up neither Bestiari's nor Laquari's tag-out is ever offered; the turn goes on to Main Phase 2."
+  },
+  {
+   "item": 2,
+   "suspicion": "Future Fusion vs face-up Royal Oppression",
+   "verdict": "CONFIRMED",
+   "tests": "t02_future_fusion.py",
+   "evidence": "Both halves differ: no Royal Oppression offer against Future Fusion's activation (control: offered against Call of the Haunted), but offered to both seats against the turn-7 Standby Fusion Summon (chain link 1)."
+  },
+  {
+   "item": 3,
+   "suspicion": "Deck Devastation Virus vs '?' ATK",
+   "verdict": "CONFIRMED",
+   "tests": "t03_ddv.py",
+   "evidence": "Tragoedia in the hand survives the Virus (Mystical Elf 800 is destroyed); a Tragoedia drawn in turn 4 survives (control: a drawn Mystical Elf is destroyed). Face-down on the field not tested."
+  },
+  {
+   "item": 4,
+   "suspicion": "Dimensional Prison + Fiendish Chain",
+   "verdict": "CONFIRMED",
+   "tests": "t04_dprison.py",
+   "evidence": "Spear Dragon attacks; Dimensional Prison on it. No response: banished. Fiendish Chain chained on it: Spear Dragon stays on the field."
+  },
+  {
+   "item": 5,
+   "suspicion": "Armory Arm burn uses field ATK",
+   "verdict": "CONFIRMED",
+   "tests": "t05_armory_arm.py",
+   "evidence": "Warwolf+Arm (3000) destroys Battle Ox with Axe of Despair (2700 on the field, 1700 printed): seat 1 loses 2000 = 300 battle + 1700 burn (printed ATK), not 2700."
+  },
+  {
+   "item": 6,
+   "suspicion": "Gladiator Beast Darius when Darius is flipped/leaves",
+   "verdict": "CONFIRMED",
+   "tests": "t06_darius.py, t06b_bestiari_probe.py",
+   "evidence": "Darius revives Bestiari. Probe: Bestiari's mandatory destroy-a-Spell/Trap effect does nothing when negated (positive control t06b: not negated, Waboku destroyed). Book of Moon on Darius in response, or Darius bounced by Compulsory Evacuation Device in response: Bestiari still negated. Darius flipped face-down later: in turn 5 Bestiari battles and gets no tag-out (still negated)."
+  },
+  {
+   "item": 7,
+   "suspicion": "Gladiator Beast Secutor",
+   "verdict": "CONFIRMED",
+   "tests": "t07b_secutor_ladd.py, t07_secutor.py",
+   "evidence": "Light and Darkness Dragon negates the activation: Secutor activates again until LADD is down to 800/400 (4 negations), then resolves. With 1 free zone and with 0 free zones Secutor activates and resolves doing nothing: both GBs stay in the Deck."
+  },
+  {
+   "item": 8,
+   "suspicion": "Samnite's Summoned-by-GB status after a temporary negation",
+   "verdict": "CONFIRMED",
+   "tests": "t08_samnite.py",
+   "evidence": "Samnite tagged in; Forbidden Chalice on it in turn 4; turn 5 Samnite destroys Giant Soldier of Stone by battle: no search offered (control without Chalice: search offered and taken). The Book of Moon half was not tested."
+  },
+  {
+   "item": 9,
+   "suspicion": "Ancient Fairy Dragon once-per-turn and search",
+   "verdict": "CONFIRMED",
+   "tests": "t09_afd.py",
+   "evidence": "After effect 1, Torrential Tribute and Call of the Haunted revive AFD in the same turn: no AFD activation offered (Neo Bug in hand). Effect 2 destroying Gaia Power: no search when the Deck's only Field Spell is another Gaia Power; with Necrovalley in the Deck the search is offered and taken. The soft-once-per-turn half rests on the PSCT, not an explicit ruling."
+  },
+  {
+   "item": 10,
+   "suspicion": "Elemental HERO Stratos destroy mode",
+   "verdict": "CONFIRMED",
+   "tests": "t10_stratos.py",
+   "evidence": "Stratos (Prisma face-up) destroy mode: seat 1 is offered Stardust Dragon's negation (and it negates and destroys Stratos). Unanswered, the only Spell/Trap (Waboku) is destroyed with no choice of zero."
+  },
+  {
+   "item": 11,
+   "suspicion": "Infernal Prodigy banished from the GY",
+   "verdict": "CONFIRMED",
+   "tests": "t11_prodigy.py",
+   "evidence": "Prodigy Tributed for Destiny HERO - Dasher: control draws in the End Phase (Deck 34 -> 33); with D.D. Crow banishing it from the GY there is no draw (Deck stays 34)."
+  },
+  {
+   "item": 12,
+   "suspicion": "Beckoning Light + Disappear",
+   "verdict": "CONFIRMED",
+   "tests": "t12_beckoning.py",
+   "evidence": "Hand: Neo Bug; GY LIGHT: Mystical Elf. Disappear chained on Mystical Elf: Neo Bug is discarded anyway, nothing added (ruling: no discard, no add)."
+  },
+  {
+   "item": 13,
+   "suspicion": "Archlord Kristya under Skill Drain",
+   "verdict": "CONFIRMED",
+   "tests": "t13_kristya.py",
+   "evidence": "Kristya Tribute Summoned with Skill Drain face-up, destroyed by Torrential Tribute: returned to the top of the Deck (same as the control without Skill Drain)."
+  },
+  {
+   "item": 14,
+   "suspicion": "Sirocco's lock on a target Set and flipped up",
+   "verdict": "REFUTED",
+   "tests": "t14_sirocco.py",
+   "evidence": "Sirocco targets itself, Book of Moon flips it, Book of Taiyou flips it up (no Flip Summon offered that turn): Sirocco is 2000 and no attack is offered to Sirocco or Gale. Control without the effect: both may attack."
+  },
+  {
+   "item": 15,
+   "suspicion": "Drill Warrior returning with no free zone",
+   "verdict": "REFUTED",
+   "tests": "t15_drill.py",
+   "evidence": "Drill banished in turn 5; 4 Sheep Tokens and a Set Battle Ox fill the zones; turn 7 Standby: Drill goes to the Graveyard and no card is added."
+  },
+  {
+   "item": 16,
+   "suspicion": "Heraklinos negation when no longer face-up",
+   "verdict": "CONFIRMED",
+   "tests": "t16_heraklinos.py",
+   "evidence": "MST on Waboku, Heraklinos chains, Book of Moon flips Heraklinos: MST resolves and Waboku is destroyed. Control without Book of Moon: MST negated, Waboku stays."
+  },
+  {
+   "item": 17,
+   "suspicion": "Charge of the Light Brigade with 3 cards in the Deck",
+   "verdict": "CONFIRMED",
+   "tests": "t17_charge.py",
+   "evidence": "Deck milled down by Ehren: with exactly 3 cards (two Ryko among them) the activation is offered; it sends all 3 and searches nothing (ruling: needs 4)."
+  },
+  {
+   "item": 18,
+   "suspicion": "Flip Flop Frog targets",
+   "verdict": "CONFIRMED (ruling text to confirm)",
+   "tests": "t18_flipflop.py",
+   "evidence": "Flip Summoned with its owner's Neo Bug and the opponent's Battle Ox on the field: the only candidate is Battle Ox (taken without a choice). The Edison PSCT says 'monsters from the field'."
+  },
+  {
+   "item": 19,
+   "suspicion": "Ehren shuffles a Set Flip monster",
+   "verdict": "CONFIRMED",
+   "tests": "t19_ehren.py",
+   "evidence": "Ehren attacks a Set Ryko: Ryko shuffled into the Deck, seat 1 is never prompted, no Flip effect. Control (Battle Ox attacks): Ryko's Flip effect activates."
+  },
+  {
+   "item": 20,
+   "suspicion": "Black Whirlwind + Blizzard chain vs Royal Oppression",
+   "verdict": "REFUTED",
+   "tests": "t20_whirlwind.py",
+   "evidence": "Blizzard CL1, Whirlwind CL2: seat 1 gets no response window with Royal Oppression. Order reversed (Blizzard CL2): Royal Oppression offered."
+  },
+  {
+   "item": 21,
+   "suspicion": "Overdragon via Future Fusion with Cyber Phoenix",
+   "verdict": "CONFIRMED",
+   "tests": "t21_overdragon.py",
+   "evidence": "Cyber Phoenix face-up in Attack Position; in turn 7 Overdragon is Summoned, its effect sends Phoenix and Future Fusion to the GY, and Overdragon is destroyed (ruling: it stays)."
+  }
+ ],
+ "questions_for_owner": [
+  "Ancient Fairy Dragon: if it leaves the field and is revived in the same turn (or a second copy is on the field), can it use its effects again that turn?",
+  "Flip Flop Frog: can its flip effect return your own monsters, or only your opponent's?"
+ ],
+ "not_tested": [
+  "Item 3: a '?' ATK monster face-down on the field (no low-Level '?' ATK monster was set up).",
+  "Item 8: the Book of Moon half (flipped face-down then up).",
+  "Item 14: a same-turn Flip Summon after Book of Moon; the engine does not offer it, so Book of Taiyou was used."
+ ]
+}

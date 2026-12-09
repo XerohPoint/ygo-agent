@@ -1,0 +1,103 @@
+# Card rulings audit: every card the networks know
+
+**Status: measured December 9, 2026, at the owner's request. The engine differs from the Edison rulings in 28
+ways that were seen in a duel (one of them with its cause not isolated); five points wait on the owner's
+reading. Nothing was changed: no card script, no core rule. Which to fix is the owner's decision.**
+
+## What was checked
+
+- **Cards:** the 225 rows the networks know, less three tokens: 222 cards. Two have no effect and no script
+  (Blue-Eyes White Dragon, Flamvell Guard).
+- **Rulings:** the Edison rulings and Edison card text that edisonformat.net shows on each card's page, which it
+  loads from one data file a card in a public repository. Fetched December 9, 222 files, kept outside the
+  repository (`build/edison-rulings-2026-12-09/cards/`). The site's robots file allows reference use and
+  forbids training on its content; nothing is trained on it and no ruling text is copied here. Mystical Space
+  Typhoon, Thestalos and Raiza have no Edison rulings there; 45 cards in all have no ruling point to check.
+- **First pass, by reading:** two reviewers compared each ruling point with the card's script (and the Edison
+  overrides in `historical_scripts.h`, and the patched core where the point turns on it). 504 points:
+
+  | Class | Points |
+  | --- | ---: |
+  | The script agrees | 333 |
+  | Decided by the core's general rules, nothing in the script against it | 72 |
+  | Already covered by the November conformance matrix | 38 |
+  | The script differs (suspected) | 44 |
+  | The core is suspected | 6 |
+  | Cannot be told by reading | 11 |
+
+- **Second pass, in the engine:** two testers took the suspected points, 37 items, and played each out with the
+  position loader from stacked Decks by legal play, most with a control run that shows the effect working when
+  the suspected cause is taken away. Their scripts and transcripts are in
+  `build/edison-rulings-2026-12-09/tests/part{1,2}/`; the verdicts are in
+  `tests/edison/reports/card-rulings-2026-12-09/`. A suspicion counts below only if it was seen in a duel.
+
+This is not the whole of the rules. A ruling the site does not give is not checked, and the 72 points the core
+decides were read, not played.
+
+## Differences seen in the engine
+
+Ordered roughly by how often they would matter in play.
+
+| Card | The ruling | The engine |
+| --- | --- | --- |
+| Gladiator Beasts (Bestiari, Laquari; the same code path for the others) | The tag-out at the end of the Battle Phase can be activated and resolves under Skill Drain | Never offered while Skill Drain is face-up |
+| Royal Oppression | A Set copy can be flipped and used against a Summon that starts no chain | Only the flip is offered (Cyber Dragon, a Synchro Summon); the monster stays. Against an effect it works as ruled. |
+| Future Fusion | Royal Oppression can answer its activation and cannot answer the Standby Phase Summon | The reverse on both counts |
+| Machina Gearframe (Unions) | An effect that destroys the Union and its monster together destroys both | The Union goes and the monster stays (Icarus Attack on both, Black Rose Dragon) |
+| Deck Devastation Virus | A "?" ATK monster in the hand counts as 0 and is destroyed | Tragoedia in hand survives, and one drawn later |
+| Dimensional Prison | If the attack is stopped in the same chain (Fiendish Chain), the attacker is still banished | It stays on the field |
+| Red Dragon Archfiend against a Defense Position D.D. Warrior Lady | Its effect resolves before hers can activate | One chain; both are banished |
+| Shrink | Chimeratech Fortress Dragon goes to 0 at once | Half for the turn, then 0 from the End Phase on |
+| Shrink | A second copy does not halve again | 1900, 950, 475 |
+| Koa'ki Meiru Drago | Future Fusion cannot be activated for a LIGHT or DARK Fusion | It can |
+| Koa'ki Meiru Drago | Still applies when it is destroyed by battle | Tragoedia is Special Summoned off that damage |
+| Elemental HERO Stratos | Stardust Dragon cannot negate the destroy effect; zero may be destroyed | Stardust is offered; one card must be destroyed |
+| Armory Arm | Damage is the destroyed monster's ATK on the field | Its ATK in the Graveyard (1700, where it was 2700 on the field) |
+| Gladiator Beast Darius | If Darius leaves or is flipped before or after, the revived monster is no longer negated | It stays negated in all three cases |
+| Gladiator Beast Secutor | Negated once, it does not activate again | Activates again, four times against Light and Darkness Dragon |
+| Gladiator Beast Secutor | With one free zone it Summons one | Summons none |
+| Gladiator Beast Samnite | A negation that has ended does not take away "Summoned by a Gladiator Beast" | After Forbidden Chalice the turn before, the search is not offered |
+| Gladiator Beast Heraklinos | Its negation resolves even if it is no longer face-up | Flipped by Book of Moon in the chain, nothing is negated |
+| Archlord Kristya | Under Skill Drain it does not return to the Deck | It returns to the top of the Deck |
+| Evil HERO Infernal Prodigy | Draws in the End Phase even if banished from the Graveyard before then | No draw |
+| Beckoning Light | If a chained card leaves fewer LIGHT monsters, fewer cards are discarded | The whole hand is discarded and nothing added |
+| Ehren, Lightsworn Monk | A Set Flip monster it shuffles into the Deck activates its Flip Effect | Never activates (Ryko) |
+| Charge of the Light Brigade | Needs four cards in the Deck | Activates with three and searches nothing |
+| Super-Nimble Mega Hamster | The Flip Effect is mandatory | Optional, and not activated with no Beast in the Deck |
+| Soul Exchange | The target can be Tributed after it is flipped face-down | It cannot |
+| Super Rejuvenation | An opponent's Dragon you Tribute counts for you | No card drawn |
+| Ultimate Offering | Can be chained to itself with one monster in hand | Not offered |
+| Chimeratech Overdragon by Future Fusion with Cyber Phoenix face-up | Future Fusion's link is negated | Overdragon is destroyed when Future Fusion goes; whether the negation ever applied was not isolated |
+
+## Suspected by reading and refuted in the engine
+
+The engine follows the ruling: Royal Oppression flipped and used against an effect; Ultimate Offering flipped
+and used at once; the Lightsworn End Phase effects (each its own chain); Icarus Attack with an opponent's
+face-down Winged Beast; Blackwing - Sirocco's attack lock after its target is flipped; Drill Warrior returning
+with no free zone; Black Whirlwind with Blizzard as Chain Link 1.
+
+## Waiting on the owner
+
+- **Ancient Fairy Dragon:** revived the same turn it offers neither effect again. The Edison card text reads as
+  once per turn for that copy on the field. Which is right?
+- **Flip Flop Frog:** the engine returns only the opponent's monsters; the Edison card text says monsters from
+  the field. Can it return its owner's?
+- **Neo-Spacian Grand Mole against a Token:** Mole goes to the hand and the Token disappears. Does a Token count
+  as not returning, so that Mole stays?
+- **Icarus Attack and Soul Exchange:** an own face-down Winged Beast may be Tributed, an opponent's through Soul
+  Exchange may not. Do both stand?
+- **Shrink:** does every monster whose ATK is set by its own effect go to 0, as Chimeratech Fortress Dragon does?
+
+## Not tested
+
+A "?" ATK monster face-down on the field under Deck Devastation Virus; Samnite after Book of Moon (only the
+Forbidden Chalice case was run); Grand Mole when its target cannot return (no card in the pool sets it up);
+Mega Hamster with no free zone; rulings that need a card outside the pool (Macro Cosmos, Interdimensional Matter
+Transporter, Gren Maju Da Eiza, Protector of the Sanctuary).
+
+## What a fix involves
+
+Each difference is a change to a card script or, for some rows (the tag-out under Skill Drain, Unions, Ehren),
+to the core, which is pinned and certified (544 fixtures). A fix needs a conformance fixture that fails before and passes
+after, the certification rerun, and an independent review, as the November defects had. The networks were
+trained on the present behaviour, and the board server must be restarted to play with a changed script.

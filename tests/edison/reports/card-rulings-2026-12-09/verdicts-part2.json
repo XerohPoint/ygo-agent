@@ -1,0 +1,197 @@
+{
+ "verdicts": [
+  {
+   "item": "1a",
+   "card": "Royal Oppression (93016201)",
+   "suspicion": "Set copy cannot be flipped and used in one step against an effect that Special Summons",
+   "ruling_read_correctly": true,
+   "verdict": "REFUTED",
+   "test": "t01_royal_oppression.py",
+   "evidence": "Set Oppression; seat 1 activates One for One (CL1). Seat 0 offered only the bare activation; taking it (CL2) was followed at once by a yes/no 'use this card's effect now' prompt (system string 94) for Oppression; yes paid 800 (LP 7200) and One for One's Summon did not happen (Treeborn Frog stayed in the Deck)."
+  },
+  {
+   "item": "1b",
+   "card": "Royal Oppression (93016201)",
+   "suspicion": "Set copy cannot be flipped and used in the negation window of a Summon that starts no chain",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t01_royal_oppression.py",
+   "evidence": "Set Oppression vs Cyber Dragon's own Special Summon and vs a Synchro Summon of Stardust Dragon: seat 0 got one prompt, offering only the bare activation (effect 0); taking it flipped the card with no follow-up prompt, no LP paid, the monster stayed. Face-up control: the same Summons offered 'negate' to both seats; using it paid 800 and sent Cyber Dragon / Stardust Dragon to the GY; face-up vs One for One also negates."
+  },
+  {
+   "item": "2a",
+   "card": "Ultimate Offering (80604091)",
+   "suspicion": "Set copy cannot be flipped and its effect used in the same chain",
+   "ruling_read_correctly": true,
+   "verdict": "REFUTED",
+   "test": "t02_ultimate_offering.py",
+   "evidence": "Set Offering flipped in seat 0's Main Phase 1 (turn 3): the 'use effect now' yes/no followed at once; yes paid 500 (LP 7500) and Luster Dragon was Normal Summoned in that chain."
+  },
+  {
+   "item": "2b",
+   "card": "Ultimate Offering (80604091)",
+   "suspicion": "effect cannot be chained to itself with only 1 monster in hand",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t02_ultimate_offering.py",
+   "evidence": "Face-up Offering, 1 monster in hand: after the effect's CL1 no second activation was offered (LP 7500, one Summon). Control with 2 monsters in hand: offered at CL2, LP 7000, both Summoned."
+  },
+  {
+   "item": "3",
+   "card": "Machina Gearframe (42940404) / all Unions",
+   "suspicion": "'destroy this card instead' still applies when one effect destroys both",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t03_union.py",
+   "evidence": "Gearframe equipped to Cyber Dragon. Icarus Attack targeting Cyber Dragon and Gearframe: Gearframe to GY, Cyber Dragon stays on the field. Black Rose Dragon's destroy-all: the same. Ruling: both destroyed."
+  },
+  {
+   "item": "4",
+   "card": "Red Dragon Archfiend (70902743)",
+   "suspicion": "D.D. Warrior Lady chains to RDA's effect and banishes RDA",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t04_rda_ddwl.py",
+   "evidence": "RDA attacks a Set D.D. Warrior Lady: RDA's effect is CL1, seat 1 is offered Lady at CL2; taking it banished both RDA and Lady."
+  },
+  {
+   "item": "5a",
+   "card": "Shrink (55713623) vs Chimeratech Fortress Dragon",
+   "suspicion": "CFD's ATK is halved from its set value instead of becoming 0 permanently",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED (in part)",
+   "test": "t05_shrink.py",
+   "evidence": "CFD from 2 materials (2000). Shrink: 1000 for the rest of the turn; from the End Phase on 0, and still 0 on turn 5 (control without Shrink keeps 2000). Ruling: 0 at once and permanently. The difference is the Shrink turn (1000 instead of 0)."
+  },
+  {
+   "item": "5b",
+   "card": "Shrink (55713623)",
+   "suspicion": "a second Shrink halves again",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t05_shrink.py",
+   "evidence": "Luster Dragon 1900: first Shrink 950, second 475. Ruling: 950. Back to 1900 next turn."
+  },
+  {
+   "item": "6a",
+   "card": "Koa'ki Meiru Drago (12435193) vs Future Fusion",
+   "suspicion": "Future Fusion can be activated revealing a LIGHT/DARK Fusion",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t06_drago.py",
+   "evidence": "Drago face-up, Extra Deck only Cyber Twin Dragon (LIGHT) and Chimeratech Overdragon (DARK): Future Fusion offered and activated, Cyber Twin Dragon revealed, 2 Cyber Dragons sent from the Deck. With Flame Wingman (WIND) added, all three were offered for the reveal."
+  },
+  {
+   "item": "6b",
+   "card": "Koa'ki Meiru Drago (12435193) vs Tragoedia",
+   "suspicion": "Tragoedia can be Special Summoned off the battle damage of Drago's destruction",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t06_drago.py",
+   "evidence": "Drago (1900, Attack) destroyed by Gene-Warped Warwolf (2000), seat 0 at 7900: Tragoedia (DARK) offered and Special Summoned. Gorz not applicable (needs a direct attack)."
+  },
+  {
+   "item": "7",
+   "card": "Jain / Lumina / Lyla / Shire (Lightsworn End Phase mills)",
+   "suspicion": "the mills form one chain",
+   "ruling_read_correctly": true,
+   "verdict": "REFUTED",
+   "test": "t07_lightsworn.py",
+   "evidence": "Jain and Lyla face-up, Wulf next in the Deck: the End Phase offered both as separate activations; Jain's chain resolved alone (Wulf + Gemini Elf milled), Wulf Special Summoned in its own chain, then Lyla activated in a new chain and milled 3. One after another, as the ruling says."
+  },
+  {
+   "item": "8",
+   "card": "Neo-Spacian Grand Mole (80344569)",
+   "suspicion": "if the opponent's monster cannot return, Mole returns alone",
+   "ruling_read_correctly": true,
+   "verdict": "NOT TESTED (main case); token case observed",
+   "test": "t08_grand_mole.py",
+   "evidence": "No pool card found that removes the opposing monster or stops its return at the start of the Damage Step. Observed instead: Mole attacks a Sheep Token, effect accepted: Mole to the hand, the Token gone (3 of 4 left). Whether that breaks the ruling depends on whether a Token counts as returned."
+  },
+  {
+   "item": "9",
+   "card": "Super-Nimble Mega Hamster (5220687)",
+   "suspicion": "flip effect is optional and does not activate without a Beast",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t09_hamster.py",
+   "evidence": "Flip Summon with Nimble Momonga in the Deck: a yes/no prompt, declinable (declined: nothing happened). With no Level 3 or lower Beast in the Deck: no activation at all. No-free-zone case not run."
+  },
+  {
+   "item": "10",
+   "card": "Soul Exchange (68005187)",
+   "suspicion": "target flipped face-down can no longer be Tributed",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t10_soul_exchange.py",
+   "evidence": "Soul Exchange on the opponent's Luster Dragon: Tribute Summon of Frostosaurus offered. After Book of Moon turned Luster face-down: not offered."
+  },
+  {
+   "item": "11",
+   "card": "Soul Exchange / Icarus Attack (53567095)",
+   "suspicion": "Icarus Attack can Tribute an opponent's face-down Winged Beast via Soul Exchange",
+   "ruling_read_correctly": true,
+   "verdict": "REFUTED",
+   "test": "t10_soul_exchange.py",
+   "evidence": "Soul Exchange on the opponent's Set Bora: Icarus Attack not offered. Control with Bora face-up: offered, Bora Tributed, 2 cards destroyed."
+  },
+  {
+   "item": "12",
+   "card": "Super Rejuvenation (27770341)",
+   "suspicion": "the opponent's Dragon Tributed via Soul Exchange counts for the opponent",
+   "ruling_read_correctly": true,
+   "verdict": "CONFIRMED",
+   "test": "t10_soul_exchange.py",
+   "evidence": "Soul Exchange, Tribute Summon of Frostosaurus with the opponent's Luster Dragon, Super Rejuvenation activated: End Phase drew 0 (hand 4 to 4, Deck 33 to 33). Ruling: 1."
+  },
+  {
+   "item": "U1",
+   "card": "Starlight Road (58120309) vs Elemental HERO Stratos",
+   "suspicion": "UNCLEAR: depends on Stratos's operation info",
+   "ruling_read_correctly": true,
+   "verdict": "NOT TESTED",
+   "test": null,
+   "evidence": "Not run. By reading: Stratos declares destroy with count 1 over all Spells/Traps, so Road's 'more than 1 of yours' check can never hold, as the ruling says. Saber Slash not read."
+  },
+  {
+   "item": "U2",
+   "card": "Machina Gearframe / Peacekeeper (Union compendium)",
+   "suspicion": "UNCLEAR: compendium page not read",
+   "ruling_read_correctly": null,
+   "verdict": "NOT TESTED",
+   "test": null,
+   "evidence": "The compendium text is not in the card files; nothing specific to test beyond item 3."
+  },
+  {
+   "item": "U3",
+   "card": "Plaguespreader (IMT), Quickdraw (Macro Cosmos), Shrink (Gren Maju), Trade-In (Macro Cosmos), Super Rejuvenation (Protector)",
+   "suspicion": "UNCLEAR / DIFFERS with cards outside the pool",
+   "ruling_read_correctly": null,
+   "verdict": "NOT TESTED",
+   "test": null,
+   "evidence": "The other card is not in the pool."
+  },
+  {
+   "item": "U4",
+   "card": "Superalloy Beast Raptinus vs Doom Shaman",
+   "suspicion": "UNCLEAR",
+   "ruling_read_correctly": null,
+   "verdict": "NOT TESTED",
+   "test": null,
+   "evidence": "Not reached in the time."
+  }
+ ],
+ "questions_for_owner": [
+  "Grand Mole: when Mole battles a Token, does the Token count as 'not returning to the hand' so that Mole stays on the field, or are both treated as returned?",
+  "Icarus Attack lets you Tribute your own face-down Winged Beast, while Soul Exchange's ruling says an opponent's face-down monster has no Type and cannot be Tributed for Icarus: do both rulings stand as written?",
+  "Shrink: the first bullet halves the 'original ATK', the Chimeratech bullet gives 0 from the printed ATK; does every monster whose original ATK was set by its own effect (e.g. Chimeratech Overdragon) also go to 0?"
+ ],
+ "not_tested": [
+  "8 main case (no in-pool way found to remove or block the opposing monster at the start of the Damage Step)",
+  "9 no-free-zone case",
+  "6a second-Standby part (Drago died in its End Phase without a Dragon to reveal)",
+  "5 '?' ATK (Tragoedia: both give 0, not run)",
+  "U1-U4"
+ ],
+ "engine": "build/forward_model/edison_position of worktree edison-tech-lead-handoff-a8ba76 (Dec 8), serve mode, positions reached by legal play from stacked Deck orders"
+}
