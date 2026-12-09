@@ -82,7 +82,12 @@ Edison expert.
   more since December 9 with four logging habits the owner named written out (`shortcut-try/final2`; the decisions
   such a reading implies are labelled `inferred` and never count as the player's move). All 486 were then run
   with the habits (`batch-g1-v3`): 128 clean, the other 262 giving one game, so the habits are spent. The 340 not
-  followed are followed for a median of 60% of their turns and hold 39,002 decisions in those parts.
+  followed are followed for a median of 60% of their turns and hold 39,002 decisions in those parts. A diagnosis
+  of why they stop is in the loader document (most classified stops are the reader's and the matcher's own
+  bugs; fixes are being built), with the owner's rulings of December 9. **Next design, at the owner's word:**
+  [edison-players-design.md](edison-players-design.md), the players' moves as a second teacher beside the search
+  (split by tournament fixed; stage 0 builds a row writer; nothing run). Royal Oppression in the engine cannot
+  be turned face-up in the window of the Summon it negates, which the owner says players did: open.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

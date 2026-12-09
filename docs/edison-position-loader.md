@@ -359,6 +359,42 @@ the largest stock of tournament play in reach. The lines they stop at are of man
 out: a monster sent from the field to the Graveyard (48), an activation (54), another card sent to the Graveyard
 (62), a draw (32), a Special Summon (38), a banish (20), a Set (19), a return (19), a move between zones (18).
 
+**Why the 340 stop (December 9, a helper's diagnosis from the logs on disk; no fix is in the matcher yet).**
+194 games were given a cause by script, about 40 more by reading, and about 105 are unexplained.
+
+| Cause | Games | Kind |
+| --- | ---: | --- |
+| "Set" not stripped from "Returned Set X" and "Moved Set X" lines and from the control note | 41 | The log reader's bug |
+| An attack line that can only be passed by its own declaration step: after a late clean-up line (28), a flip's yes or no (11), a repeated line after a replay (11) | 50 | The matcher's bug |
+| The last activation before the concession never resolves in the log | 24 | The log ends early |
+| Goyo Guardian: the log moves the destroyed monster straight across; the engine sends it to the Graveyard and Special Summons it | 17 | Logging habit |
+| The other player's draws typed just before the concession | 16 | Logging habit |
+| A Token's attack has no code, so it can never match | 14 | The matcher's bug |
+| A Life Point line typed wrongly or corrected by hand | 12 | The player's correction |
+| A Trap typed late, around a step back to Main Phase 1 | 6 | Take-back, to be confirmed |
+| Super Rejuvenation, Super-Nimble Mega Hamster, Wulf typed "from Deck", control changes | 14 | Mixed |
+| Read by hand only, a few games each (Royal Oppression, Machina and Jinzo, Reckless Greed, Treeborn Frog and others) | about 43 | Mixed |
+
+A trial with scratch patches for the first, second, fifth and sixth rows and a Goyo rewrite, over 208 of the
+games at smaller budgets, followed 54 to the last card change, 46 with every end check met, and took 42 further.
+Those figures are a guide: the real fixes are being built with tests and will be counted at the batch's budget.
+
+**The owner's answers (December 9).**
+
+- *Super Rejuvenation* counts Dragons discarded by Card Destruction, and only Dragons. By that, the turn in
+  PBR56/01 has eight (two by Trade-In, one by Cards of Consonance, five by Card Destruction; a Tragoedia
+  discarded with them does not count), and the player drew seven, both times it resolved. So the engine's eight
+  is right and the log is the player's count; such a game cannot follow as typed.
+- *Royal Oppression* was normally turned face-up and paid for in the window of the Special Summon it negates.
+  The card script lets its negation be used only when it is already face-up (its activation is a separate free
+  chain), so the engine should refuse what the players did: read from the script and from where EWC23/07
+  stops, not tried in a duel. If so it is a difference in our rules for a main Edison card, for play as well as
+  for matching. Open.
+- *Super-Nimble Mega Hamster:* the player shows the monster face-up so the opponent sees what was Summoned, then
+  turns it face-down. The "Set" line a turn later is that. A logging habit the matcher can write out.
+- *Late Traps:* not answered; the owner asked for the examples (BEAK04/12 turn 13, ELCQ23B/01 turn 2, EWCQ03/07
+  turn 5, EWCQ09/04 turn 3, PBR34/01 turn 8, RGEF01/07 turn 5).
+
 **Limits.** The 39 games have not been through `agree_batch.py`, and `review.py`'s new label changes that
 tool's stamp, so its cached results are recomputed and `--table` on older folders refuses. A real activation
 typed as the very last action of a turn is now refused as a reading, which can cost a game and cannot fake one.
