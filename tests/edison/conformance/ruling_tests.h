@@ -1560,7 +1560,7 @@ inline void gb_tagout_drain(ConfAssets& a, int rule, bool trace, uint32_t gb, ui
 }
 
 inline constexpr uint32_t gb_secutor = 77642288, gb_samnite = 2619149, gb_heraklinos = 27346636, gb_equeste = 57731460,
-  kristya = 59509952, infernal_prodigy = 50304345, burial_dd = 48976825, beckoning_light = 16255442, waboku = 12607053;
+  kristya = 59509952, infernal_prodigy = 50304345, burial_dd = 48976825, beckoning_light = 16255442;
 inline card* find_card(const Play& p, int player, int location, uint32_t code) {
   for (card* c : p.zone(player, location)) if (c->data.code == code) return c;
   return nullptr;
