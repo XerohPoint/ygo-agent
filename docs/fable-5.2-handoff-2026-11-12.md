@@ -141,6 +141,14 @@ Edison expert.
   random in this environment, for both seats and in all training: the board now lets the person choose theirs
   (`discard_choice`, off by default everywhere else); the networks have never made that choice. The owner offered to play
   Frog Monarch against it; their games and notes are the next evidence on the stopping habit.
+- **A design for learning from results against an exploiter (December 9, nothing run).** The owner asked whether
+  to build the networks as AlphaGo Zero was built. [The design](edison-league-design.md): the loop already copies a
+  search; what it lacks is an estimate trained on results and an opponent that punishes waste, since against each
+  other a wasted card costs nothing. Three stages, each with its reading written first: exploiters against round 7
+  (about a day), a league round, then the search as teacher again. The owner's marked positions and a set of waste
+  meters are the exam and are never trained on. Read the same day: the value head registers two of the fourth
+  game's wasted cards after the fact while the choices play them, and a search of 512 playouts finds the Royal
+  Oppression flip and avoids the Typhoon but cannot tell the Book of Moon. Starting stage 1 is the owner's decision.
 - **Next:** stopping has to be learned from the players' games themselves or judged by the owner, not by
   self-play. Design, before any run, a term fitted to the players' moves in cleanly followed games, read on
   games held out, with the Special Summon lead as a stated second reading. It needs more followed games: 358 of

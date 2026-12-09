@@ -195,7 +195,9 @@ player ends the turn or goes to battle the networks would go on three times in f
 players' stop and the networks' next move the same (+0.19 points, −0.48 to +0.88), so search labels will not
 teach stopping and win rate between these networks does not see it; it has to be learned from the players' games
 or judged by the owner. A [board in the browser](edison-play-board.md) now lets the owner play the networks, with
-only their own seat's knowledge shown and every game recorded as a loader script.
+only their own seat's knowledge shown and every game recorded as a loader script. After four games, all won by
+the owner by cards, a [design](edison-league-design.md) (December 9, nothing run) proposes training on results
+against exploiters, with the owner's marked positions as a held-out exam.
 
 **Wider pilot, December 8, 2026 (development).** [Report](edison-wide-pilot.md). 116 more cards made known to the
 networks. One round of search labels did not show that knowing them helps (50.05% against a twin that reads them

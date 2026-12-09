@@ -219,6 +219,11 @@ two Dupe Frogs on the field; from turn 4 to the end the networks were not offere
   was not Tributed, back at the End Phase. Owner: for no reason, and a card lost. 0.61 (0.42, 0.76, 0.65). The
   same play as in the third game.
 
+The game was played without the search. Asked afterwards at these positions, a search of 512 playouts turns Royal
+Oppression up at the first two Substitoad activations and does not activate the Typhoon; it cannot tell the Book
+of Moon from going on, and at the Brain Control it counts the game lost whatever is played. The table and the
+value head's reading of all four games are in the [design that followed](edison-league-design.md).
+
 **Cards.** The owner's reading of the games: the networks lose card advantage, which is why the owner wins
 with a full hand. The records say the same. The owner's cards in hand and on the field less the networks', at the
 first decision of each turn:
