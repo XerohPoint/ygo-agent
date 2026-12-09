@@ -1,8 +1,8 @@
 # Card rulings audit: every card the networks know
 
-**Status: measured December 9, 2026, at the owner's request. The engine differs from the Edison rulings in 28
-ways that were seen in a duel (one of them with its cause not isolated); five points wait on the owner's
-reading. Nothing was changed: no card script, no core rule. Which to fix is the owner's decision.**
+**Status: measured December 9, 2026, at the owner's request. The engine differs from the Edison rulings in 30
+ways: 28 seen in a duel (one with its cause not isolated) and two more by the owner's rulings on what was
+seen. The owner said to fix them; the fixes are in progress and none is merged.**
 
 ## What was checked
 
@@ -76,17 +76,21 @@ and used at once; the Lightsworn End Phase effects (each its own chain); Icarus 
 face-down Winged Beast; Blackwing - Sirocco's attack lock after its target is flipped; Drill Warrior returning
 with no free zone; Black Whirlwind with Blizzard as Chain Link 1.
 
-## Waiting on the owner
+## The owner's rulings (December 9)
 
-- **Ancient Fairy Dragon:** revived the same turn it offers neither effect again. The Edison card text reads as
-  once per turn for that copy on the field. Which is right?
-- **Flip Flop Frog:** the engine returns only the opponent's monsters; the Edison card text says monsters from
-  the field. Can it return its owner's?
-- **Neo-Spacian Grand Mole against a Token:** Mole goes to the hand and the Token disappears. Does a Token count
-  as not returning, so that Mole stays?
-- **Icarus Attack and Soul Exchange:** an own face-down Winged Beast may be Tributed, an opponent's through Soul
-  Exchange may not. Do both stand?
-- **Shrink:** does every monster whose ATK is set by its own effect go to 0, as Chimeratech Fortress Dragon does?
+- **Ancient Fairy Dragon:** if it leaves the field and is Summoned again the same turn, it can use its effects
+  again. The engine's limit is by turn whatever happens to the card: a difference.
+- **Flip Flop Frog:** it can return its owner's monsters too. The engine returns only the opponent's: a
+  difference.
+- **Neo-Spacian Grand Mole against a Token:** Mole goes back to the hand. The engine does that.
+- **Icarus Attack and Soul Exchange:** both rulings stand (an own face-down Winged Beast may be Tributed, an
+  opponent's through Soul Exchange may not). The engine does that.
+- **Shrink:** every monster whose ATK is set by its own effect goes to 0, as Chimeratech Fortress Dragon does.
+
+With the first two, the differences seen come to 30. The owner said to fix them. The fixes are being made in
+two separate worktrees (`rulings-fix-a`, `rulings-fix-b`), as script overrides wherever a script can do it, each
+with a test that fails before and passes after; a difference that only the core can fix is recorded as a known
+failure with the change it needs, and is decided separately.
 
 ## Not tested
 
