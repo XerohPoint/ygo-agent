@@ -3,7 +3,10 @@
 **Status: measured December 9, 2026, at the owner's request. The engine differs from the Edison rulings in 29
 ways: 27 seen in a duel (one with its cause not isolated) and two more by the owner's rulings on what was
 seen. One reported at first, the Gladiator Beast tag-out under Skill Drain, was the test's mistake and is not a
-difference. The owner said to fix them; the fixes are in progress and none is merged.**
+difference. The owner said to fix them. Group B's eight script fixes are reviewed and merged on the local
+branch (December 9); group A's fourteen are written and reviewed and are having the review's follow-ups done;
+three need the core and are recorded as known failures D13 to D15 for the owner's decision. No binary in use
+has been rebuilt with the fixes yet.**
 
 ## What was checked
 
@@ -111,9 +114,39 @@ Forbidden Chalice case was run); Grand Mole when its target cannot return (no ca
 Mega Hamster with no free zone; rulings that need a card outside the pool (Macro Cosmos, Interdimensional Matter
 Transporter, Gren Maju Da Eiza, Protector of the Sanctuary).
 
+## The fixes (December 9)
+
+Every fix is a card override under rule 1 in `historical_scripts.h` with a conformance test of the ruling that
+fails on the unfixed engine and passes after; the certification (619 fixtures) passes before and after, and
+every earlier conformance case is unchanged. Each group was written by one helper and read by another against
+the rulings.
+
+**Group B, merged on the local branch** (tests 550 to 561): Darius (the revived monster is negated only while
+Darius is face-up on the field and linked; the exception for Darius banished by Bottomless Trap Hole as the
+ruling words it, after the review found the first version wider than the ruling); Secutor (no second activation
+after a negation; with one free zone one Gladiator Beast is Summoned and the other is destroyed by game
+mechanics, with none both are); the Summoned-by-a-Gladiator-Beast status of Samnite, Laquari and Secutor (kept
+through a negation that has ended, lost when flipped face-down; Laquari's by analogy, having no ruling of its
+own); Heraklinos; Archlord Kristya; Evil HERO Infernal Prodigy; Beckoning Light; Unions destroyed together with
+their monster.
+
+**Need the core, recorded as known failures with a failing test each.** A core change is a new certified
+package and is the owner's decision.
+
+| Defect | Difference | What the core would need | What else it touches |
+|---|---|---|---|
+| D13 | Red Dragon Archfiend against a Defense Position D.D. Warrior Lady: one chain, both banished | A step of its own after damage calculation in which Archfiend's destruction resolves before the other effects | A new response window in every Damage Step |
+| D14 | Koa'ki Meiru Drago destroyed by battle no longer stops Tragoedia | A monster destroyed by battle keeps its continuous effects until it leaves the field | Every such monster in that window: Jinzo, Kristya, ATK boosts |
+| D15 | Ehren shuffles a Set Flip monster into the Deck and its Flip Effect never activates | A Flip Effect whose trigger was raised on the field may activate wherever the card is now | Flip scripts would run with their card off the field |
+
+**What the networks will meet that they were not trained on.** Secutor asks which of two Gladiator Beasts to
+Summon when one zone is free; Samnite's search is offered after a Forbidden Chalice has worn off; Laquari is
+2100 in more positions; Infernal Prodigy draws from the banished pile. Group A adds a Royal Oppression option
+in the Summon window and yes-or-no questions when Stratos's and Hamster's effects resolve.
+
 ## What a fix involves
 
-Each difference is a change to a card script or, for some rows (the tag-out under Skill Drain, Unions, Ehren),
-to the core, which is pinned and certified (544 fixtures). A fix needs a conformance fixture that fails before and passes
-after, the certification rerun, and an independent review, as the November defects had. The networks were
-trained on the present behaviour, and the board server must be restarted to play with a changed script.
+A fix needs a conformance fixture that fails before and passes after, the certification rerun, and an
+independent review, as the November defects had. The networks were trained on the present behaviour, and the
+board server must be restarted to play with a changed script. After the fixes are merged every binary is
+rebuilt, and the matcher's batch and the players' rows are made again on the fixed engine.
