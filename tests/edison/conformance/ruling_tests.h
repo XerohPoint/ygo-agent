@@ -977,6 +977,355 @@ inline void book_resets_once_per_turn(ConfAssets& a, int rule, bool trace) {
   expect_rule(offered, "Book of Moon ruling: a monster flipped face-down forgets if it used its once-per-turn effect");
 }
 
+// ---------------------------------------------------------------- 55x: card rulings audit, group B
+// Gladiator Beast tag-out at the end of the Battle Phase, with or without Skill Drain face-up.
+// P1 attacks with the Gladiator Beast in turn 2 and is offered the tag-out once the Battle Phase ends.
+inline void gb_tagout_drain(ConfAssets& a, int rule, bool trace, uint32_t gb, uint32_t partner, bool drain) {
+  Play p(a, rule, trace);
+  p.monster(jerry_beans, 0, 0, POS_FACEUP_DEFENSE);
+  p.monster(gb, 1);
+  if (drain) p.faceup_st(skill_drain, 1);
+  p.deck(partner, 1);
+  p.end();
+  p.battle();
+  p.attack(gb, jerry_beans);
+  p.end_battle();
+  // A lone optional trigger is offered as a yes/no prompt, not a chain prompt.
+  p.accept(gb);
+  p.pick(partner);
+  p.start();
+  setup(!p.battles.empty(), "The Gladiator Beast did not battle");
+  observed("Tag-out offered " + yn(p.offered(gb, 1)) + ", activated " + yn(p.activated(gb)) + ", partner on field " +
+           yn(p.zone_has(1, LOCATION_MZONE, partner)) + ", Gladiator Beast in Deck " + yn(p.zone_has(1, LOCATION_DECK, gb)) +
+           ", negated links " + std::to_string(p.disabled.size() + p.negated.size()) + ";" + p.chain_text());
+  expect_rule(p.activated(gb), "Gladiator Beast ruling: the tag-out can be activated while Skill Drain applies");
+  expect_rule(p.zone_has(1, LOCATION_MZONE, partner) && p.zone_has(1, LOCATION_DECK, gb),
+              "Gladiator Beast ruling: the tag-out resolves while Skill Drain applies, without being negated");
+}
+
+inline constexpr uint32_t gb_secutor = 77642288, gb_samnite = 2619149, gb_heraklinos = 27346636, gb_equeste = 57731460,
+  kristya = 59509952, infernal_prodigy = 50304345, burial_dd = 48976825, beckoning_light = 16255442, waboku = 12607053;
+inline card* find_card(const Play& p, int player, int location, uint32_t code) {
+  for (card* c : p.zone(player, location)) if (c->data.code == code) return c;
+  return nullptr;
+}
+inline bool is_negated(card* c) { return c && c->is_status(STATUS_DISABLED); }
+inline int base_atk(Play& p, int player, uint32_t code) {
+  card* c = find_card(p, player, LOCATION_MZONE, code);
+  return c ? c->get_base_attack() : -1;
+}
+// Turn 1 passes; in turn 2 P1's Bestiari battles a Jerry Beans Man in Defense Position and tags out into `into`.
+// The opponent keeps a second Jerry Beans Man for a later battle.
+inline void gb_tag_in(Play& p, uint32_t into) {
+  p.monster(jerry_beans, 0, 0, POS_FACEUP_DEFENSE);
+  p.monster(jerry_beans, 0, 1, POS_FACEUP_DEFENSE);
+  p.monster(gb_bestiari, 1, 0);
+  p.deck(into, 1);
+  p.end();
+  p.battle();
+  p.attack(gb_bestiari, jerry_beans);
+  p.end_battle();
+  p.accept(gb_bestiari);
+  p.pick(into);
+}
+
+// Darius revives Laquari. mode 0: nothing responds and Darius stays; 1: Book of Moon on Darius in response
+// to its effect; 2: Compulsory Evacuation Device on Darius in response; 3: Darius flipped by Book of Moon
+// in the next turn; 4: Bottomless Trap Hole banishes Darius in response; 5: Compulsory Evacuation Device
+// returns Darius in the next turn, so the revived monster is shuffled into the Deck; 6: Ring of Destruction
+// destroys Darius in response while Macro Cosmos (outside the known pool) is face-up, so it is destroyed and
+// banished, but not by Bottomless Trap Hole.
+inline void darius_case(ConfAssets& a, int rule, bool trace, int mode) {
+  Play p(a, rule, trace);
+  gb_tag_in(p, gb_darius);
+  p.grave(gb_laquari, 1);
+  p.accept(gb_darius);
+  p.pick(gb_laquari);
+  const uint32_t response = mode == 1 ? book_moon : mode == 2 ? compulsory : mode == 4 ? bottomless : mode == 6 ? ring_destruction : 0;
+  if (mode == 6) p.faceup_st(macro_cosmos, 0, 1);
+  if (response) {
+    p.backrow(response, 0, 0);
+    p.chain_when(response, [&p] { return p.activated(gb_darius); });
+    if (response != bottomless) p.pick(gb_darius);
+  }
+  if (mode == 3) {
+    p.hand(book_moon, 0);
+    p.activate(book_moon).pick(gb_darius);
+  }
+  if (mode == 5) {
+    p.backrow(compulsory, 0, 0);
+    p.chain_when(compulsory, [&p] { return p.turn >= 3; }).pick(gb_darius);
+    p.check(noop);
+  }
+  p.start();
+  setup(p.activated(gb_darius), "Darius's effect was not activated");
+  if (response) setup(p.activated(response), "The response was not activated");
+  if (mode == 3) setup(p.activated(book_moon), "Book of Moon was not activated");
+  if (mode == 5) {
+    setup(p.activated(compulsory) && p.zone_has(1, LOCATION_HAND, gb_darius), "Darius was not returned to the hand");
+    observed("Laquari shuffled into the Deck " + yn(p.zone_has(1, LOCATION_DECK, gb_laquari)) + ";" + p.chain_text());
+    expect_rule(p.zone_has(1, LOCATION_DECK, gb_laquari), "Darius: if it leaves the field, its target is shuffled into the Deck");
+    return;
+  }
+  card* laquari = find_card(p, 1, LOCATION_MZONE, gb_laquari);
+  setup(laquari != nullptr, "Laquari was not revived");
+  card* darius = find_card(p, 1, LOCATION_MZONE, gb_darius);
+  observed("Darius on the field " + yn(darius != nullptr) + (darius ? (darius->is_position(POS_FACEUP) ? " face-up" : " face-down") : "") +
+           "; Laquari negated " + yn(is_negated(laquari)) + ", base ATK " + std::to_string(base_atk(p, 1, gb_laquari)) + ";" + p.chain_text());
+  if (mode == 6) setup(p.zone_has(1, LOCATION_REMOVED, gb_darius), "Darius was not destroyed and banished");
+  if (mode == 0 || mode == 4)
+    expect_rule(is_negated(laquari), "Darius ruling: the revived monster's effects are negated while Darius is face-up (and, by the stated exception, after Bottomless Trap Hole)");
+  else
+    expect_rule(!is_negated(laquari), "Darius ruling: if Darius is not face-up on the field when its effect resolves, or is flipped face-down later, the revived monster is not negated");
+}
+
+// Secutor tagged in during turn 2 battles in turn 4. mode 0: Light and Darkness Dragon (Set in turn 1, flipped in
+// turn 3) negates the activation; 1: one free Monster Zone; 2: no free Monster Zone; 3: Book of Moon on Secutor in
+// turn 3, Flip Summoned in turn 4.
+inline void secutor_case(ConfAssets& a, int rule, bool trace, int mode) {
+  Play p(a, rule, trace);
+  gb_tag_in(p, gb_secutor);
+  p.deck(gb_laquari, 1);
+  p.deck(gb_equeste, 1);
+  const int fillers = mode == 1 ? 3 : mode == 2 ? 4 : 0;
+  for (int i = 0; i < fillers; ++i) p.monster(blue_eyes, 1, 1 + i, POS_FACEUP_DEFENSE);
+  if (mode == 0) { p.set_monster(light_dark_dragon, 0, 2); p.reposition(light_dark_dragon); }
+  if (mode == 3) { p.hand(book_moon, 0); p.activate(book_moon).pick(gb_secutor); }
+  p.end();
+  if (mode == 3) p.reposition(gb_secutor);
+  p.battle();
+  p.attack(gb_secutor, jerry_beans);
+  p.end_battle();
+  p.start();
+  int activations = 0;
+  for (const auto& l : p.links) if (l.code == gb_secutor) ++activations;
+  setup(p.zone_has(1, LOCATION_MZONE, gb_secutor), "Secutor was not on the field at the end");
+  setup(p.battles.size() >= 2, "Secutor did not battle");
+  if (mode == 0) setup(p.activated(light_dark_dragon), "Light and Darkness Dragon did not negate");
+  int summoned = 0, destroyed = 0;
+  for (uint32_t gb : {gb_laquari, gb_equeste, gb_bestiari}) {
+    summoned += p.zone_has(1, LOCATION_MZONE, gb);
+    destroyed += p.zone_has(1, LOCATION_GRAVE, gb);
+  }
+  observed("Secutor activations " + std::to_string(activations) + ", Gladiator Beasts Summoned " + std::to_string(summoned) +
+           ", sent to the Graveyard " + std::to_string(destroyed) + ";" + p.chain_text());
+  if (mode == 0) expect_rule(activations == 1, "Secutor ruling: once its activation is negated it does not activate again");
+  if (mode == 1) expect_rule(activations == 1 && summoned == 1 && destroyed == 1, "Secutor ruling: with one free zone one is Summoned and the other is destroyed");
+  if (mode == 2) expect_rule(activations == 1 && summoned == 0 && destroyed == 2, "Secutor ruling: with no free zone both are destroyed");
+  if (mode == 3) expect_rule(activations == 0, "Secutor ruling: flipped face-down, it is no longer Summoned by a Gladiator Beast");
+}
+
+// Samnite tagged in during turn 2; in turn 3 the opponent uses Forbidden Chalice (mode 0) or Book of Moon (mode 1)
+// on it; in turn 4 it (Flip Summoned in mode 1) destroys a Jerry Beans Man by battle.
+inline void samnite_case(ConfAssets& a, int rule, bool trace, int mode) {
+  Play p(a, rule, trace);
+  gb_tag_in(p, gb_samnite);
+  p.deck(gb_laquari, 1);
+  p.accept(gb_samnite);
+  p.pick(gb_laquari);
+  const uint32_t spell = mode == 0 ? chalice : book_moon;
+  p.hand(spell, 0);
+  p.activate(spell).pick(gb_samnite);
+  p.end();
+  if (mode == 1) p.reposition(gb_samnite);
+  p.battle();
+  p.attack(gb_samnite, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(p.activated(spell), "The opponent's Spell was not activated");
+  setup(p.zone_has(0, LOCATION_GRAVE, jerry_beans) && p.battles.size() >= 2, "Samnite did not destroy a monster in turn 4");
+  observed("Search offered " + yn(p.offered(gb_samnite, 1)) + ", Laquari in hand " + yn(p.zone_has(1, LOCATION_HAND, gb_laquari)) + ";" + p.chain_text());
+  if (mode == 0) expect_rule(p.zone_has(1, LOCATION_HAND, gb_laquari), "Samnite ruling: a negation that ended does not take away its Summon by a Gladiator Beast");
+  else expect_rule(!p.offered(gb_samnite, 1), "Samnite ruling: flipped face-down, it is no longer Summoned by a Gladiator Beast");
+}
+
+// Laquari tagged in during turn 2, Forbidden Chalice on it in turn 3; its original ATK in turn 4.
+inline void laquari_chalice(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  gb_tag_in(p, gb_laquari);
+  int before = -1, after = -1;
+  p.check([&](const Event&) { before = base_atk(p, 1, gb_laquari); });
+  p.hand(chalice, 0);
+  p.activate(chalice).pick(gb_laquari);
+  p.end();
+  p.check([&](const Event&) { after = base_atk(p, 1, gb_laquari); });
+  p.start();
+  setup(p.activated(chalice), "Forbidden Chalice was not activated");
+  observed("Original ATK when tagged in " + std::to_string(before) + ", in the next turn after Chalice " + std::to_string(after));
+  setup(before == 2100, "Laquari was not 2100 when tagged in");
+  expect_rule(after == 2100, "Gladiator Beast rulings: a negation that ended does not take away the Summon by a Gladiator Beast");
+}
+
+// MST on Waboku, Heraklinos chained, Book of Moon on Heraklinos chained to it (or not, as a control).
+inline void heraklinos_case(ConfAssets& a, int rule, bool trace, bool flip) {
+  Play p(a, rule, trace);
+  p.monster(gb_heraklinos, 1);
+  p.backrow(waboku, 1);
+  p.hand(sangan, 1);
+  p.hand(mst, 0);
+  if (flip) { p.hand(book_moon, 0); p.chain_when(book_moon, [&p] { return p.activated(gb_heraklinos); }); }
+  p.chain(gb_heraklinos);
+  p.activate(mst).pick(waboku);
+  p.pick(sangan);
+  if (flip) p.pick(gb_heraklinos);
+  p.start();
+  setup(p.activated(mst) && p.activated(gb_heraklinos), "The Chain did not form");
+  if (flip) setup(p.activated(book_moon), "Book of Moon was not chained");
+  observed("Waboku on the field " + yn(p.zone_has(1, LOCATION_SZONE, waboku)) + ", MST in GY " + yn(p.zone_has(0, LOCATION_GRAVE, mst)) + ";" + p.chain_text());
+  expect_rule(p.zone_has(1, LOCATION_SZONE, waboku), "Heraklinos ruling: the negation resolves even if Heraklinos is not face-up on the field");
+}
+
+// Kristya destroyed by Dark Hole, with or without Skill Drain face-up.
+inline void kristya_case(ConfAssets& a, int rule, bool trace, bool drain) {
+  Play p(a, rule, trace);
+  p.monster(kristya, 1);
+  if (drain) p.faceup_st(skill_drain, 1);
+  p.hand(dark_hole, 0);
+  p.activate(dark_hole);
+  p.start();
+  setup(p.activated(dark_hole), "Dark Hole was not activated");
+  observed("Kristya in the Graveyard " + yn(p.zone_has(1, LOCATION_GRAVE, kristya)) + ", in the Deck " + yn(p.zone_has(1, LOCATION_DECK, kristya)));
+  if (drain) expect_rule(p.zone_has(1, LOCATION_GRAVE, kristya), "Kristya ruling: under Skill Drain it is not returned to the Deck");
+  else expect_rule(p.zone_has(1, LOCATION_DECK, kristya), "Kristya: it is returned to the top of the Deck");
+}
+
+// Prodigy Tributed for Destiny HERO - Dasher. mode 0: D.D. Crow banishes it from the Graveyard;
+// 1: Macro Cosmos is face-up, so it is banished when Tributed; 2: nothing else happens (control);
+// 3: D.D. Crow banishes it, then Burial from a Different Dimension returns it to the GY before the End Phase.
+inline void prodigy_case(ConfAssets& a, int rule, bool trace, int mode) {
+  Play p(a, rule, trace);
+  p.monster(infernal_prodigy, 0);
+  p.hand(dasher, 0);
+  p.deck(jerry_beans, 0);
+  if (mode == 0 || mode == 3) { p.hand(dd_crow, 1); p.chain_when(dd_crow, [&p] { return p.zone_has(0, LOCATION_GRAVE, infernal_prodigy); }).pick(infernal_prodigy); }
+  if (mode == 1) p.faceup_st(macro_cosmos, 1);
+  p.summon(dasher);
+  p.pick(infernal_prodigy);
+  if (mode == 3) { p.hand(burial_dd, 0); p.activate(burial_dd).pick(infernal_prodigy); }
+  p.end();
+  p.start();
+  setup(p.zone_has(0, LOCATION_MZONE, dasher), "Dasher was not Tribute Summoned");
+  if (mode == 0 || mode == 3) setup(p.activated(dd_crow), "D.D. Crow was not activated");
+  if (mode == 3) setup(p.activated(burial_dd) && p.zone_has(0, LOCATION_GRAVE, infernal_prodigy), "Prodigy was not returned to the GY");
+  else if (mode != 2) setup(p.zone_has(0, LOCATION_REMOVED, infernal_prodigy), "Prodigy was not banished");
+  int drawn = 0;
+  for (const auto& e : p.draws) if (e.player == 0) ++drawn;
+  observed("Prodigy banished " + yn(p.zone_has(0, LOCATION_REMOVED, infernal_prodigy)) + ", P0 draws in the End Phase " + std::to_string(drawn) + ";" + p.chain_text());
+  if (mode == 3) expect_rule(drawn == 0, "Infernal Prodigy ruling: banished and then returned to the GY, it does not draw");
+  else expect_rule(drawn == 1, "Infernal Prodigy ruling: it draws in the End Phase even if it was banished after being Tributed");
+}
+
+// Set Beckoning Light with Sangan in hand and Lyla in the Graveyard; D.D. Crow banishes Lyla in response, or nothing does.
+inline void beckoning_case(ConfAssets& a, int rule, bool trace, bool crow) {
+  Play p(a, rule, trace);
+  p.backrow(beckoning_light, 0);
+  p.hand(sangan, 0);
+  p.grave(lyla, 0);
+  if (crow) { p.hand(dd_crow, 1); p.chain_when(dd_crow, [&p] { return p.activated(beckoning_light); }).pick(lyla); }
+  p.activate(beckoning_light);
+  p.pick(lyla);
+  p.start();
+  setup(p.activated(beckoning_light), "Beckoning Light was not activated");
+  if (crow) setup(p.activated(dd_crow), "D.D. Crow was not activated");
+  observed("Sangan in hand " + yn(p.zone_has(0, LOCATION_HAND, sangan)) + ", Lyla in hand " + yn(p.zone_has(0, LOCATION_HAND, lyla)));
+  if (crow) expect_rule(p.zone_has(0, LOCATION_HAND, sangan) && !p.zone_has(0, LOCATION_GRAVE, sangan),
+                        "Beckoning Light ruling: with fewer LIGHT monsters than cards in hand it resolves without effect; nothing is discarded");
+  else expect_rule(p.zone_has(0, LOCATION_GRAVE, sangan) && p.zone_has(0, LOCATION_HAND, lyla), "Beckoning Light: discard, then add");
+}
+
+// Gearframe equipped to Cyber Dragon in turn 1. In turn 2 the opponent destroys both with one Icarus Attack
+// (both = true), or only Cyber Dragon with Dark Hole (both = false, a control: Gearframe is destroyed instead).
+inline void union_both_destroyed(ConfAssets& a, int rule, bool trace, bool both) {
+  Play p(a, rule, trace);
+  p.monster(cyber_dragon, 0, 0);
+  p.monster(gearframe, 0, 1);
+  p.activate(gearframe).pick(cyber_dragon);
+  p.end();
+  if (both) {
+    p.monster(bora_spear, 1);
+    p.backrow(icarus_attack, 1);
+    p.activate(icarus_attack).pick(bora_spear).pick(cyber_dragon).pick(gearframe);
+  } else {
+    p.hand(dark_hole, 1);
+    p.activate(dark_hole);
+  }
+  p.check(noop);
+  p.start();
+  const uint32_t spell = both ? icarus_attack : dark_hole;
+  setup(p.activated(gearframe) && p.activated(spell), "Gearframe was not equipped, or the destroying card was not activated");
+  observed("Cyber Dragon on the field " + yn(p.zone_has(0, LOCATION_MZONE, cyber_dragon)) + ", in GY " + yn(p.zone_has(0, LOCATION_GRAVE, cyber_dragon)) +
+           "; Gearframe in GY " + yn(p.zone_has(0, LOCATION_GRAVE, gearframe)) + ";" + p.chain_text());
+  setup(p.zone_has(0, LOCATION_GRAVE, gearframe), "Gearframe was not destroyed");
+  if (both) expect_rule(p.zone_has(0, LOCATION_GRAVE, cyber_dragon), "Union ruling: one effect destroying the Union and its monster destroys both");
+  else expect_rule(p.zone_has(0, LOCATION_MZONE, cyber_dragon), "Union: destroyed instead of the equipped monster");
+}
+
+inline constexpr uint32_t dd_warrior_lady = 7572887, koaki_drago = 12435193, ehren = 44178886;
+
+// Red Dragon Archfiend (or Blue-Eyes, a control) attacks a face-up Defense Position D.D. Warrior Lady in turn 2.
+inline void rda_ddwl(ConfAssets& a, int rule, bool trace, bool rda) {
+  Play p(a, rule, trace);
+  const uint32_t attacker = rda ? red_dragon_archfiend : blue_eyes;
+  p.monster(dd_warrior_lady, 0, 0, POS_FACEUP_DEFENSE);
+  p.monster(attacker, 1);
+  p.accept(dd_warrior_lady);
+  p.chain(dd_warrior_lady);
+  p.end();
+  p.battle();
+  p.attack(attacker, dd_warrior_lady);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty(), "No battle");
+  observed("D.D. Warrior Lady activated " + yn(p.activated(dd_warrior_lady)) + "; attacker banished " + yn(p.zone_has(1, LOCATION_REMOVED, attacker)) +
+           ", on the field " + yn(p.zone_has(1, LOCATION_MZONE, attacker)) + ";" + p.chain_text());
+  if (!rda) { expect_rule(p.zone_has(1, LOCATION_REMOVED, attacker), "D.D. Warrior Lady banishes the monster it battled"); return; }
+  setup(p.activated(red_dragon_archfiend), "Red Dragon Archfiend's effect did not activate");
+  expect_rule(p.zone_has(1, LOCATION_MZONE, red_dragon_archfiend) && p.zone_has(0, LOCATION_GRAVE, dd_warrior_lady),
+              "Red Dragon Archfiend ruling: its effect resolves before D.D. Warrior Lady can activate, so it is not banished");
+}
+
+// Blue-Eyes attacks Koa'ki Meiru Drago (or Jerry Beans Man, a control) in Attack Position in turn 2; Tragoedia is in hand.
+inline void drago_tragoedia(ConfAssets& a, int rule, bool trace, bool drago) {
+  Play p(a, rule, trace);
+  const uint32_t defender = drago ? koaki_drago : jerry_beans;
+  p.monster(defender, 0, 0);
+  p.hand(tragoedia, 0);
+  p.monster(blue_eyes, 1);
+  p.accept(tragoedia);
+  p.chain(tragoedia);
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, defender);
+  p.check(noop);
+  p.start();
+  setup(p.zone_has(0, LOCATION_GRAVE, defender) && !p.damage.empty(), "The defender was not destroyed by battle with damage");
+  observed("Tragoedia offered " + yn(p.offered(tragoedia, 0)) + ", Summoned " + yn(p.zone_has(0, LOCATION_MZONE, tragoedia)));
+  if (drago) expect_rule(!p.zone_has(0, LOCATION_MZONE, tragoedia), "Koa'ki Meiru Drago ruling: destroyed by battle, it still applies until it is sent to the GY, so Tragoedia cannot be Special Summoned");
+  else expect_rule(p.zone_has(0, LOCATION_MZONE, tragoedia), "Tragoedia is Special Summoned on battle damage");
+}
+
+// Ehren (or Blue-Eyes, a control) attacks a Set Ryko in turn 2; Ryko's Flip Effect can destroy Waboku.
+inline void ehren_flip(ConfAssets& a, int rule, bool trace, bool use_ehren) {
+  Play p(a, rule, trace);
+  const uint32_t attacker = use_ehren ? ehren : blue_eyes;
+  p.set_monster(ryko, 0, 0);
+  p.monster(attacker, 1);
+  p.backrow(waboku, 1);
+  p.accept(ryko);
+  p.chain(ryko);
+  p.pick(waboku);
+  p.end();
+  p.battle();
+  p.attack(attacker, ryko);
+  p.check(noop);
+  p.start();
+  // Ehren shuffles Ryko away before damage calculation, so only the control has a battle message.
+  if (use_ehren) setup(p.activated(ehren) && p.zone_has(0, LOCATION_DECK, ryko), "Ehren did not shuffle Ryko into the Deck");
+  else setup(!p.battles.empty(), "No battle");
+  observed("Ryko's Flip Effect offered " + yn(p.offered(ryko, 0)) + ", activated " + yn(p.activated(ryko)) + ";" + p.chain_text());
+  expect_rule(p.activated(ryko), "Ehren ruling: a Set Flip monster shuffled into the Deck still activates its Flip Effect after damage calculation");
+}
+
 inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
   r.both("301", "LADD SEQUENTIAL ALL CARDS", "All your cards are destroyed, then the target is revived.", [&a, t](int o, bool) { ladd_sequential(a, o, t); });
   r.both("302", "JUDGMENT DRAGON PHASE RETRY", "Reactivates after LADD negation until it mills.", [&a, t](int o, bool h) { phase_retry(a, o, h, t, judgment_dragon, false, 4); });
@@ -1049,5 +1398,46 @@ inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
   r.both("460E", "BLACK GARDEN REMOVES GY PRIORITY", "Garden is CL1; Plaguespreader is not offered.", [&a, t](int o, bool) { garden_strips_gy_priority(a, o, t); });
   r.both("460F", "SPELL IGNITION-LIKE HAS NO PRIORITY", "Not offered.", [&a, t](int o, bool) { spell_ignition_not_priority(a, o, t); });
   r.both("459", "BOOK OF MOON RESETS ONCE PER TURN", "Dark End's effect is offered again.", [&a, t](int o, bool) { book_resets_once_per_turn(a, o, t); });
+
+  r.both("550A", "BESTIARI TAG-OUT UNDER SKILL DRAIN", "Activates and Summons Laquari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, gb_bestiari, gb_laquari, true); });
+  r.both("550B", "LAQUARI TAG-OUT UNDER SKILL DRAIN", "Activates and Summons Bestiari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, gb_laquari, gb_bestiari, true); });
+  r.both("550C", "BESTIARI TAG-OUT WITHOUT SKILL DRAIN", "Activates and Summons Laquari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, gb_bestiari, gb_laquari, false); });
+  r.both("550D", "EQUESTE TAG-OUT UNDER SKILL DRAIN", "Activates and Summons Laquari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, 57731460, gb_laquari, true); });
+  r.both("550E", "MURMILLO TAG-OUT UNDER SKILL DRAIN", "Activates and Summons Laquari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, 5975022, gb_laquari, true); });
+  r.both("550F", "RETIARI TAG-OUT UNDER SKILL DRAIN", "Activates and Summons Laquari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, 612115, gb_laquari, true); });
+  r.both("550G", "SAMNITE TAG-OUT UNDER SKILL DRAIN", "Activates and Summons Laquari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, 2619149, gb_laquari, true); });
+  r.both("550H", "DARIUS TAG-OUT UNDER SKILL DRAIN", "Activates and Summons Laquari.", [&a, t](int o, bool) { gb_tagout_drain(a, o, t, gb_darius, gb_laquari, true); });
+  r.both("551A", "DARIUS REVIVES, NOTHING RESPONDS", "The revived monster is negated.", [&a, t](int o, bool) { darius_case(a, o, t, 0); });
+  r.both("551B", "DARIUS FLIPPED IN RESPONSE", "The revived monster is not negated.", [&a, t](int o, bool) { darius_case(a, o, t, 1); });
+  r.both("551C", "DARIUS BOUNCED IN RESPONSE", "The revived monster is not negated.", [&a, t](int o, bool) { darius_case(a, o, t, 2); });
+  r.both("551D", "DARIUS FLIPPED LATER", "The revived monster is no longer negated.", [&a, t](int o, bool) { darius_case(a, o, t, 3); });
+  r.both("551E", "DARIUS BANISHED BY BOTTOMLESS IN RESPONSE", "The revived monster stays negated.", [&a, t](int o, bool) { darius_case(a, o, t, 4); });
+  r.both("551F", "DARIUS RETURNED TO THE HAND LATER", "The revived monster is shuffled into the Deck.", [&a, t](int o, bool) { darius_case(a, o, t, 5); });
+  r.both("551G", "DARIUS DESTROYED AND BANISHED, NOT BY BOTTOMLESS", "The revived monster is not negated.", [&a, t](int o, bool) { darius_case(a, o, t, 6); });
+  r.both("552A", "SECUTOR ACTIVATION NEGATED", "It does not activate again.", [&a, t](int o, bool) { secutor_case(a, o, t, 0); });
+  r.both("552B", "SECUTOR WITH ONE FREE ZONE", "One Summoned, one destroyed.", [&a, t](int o, bool) { secutor_case(a, o, t, 1); });
+  r.both("552C", "SECUTOR WITH NO FREE ZONE", "Both destroyed.", [&a, t](int o, bool) { secutor_case(a, o, t, 2); });
+  r.both("552D", "SECUTOR FLIPPED FACE-DOWN", "It does not activate.", [&a, t](int o, bool) { secutor_case(a, o, t, 3); });
+  r.both("553A", "SAMNITE AFTER FORBIDDEN CHALICE", "The search is offered.", [&a, t](int o, bool) { samnite_case(a, o, t, 0); });
+  r.both("553B", "SAMNITE AFTER BOOK OF MOON", "The search is not offered.", [&a, t](int o, bool) { samnite_case(a, o, t, 1); });
+  r.both("553C", "LAQUARI AFTER FORBIDDEN CHALICE", "Original ATK is 2100 again.", [&a, t](int o, bool) { laquari_chalice(a, o, t); });
+  r.both("554A", "HERAKLINOS FLIPPED IN RESPONSE", "MST is still negated.", [&a, t](int o, bool) { heraklinos_case(a, o, t, true); });
+  r.both("554B", "HERAKLINOS NEGATES MST", "MST is negated.", [&a, t](int o, bool) { heraklinos_case(a, o, t, false); });
+  r.both("555A", "KRISTYA UNDER SKILL DRAIN", "Kristya goes to the Graveyard.", [&a, t](int o, bool) { kristya_case(a, o, t, true); });
+  r.both("555B", "KRISTYA WITHOUT SKILL DRAIN", "Kristya returns to the Deck.", [&a, t](int o, bool) { kristya_case(a, o, t, false); });
+  r.both("556A", "INFERNAL PRODIGY BANISHED BY D.D. CROW", "Draws in the End Phase.", [&a, t](int o, bool) { prodigy_case(a, o, t, 0); });
+  r.both("556B", "INFERNAL PRODIGY UNDER MACRO COSMOS", "Draws in the End Phase.", [&a, t](int o, bool) { prodigy_case(a, o, t, 1); });
+  r.both("556C", "INFERNAL PRODIGY IN THE GRAVEYARD", "Draws in the End Phase.", [&a, t](int o, bool) { prodigy_case(a, o, t, 2); });
+  r.both("556D", "INFERNAL PRODIGY BANISHED, THEN RETURNED TO THE GRAVEYARD", "No draw.", [&a, t](int o, bool) { prodigy_case(a, o, t, 3); });
+  r.both("557A", "BECKONING LIGHT WITH D.D. CROW CHAINED", "Resolves without effect.", [&a, t](int o, bool) { beckoning_case(a, o, t, true); });
+  r.both("557B", "BECKONING LIGHT UNANSWERED", "Discards and adds.", [&a, t](int o, bool) { beckoning_case(a, o, t, false); });
+  r.both("558A", "ICARUS ATTACK ON GEARFRAME AND ITS MONSTER", "Both are destroyed.", [&a, t](int o, bool) { union_both_destroyed(a, o, t, true); });
+  r.both("558B", "DARK HOLE ON A MONSTER EQUIPPED WITH GEARFRAME", "Gearframe is destroyed instead.", [&a, t](int o, bool) { union_both_destroyed(a, o, t, false); });
+  r.both("559A", "RED DRAGON ARCHFIEND ATTACKS D.D. WARRIOR LADY", "Archfiend's effect resolves first; it is not banished.", [&a, t](int o, bool) { rda_ddwl(a, o, t, true); });
+  r.both("559B", "BLUE-EYES ATTACKS D.D. WARRIOR LADY", "Both are banished.", [&a, t](int o, bool) { rda_ddwl(a, o, t, false); });
+  r.both("560A", "KOA'KI MEIRU DRAGO DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia cannot be Special Summoned.", [&a, t](int o, bool) { drago_tragoedia(a, o, t, true); });
+  r.both("560B", "JERRY BEANS DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia is Special Summoned.", [&a, t](int o, bool) { drago_tragoedia(a, o, t, false); });
+  r.both("561A", "EHREN SHUFFLES A SET RYKO", "Ryko's Flip Effect activates.", [&a, t](int o, bool) { ehren_flip(a, o, t, true); });
+  r.both("561B", "BLUE-EYES ATTACKS A SET RYKO", "Ryko's Flip Effect activates.", [&a, t](int o, bool) { ehren_flip(a, o, t, false); });
 }
 }  // namespace conformance
