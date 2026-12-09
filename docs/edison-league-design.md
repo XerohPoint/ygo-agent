@@ -97,6 +97,10 @@ that network, frozen. The exploiter sees what any seat sees and no more.
   rate 3e-4, four epochs, clip 0.2), with every weight free and a new optimizer. 640 rounds of 12 cells of 8 games,
   61,440 games a network, a quarter of what made the sealed networks. Each cell is a random ordered pair of the 21
   lists and a random seat, drawn as the learner draws them, by the seed base and the round alone.
+- **Where this differs from how the sealed networks were trained,** noted before the first game: they trained at
+  learning rate 1e-3 and with identity dropout (most games hid some known cards behind the unknown row); the
+  exploiters train at 3e-4, the rate of every training since, and with no dropout, since they are read on the 21
+  lists with every card known. Each run's optimizer seed is its network's number.
 - **The opponent** plays in training as it plays in every reading: its top choice, with the repeat guard. The
   exploiter samples its moves while it trains and is read playing its top choice with the guard.
 - **Snapshots** at rounds 80, 160, 320 and 640. The reading is round 640's. The earlier ones play their target only
