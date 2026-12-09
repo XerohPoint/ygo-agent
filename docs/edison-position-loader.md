@@ -4,7 +4,9 @@
 scripts (December 8, 2026). On our own games rendered as logs it follows 184 of 240 cleanly; of the archive's 486
 first games with both lists published, 88 (18%). Both were reviewed independently and the findings fixed. The
 owner graded the ten positions of one game where the networks differ from the player: all ten are the networks'
-mistakes. How often the networks' move is the players' over all 88 games is being measured.**
+mistakes. Over all 88 games the networks' move is the player's in 45% of the player's own moves (28% by chance):
+they agree where the player acts and not where the player stops. Knowing 116 more cards moves that by a tenth of a
+point.**
 
 Until now the network and the search could be asked about a position only if it came from one of our own seeded
 games. This closes the gap the [handoff](fable-5.2-handoff-2026-11-12.md) lists as "real external positions": a
@@ -422,6 +424,65 @@ It gives no verdict. Known limits, before the run:
 - The three networks and their search were trained together; they are not three opinions.
 - A slice with few games has a wide range or none. The Swap Frog figures come from a handful of games.
 
+### Result with round 7's networks (December 8)
+
+All 88 clean games were read, none left out: 13,044 decisions, of which 8,446 are candidates (1,901 of the reviewed
+kinds are not established by the log; the rest are zone and position choices and the like). The search made 1.34
+million rollouts and refused 2% of its deals.
+
+| Decisions | Number | Networks' move is the player's | Search's move is | Probability given to the player's move | Choosing at random |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 8,446 | 57.9% (54.6 to 60.9) | 49.1% (47.4 to 50.8) | 50.2% | 37.7% |
+| Prompts the player let pass | 3,561 | 69.9% (63.4 to 76.0) | 47.9% (45.1 to 50.8) | 60.9% | 47.8% |
+| Prompts the player answered by acting | 579 | 76.3% (73.0 to 79.7) | 78.8% (75.1 to 82.4) | 64.7% | 46.7% |
+| The player's other moves | 4,306 | 45.4% (43.4 to 47.6) | 46.1% (44.1 to 48.2) | 39.4% | 28.2% |
+
+By what the player did, over all decisions but the prompts let pass (the ten commonest; an activation counts
+whether it answers a prompt or not):
+
+| The player | Number | Networks' move is the player's | Search's move is | Choosing at random |
+| --- | ---: | ---: | ---: | ---: |
+| Activates a card or effect | 1,202 | 59.9% | 59.7% | 32.6% |
+| Chooses a card | 746 | 53.8% | 57.9% | 34.2% |
+| Ends the turn | 560 | 31.6% (26.5 to 37.0) | 40.5% | 31.0% |
+| Sets a Spell or Trap | 531 | 30.3% | 28.1% | 26.5% |
+| Goes to the Battle Phase | 513 | 20.7% (17.0 to 24.5) | 23.8% | 27.9% |
+| Normal Summons | 401 | 53.9% | 50.6% | 13.8% |
+| Attacks directly | 323 | 74.9% | 75.5% | 41.4% |
+| Attacks a monster | 206 | 85.4% | 77.2% | 41.6% |
+| Special Summons | 148 | 71.6% | 58.8% | 21.8% |
+| Sets a monster | 110 | 43.6% | 43.6% | 15.5% |
+
+- **The networks play the players' move far more often than chance, and in under half of the player's own
+  moves:** 45.4% against 28.2% for choosing at random.
+- **They know what to do and not when to stop.** Where the player Summons, attacks or activates, the networks
+  mostly would too. Where the player ends the turn or goes to the Battle Phase, the networks' move is that no
+  more often than chance. At the 2,925 main-phase decisions the player leaves the Main Phase in 1,073; the
+  networks would leave in 283 of those and go on in 790, most often by activating something (287), Setting a card
+  (172), a Normal Summon (146) or a Special Summon (143). Where the player goes on (1,852), the networks would
+  leave in 112. This is the haste the owner graded in one game, now over 88 games between 25 deck types.
+- **The search at this budget is no nearer the players than the networks alone,** and at prompts the player let
+  pass it is at chance (47.9% against the networks' 69.9%): with 64 rollouts between two options its choice there
+  is mostly noise. Its top is the networks' top in 5,384 of the 8,446 decisions.
+- **Prompts let pass: seven in ten.** The two-game trial's figure (27%) was one game's. The commonest difference
+  of all is still a prompt the player let pass and the networks would answer (1,061 decisions), for the reason
+  given under the limits: one held card is asked about many times.
+- **Cards the networks do not know make no difference these figures show.** With no such card in either list
+  the networks' move is the player's in 54.2% of decisions (25 games), with one in the player's own list 61.0%
+  (63 games), the ranges overlapping. Where such a card is among the options (482 decisions) it is 48.3% (37.7 to
+  57.5).
+- By deck type of the player: Gladiator Beast 71.6% (21 games), Hero Frog 62.5%, Frog Monarch 61.5% (8 games),
+  Blackwing 57.8% (41 games), Vayu Turbo 48.2% (36 games). These mix the three parts in different shares and are
+  not a ranking of how well each deck is played.
+- **Swap Frog.** In 14 games a main-phase decision offers its Special Summon from the hand: 136 decisions in 47
+  turns of a player. The players make it in 10 of those turns (21%, as the archive-wide count of one in four). At
+  the 123 such decisions the log establishes, the networks' move is that Summon in 64 (52%, 41 to 60), and they
+  give it 35% on average, the same whether the player then made it or not.
+
+What this does not say: that a difference from the player is a mistake each time (one graded game says so, ten
+of ten); or how the networks would score against these players. Totals are in
+`tests/edison/reports/position-2026-12-08/agree-round7.json`.
+
 **The wider networks, on the same decisions.** The measure the [wider pilot](edison-wide-pilot.md) is for can now
 be taken. The tool is run twice more under the wide switch, on the same games: once with the three widened start
 networks, which read the 116 added cards as unknown (the twins), and once with the three whose new rows were
@@ -439,6 +500,60 @@ given to the player's option, each with a range from resampling the games.
 - The twins are the round-8 networks, not round 7's, so their own figures also say what one more round did.
 - Limits: the taught rows won one point in a hundred games against the twins, so a small difference here is the
   expectation. Only cards among the 116 are newly known; most lists hold others still unknown.
+
+### Result with the wider networks (December 8)
+
+Both runs read all 88 games, none left out. In the 26 games where no list holds a newly known card the two sets
+give the same probabilities and the same move at every one of 2,997 decisions, as they must.
+
+| | Decisions | Twins | Taught less twins |
+| --- | ---: | ---: | ---: |
+| **The reading:** probability of the player's option, the player's other moves, games where a list holds a newly known card (62 games) | 2,722 | 39.44% | **+0.12 points (0.03 to 0.23)** |
+| Networks' move is the player's, the same decisions | 2,722 | 46.77% | −0.15 points (−0.54 to +0.27) |
+| Probability of the player's option, all decisions | 8,446 | 50.1% | +0.11 points (0.05 to 0.19) |
+| Networks' move is the player's, all decisions | 8,446 | 58.3% | −0.08 points (−0.34 to +0.14) |
+| Probability, where the player's own list holds a newly known card | 3,109 | 50.3% | +0.28 points (0.12 to 0.48) |
+
+- **By the reading stated beforehand, teaching the cards moves the networks toward the players:** the range is
+  wholly above zero. **The size is a tenth of a point of probability,** and the networks' move is the player's no
+  more often: the two sets choose differently at 46 of those 2,722 decisions and at 69 of all 8,446. For play this
+  is nothing. It agrees with the games: one point in a hundred against the twins.
+- **Knowing more cards is not what separates these networks from the players.** The twins are round 8's
+  networks, and their figures are round 7's over again: 46.0% of the player's other moves against 45.4% (+0.58
+  points, 0.17 to 1.00), and the same habit at main-phase decisions (the player leaves in 1,073, the networks
+  would leave in 288 of them; 283 for round 7). Neither one more round of search labels nor 116 more known cards
+  moves the measure by a point, while the distance to the players is tens of points.
+- The two runs' search figures are from the smallest budget and are not results.
+
+Totals in `tests/edison/reports/position-2026-12-08/`: `agree-wide-twin.json`, `agree-wide-taught.json`,
+`agree-compare-twin-taught.json`, `agree-compare-round7-twin.json`.
+
+### Does a larger search stop where the players stop? Designed before its run
+
+The networks go on where the players leave the Main Phase. The search at 64 rollouts over four candidates is a
+little nearer the players there (it ends the turn with them in 40.5% of those decisions, the networks in 31.6%)
+and is mostly noise. Whether the engine's own judgment, given room, prefers the players' move decides what can
+teach the networks to stop: search labels can only teach what the search prefers.
+
+- **Decisions:** the main-phase candidates of the same 88 games (2,925 with the round-7 networks), by
+  `agree_batch.py --kinds select_idlecmd`.
+- **Search:** budget 512, depth 48, every option a candidate, the same seeds; round 7's three networks.
+- **Figures,** apart for the decisions where the player leaves the Main Phase and where the player goes on: how
+  often the search's move is the player's and how often the search would leave; and, where the networks' move is
+  not the player's and the search tried both, the search's estimate of the player's move less its estimate of the
+  networks' move, in points of winning chance, with a range from resampling the games.
+- **The search prefers the players' move** if, where the player leaves, that difference is wholly above zero.
+  Search labels at this budget would then teach stopping, and the label rounds so far were too small or too
+  narrow in candidates to do it.
+- **The search prefers going on** if it is wholly below zero. More labels of this kind would then teach the
+  opposite, and the cause is in what the search plays out: these networks on both sides, the opponent's list
+  known, a value fitted to their own games.
+- **Not shown** otherwise.
+
+Known limits, before the run: the estimate is the mean result of playouts by the same networks, who may not punish
+what a tournament player would; the search knows the opponent's list; an estimate from about a hundred playouts an
+option has an error of several points, so only the mean over many decisions is read; the players' move is not
+proven right.
 
 Human logs and decklists are kept outside the repository, with the players named A and B.
 

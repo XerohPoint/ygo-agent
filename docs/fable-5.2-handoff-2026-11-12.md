@@ -81,7 +81,13 @@ Edison expert.
   of the archive's 486 first games with both lists published, 88 (`batch-g1-v2` under the directory below).
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
-  under `agree-g1-v2/` beside the batch. Human logs
+  under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move
+  is the player's in 57.9%, and in 45.4% of the player's own moves (28.2% by chance). They agree where the player
+  acts and not where the player stops: of 1,073 main-phase decisions where the player ends the turn or goes to
+  the Battle Phase the networks would go on in 790. The search at budget 64 is no nearer. Round 8's networks give
+  the same figures, and so do the wide networks with their new rows taught (+0.12 points of probability on the
+  player's move, 0.03 to 0.23, where a list holds a newly known card). This is the owner's grading of one game,
+  haste, over 88 games. Human logs
   and decklists, supplied by the owner on December 8 as exports of 707 matches from 87 tournaments, are kept
   outside the repository under `/home/mada/ygo-agent/build/edison-position/human-logs/`: `raw/` as supplied, with
   names; `matches/<EVENT>/<NN>/` as written by `import_exports.py`, players named A and B. Never commit either, and
@@ -107,11 +113,12 @@ Edison expert.
   unchanged. The gain is small and did not grow after round 1,280 (51.28%), and the networks still score 41%
   piloting an added list against an old one: the rest of the network has not learned those decks. The round-1,920
   snapshots (`snap-1920/kept`) are the wide line's start for its next round of labels.
-- **Next:** design the wide line's next round of labels from the taught networks, before its games; write up the
-  archive rerun (how many human games follow cleanly) and, by `agree_batch.py`, how often the networks' move is
-  the players' on the decisions those games establish; harden `review.py` against the four leak cases its second
-  review listed before it is used on other games. The owner's grades of the ten disagreements are in
-  `docs/edison-position-loader.md`.
+- **Next:** read the larger-search look (`agree-g1-v2/round7-main-b512`, designed in the loader doc: does a
+  search of 512 rollouts over every option prefer the players' move where they stop?). Its answer decides how
+  stopping can be taught: by labels from a larger search, or by changing what the search plays out. The wide
+  line's next round of labels is held until then, its taught networks kept (`rows-train/new-170{2,3,4}/snap-1920`).
+  Harden `review.py` against the four leak cases its second review listed before it is used on other games. The
+  owner's grades of the ten disagreements are in `docs/edison-position-loader.md`.
 
 The rest of this section is as written on November 12.
 

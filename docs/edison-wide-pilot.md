@@ -6,8 +6,9 @@ worth a great deal to these networks, so the new rows are worth teaching faster 
 where the answer was known: league self-play that changes only chosen rows won back 70% of what blanking 112 known
 rows had cost. The 116 new rows were then taught that way: by the reading stated beforehand they are taught, the
 taught networks scoring 51.09% (50.65 to 51.52) against twins that read the new cards as unknown. The gain is
-small, and it did not grow after round 1,280.** The design and each reading below were written before the games
-they read. Nothing here gives a verdict on strength.
+small, and it did not grow after round 1,280. On 88 human games the taught networks give the players' moves a
+tenth of a point more probability than the twins and choose the players' move no more often.** The design and
+each reading below were written before the games they read. Nothing here gives a verdict on strength.
 
 The networks know 225 cards, the ones their 21 training lists play. Every other card reads one shared "unknown" row
 and is played from its printed features. The owner's [archive of tournament matches](edison-position-loader.md) shows
@@ -479,3 +480,18 @@ The taught networks (round 1,920) are the wide line's start for its next round o
 written before those games. Scores are in `tests/edison/reports/wide-2026-12-08/` (`rows-new-scores-r640.json`,
 `rows-new-scores-r1280.json`, `rows-new-scores-r1920.json`); the runs are under
 `/home/mada/ygo-agent/build/edison-wide-2026-12-08/rows-train/new-170{2,3,4}` and the games under `rows-eval/new`.
+
+### The measure this was for: tournament players' moves (December 8)
+
+The [position loader's report](edison-position-loader.md) reads 88 human games the engine follows cleanly and asks,
+at each decision the log establishes, what the networks would play. By a reading stated before those runs, the
+taught networks give the player's move more probability than their twins where a list holds a newly known card:
++0.12 points (0.03 to 0.23) over 2,722 decisions in 62 games. Their move is the player's no more often (−0.15
+points, −0.54 to +0.27); the two sets differ in 46 of those decisions. In the 26 games with no newly known card
+they agree exactly.
+
+So the new rows are taught by both readings and are worth almost nothing by either. What separates these networks
+from tournament players is not which cards they know: at main-phase decisions where the player stops, the networks
+go on three times in four, with the old cards and the new alike. A next round of labels on the wide line would
+teach the new decks slowly and would not touch that. The wide line is therefore held where it is, taught networks
+kept, until the stopping habit has been looked into; that look is designed in the loader's report.

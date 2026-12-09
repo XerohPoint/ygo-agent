@@ -17,7 +17,8 @@ def row(msg, options, player, network, search=None, did=("Normal Summon", "Set")
     letters = [chr(ord("A") + i) for i in range(len(options))]
     return {"msg": msg, "evidence": evidence, "type": kind, "player": player, "network_top": network, "search_top": search or network,
             "player_did": did[0], "network_did": did[1], "each_network_top": each or [network] * 3,
-            "options": [{"letter": x, "words": w, "copies": 1, "probability": p} for x, (w, p) in zip(letters, options)],
+            "search_did": did[1] if (search or network) == network else did[0],
+            "options": [{"letter": x, "words": w, "copies": 1, "probability": p, "search_win": 0.5 + 0.1 * i} for i, (x, (w, p)) in enumerate(zip(letters, options))],
             "involves_unknown_card": unknown, "unknown_in_own_list": lists[0], "unknown_in_other_list": lists[1],
             "newly_known_in_own_list": lists[0], "newly_known_in_other_list": lists[1], "search": {"rollouts": 4, "deals_refused": 1}}
 
@@ -80,6 +81,18 @@ def main():
     results.append(check("by deck type", {k: v["candidates"] for k, v in s["by_deck_type_of_the_player"].items()}, {"Frog Monarch": 5, "Vayu Turbo": 1}))
     results.append(check("where they differ", sorted((x["kind"], x["the_player"], x["the_networks_top"], x["decisions"]) for x in s["where_they_differ"]),
                          sorted([("select_idlecmd", "Normal Summon", "Special Summon", 1), ("select_chain", "Cancel", "Activate", 1), ("select_idlecmd", "End turn", "Special Summon", 1)])))
+    results.append(check("main phase: leave or go on", s["main_phase_stop_or_go_on"],
+                         {"the player goes on, the networks would go on": 2, "the player leaves the Main Phase, the networks would leave": 1,
+                          "the player leaves the Main Phase, the networks would go on": 1}))
+    results.append(check("main phase, the search", s["main_phase_stop_or_go_on_by_the_search"],
+                         {"the player goes on, the search would go on": 2, "the player leaves the Main Phase, the search would leave": 1,
+                          "the player leaves the Main Phase, the search would go on": 1}))
+    jd = s["main_phase_the_searchs_judgment"]
+    # One decision where the player goes on and the networks' top is another move (player B 0.6, top A 0.5); one where the player leaves (B 0.6, top A 0.5).
+    results.append(check("the search's judgment: the player goes on", (jd["the player goes on"]["decisions"], round(jd["the player goes on"]["players_move_less_networks_top"]["mean"], 9),
+                                                                      jd["the player goes on"]["players_move_has_the_higher_estimate"]["share"]), (1, 0.1, 1.0)))
+    results.append(check("the search's judgment: the player leaves", (jd["the player leaves the Main Phase"]["decisions"],
+                                                                     round(jd["the player leaves the Main Phase"]["players_move_less_networks_top"]["mean"], 9)), (1, 0.1)))
     results.append(check("all three networks", s["all_three_networks_top_is_the_players"], 2))
     results.append(check("search's top is the networks' top", s["search_top_is_the_networks_top"], 5))
     frog = s["special_summon_of_swap_frog_from_the_hand"]

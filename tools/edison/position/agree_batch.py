@@ -3,7 +3,7 @@
 
     JAX_PLATFORMS=cpu nice -n 19 .venv/bin/python tools/edison/position/agree_batch.py --batch DIR --out DIR
         [--workers 4] [--round 7 | --net 1702=DIR --net 1703=DIR --net 1704=DIR]
-        [--budget 64 --depth 48 --max-candidates 4] [--limit N] [--table]
+        [--budget 64 --depth 48 --max-candidates 4] [--kinds select_idlecmd] [--limit N] [--table]
     ... agree_batch.py --compare OUT_A OUT_B     the same decisions under two sets of networks, B less A
 
 --batch is match_batch.py's OUT: index.jsonl and <EVENT>/<NN>/game1.* for each game. A game is taken when its index line
@@ -46,13 +46,16 @@ Written into OUT (private, as --batch is: the scripts quote log lines, so a dire
                            End turn and so on, from the option's row), by whether a card the networks do not know is
                            among the options, by whether either list holds such a card, by evidence, by the number of
                            options and by deck type; where they differ, counts of (kind, what the player did, what the
-                           networks' top would do); the Special Summon of Swap Frog from the hand; and the games left
+                           networks' top would do); at main-phase decisions, whether the player, the networks and the
+                           search leave the Main Phase or go on, and the search's estimate of the player's move less
+                           its estimate of the networks' top where they differ and both were searched; the Special Summon of Swap Frog from the hand; and the games left
                            out, by cause.
 --table prints the totals of what OUT holds and reads nothing new.
 
 --compare reads two OUT directories of the same batch and gives, over the decisions both hold, the second's figures
 less the first's (the networks' top is the player's; the probability of the player's option), each with a range from
-resampling the games, for all decisions, by part and by whether a list holds a card that the wide map knows and the v2 map does not.
+resampling the games, for all decisions, by part and by whether a list holds a card that the wide map knows and the v2 map does not; the
+last line is the player's other moves in the games where a list holds such a card.
 
 Seeds: the search of decision k of a game uses 105000000 + 4000 * (a number below 249 made from the game's event and
 match) + k, in 105000000-105999999, allotted to this tool. Two games may share a number: the seed then only repeats a
@@ -206,7 +209,8 @@ def stamp(args, config):
         data = Path(path).read_bytes()
         h.update(Path(path).name.encode() + b"\0" + str(len(data)).encode() + b"\0" + data)
     h.update(json.dumps([config["names"], config["params"], config["id_row"]], sort_keys=True).encode())
-    return f"{h.hexdigest()[:16]}-b{args.budget}-d{args.depth}-c{args.max_candidates}"
+    kinds = "" if args.kinds == ",".join(RV.KINDS) else "-" + args.kinds.replace("select_", "").replace(",", "+")
+    return f"{h.hexdigest()[:16]}-b{args.budget}-d{args.depth}-c{args.max_candidates}{kinds}"
 
 
 def game_sha(folder):
@@ -262,6 +266,9 @@ def read_game(args):
     types = dict(zip("AB", (None if t == "None" else t for t in args.types.split("|"))))
     by_id, names = P.names_by_id(), P.names_by_code()
     cands, excluded, _ = RV.candidates(ds, by_id)
+    kinds = args.kinds.split(",")
+    excluded["a kind this run does not read"] += sum(ds[k]["msg"] not in kinds for k in cands)
+    cands = [k for k in cands if ds[k]["msg"] in kinds]
     unknown = unknown_in_lists(g, RV.M.Cards())
     config = json.loads(args.nets_config.read_text())
     ranker = Nets(config, args.budget, args.depth, args.max_candidates)
@@ -295,12 +302,14 @@ def read_game(args):
             script.unlink(missing_ok=True)
         j = RV.judge(ranked, groups)
         does = {x["letter"]: did(d["options"][x["indices"][0]]["row"]) for x in groups}
+        wins = {x["option"]: x["mean_win"] for x in j["search_ranking"]}  # an option's estimate, the mean over the networks that searched it
         rows.append({"decision": k, "turn": d["turn"], "phase": d["phase"], "seat": d["seat"], "msg": d["msg"], "evidence": d["evidence"],
                      "type": types.get(d["player"]), "player": RV.group_of(groups, d["chosen"]), "network_top": j["network_top"],
                      "search_top": j["search_top"], "player_did": does[RV.group_of(groups, d["chosen"])], "network_did": does[j["network_top"]],
+                     "search_did": does[j["search_top"]],
                      "each_network_top": [n["network_choice"] for n in j["networks"].values()],
-                     "options": [{"letter": x["letter"], "words": x["words"], "copies": len(x["indices"]), "probability": j["mean_probability"][x["letter"]]}
-                                 for x in groups],
+                     "options": [{"letter": x["letter"], "words": x["words"], "copies": len(x["indices"]), "probability": j["mean_probability"][x["letter"]],
+                                  "search_win": wins.get(x["letter"])} for x in groups],
                      "involves_unknown_card": d["involves_unknown_card"], "unknown_in_own_list": mine_map[d["seat"]],
                      "unknown_in_other_list": mine_map[1 - d["seat"]], "newly_known_in_own_list": new[d["seat"]],
                      "newly_known_in_other_list": new[1 - d["seat"]], "list_assumed": d["list_assumed"], "forced_by_log": d["forced_by_log"],
@@ -388,6 +397,54 @@ def swap_frog(games, rng):
     return out
 
 
+STOPS = ("End turn", "Go to Battle Phase")
+
+
+def stop_or_go_on(rows, who="network_did", name="the networks"):
+    """Main-phase decisions: does the player leave the Main Phase (end the turn or go to the Battle Phase), and would
+    the networks' top (or the search's)?"""
+    out = collections.Counter()
+    for r in rows:
+        if r["msg"] == "select_idlecmd" and who in r:
+            out[("the player leaves the Main Phase" if r["player_did"] in STOPS else "the player goes on") + ", "
+                + (f"{name} would leave" if r[who] in STOPS else f"{name} would go on")] += 1
+    return dict(out)
+
+
+def search_judgment(by_game, rng):
+    """Main-phase decisions where the networks' top is not the player's move and the search tried both: the search's
+    estimate of the player's move less its estimate of the networks' top, in points of winning chance; and how often
+    the player's move has the higher estimate."""
+    out = {}
+    for name, leaves in (("the player leaves the Main Phase", True), ("the player goes on", False)):
+        sums = []
+        for rows in by_game:
+            n = total = higher = unsearched = 0
+            for r in rows:
+                if r["msg"] != "select_idlecmd" or (r["player_did"] in STOPS) != leaves or r["network_top"] == r["player"]:
+                    continue
+                win = {o["letter"]: o.get("search_win") for o in r["options"]}
+                if win[r["player"]] is None or win[r["network_top"]] is None:
+                    unsearched += 1
+                    continue
+                n, total, higher = n + 1, total + win[r["player"]] - win[r["network_top"]], higher + (win[r["player"]] > win[r["network_top"]])
+            sums.append((n, total, higher, unsearched))
+        sums = np.array(sums, dtype=float).reshape(-1, 4)
+        not_tried = int(sums[:, 3].sum())
+        sums = sums[sums[:, 0] > 0]
+        if not len(sums):
+            out[name] = {"decisions": 0, "one_of_the_two_not_searched": not_tried}
+            continue
+        total = sums.sum(axis=0)
+        draws = resampled(sums, rng) if len(sums) >= FEW else None
+        out[name] = {"decisions": int(total[0]), "games": len(sums), "one_of_the_two_not_searched": not_tried,
+                     "players_move_less_networks_top": {"mean": float(total[1] / total[0]),
+                                                        "range": [float(x) for x in np.percentile(draws[:, 1] / draws[:, 0], [2.5, 97.5])] if draws is not None else None},
+                     "players_move_has_the_higher_estimate": {"share": float(total[2] / total[0]),
+                                                              "range": [float(x) for x in np.percentile(draws[:, 2] / draws[:, 0], [2.5, 97.5])] if draws is not None else None}}
+    return out
+
+
 def summary(games):
     """games: {key: agree.json's content}. Counts and shares only."""
     ordered = [g for _, g in sorted(games.items())]
@@ -408,6 +465,9 @@ def summary(games):
                                        for a, _ in collections.Counter(r["player_did"] for r in rows).most_common()},
             "where_they_differ": [{"kind": k, "the_player": a, "the_networks_top": b, "decisions": n} for (k, a, b), n in collections.Counter(
                 (r["msg"], r["player_did"], r["network_did"]) for r in rows if r["network_top"] != r["player"]).most_common(25)],
+            "main_phase_stop_or_go_on": stop_or_go_on(rows),
+            "main_phase_stop_or_go_on_by_the_search": stop_or_go_on(rows, "search_did", "the search"),
+            "main_phase_the_searchs_judgment": search_judgment(by_game, rng),
             "by_kind": {m: shares(by_game, lambda r, m=m: r["msg"] == m, rng) for m in RV.KINDS},
             "by_whether_a_card_the_networks_do_not_know_is_involved": {str(f): shares(by_game, lambda r, f=f: r["involves_unknown_card"] == f, rng) for f in (False, True)},
             "by_whether_a_list_holds_a_card_the_networks_do_not_know": {w: shares(by_game, lambda r, w=w: lists_known(r) == w, rng) for w in LISTS},
@@ -431,9 +491,11 @@ def cause(why):
 
 
 def cell(x, k, signed=False):
+    """A share in points with its range; a difference (signed) with two decimals."""
+    f = "+6.2f" if signed else "5.1f"
     if x[k]["range"] is None:
-        return f"{100 * x[k]['share']:{'+' if signed else ''}5.1f} (few games)"
-    return f"{100 * x[k]['share']:{'+' if signed else ''}5.1f} ({100 * x[k]['range'][0]:{'+' if signed else ''}.1f} to {100 * x[k]['range'][1]:{'+' if signed else ''}.1f})"
+        return f"{100 * x[k]['share']:{f}} (few games)"
+    return f"{100 * x[k]['share']:{f}} ({100 * x[k]['range'][0]:{f[0] if signed else ''}.{f[-2]}f} to {100 * x[k]['range'][1]:{f[0] if signed else ''}.{f[-2]}f})"
 
 
 def show(s):
@@ -452,6 +514,9 @@ def show(s):
             print(line(name, x))
     print("where they differ (kind, the player, the networks' top): " + "; ".join(
         f"{x['decisions']} {x['kind'][7:]} {x['the_player']} / {x['the_networks_top']}" for x in s["where_they_differ"][:12]))
+    print("main phase:", json.dumps(s["main_phase_stop_or_go_on"]))
+    print("main phase, the search:", json.dumps(s["main_phase_stop_or_go_on_by_the_search"]))
+    print("main phase, the search's judgment:", json.dumps(s["main_phase_the_searchs_judgment"]))
     print("all three networks' top is the player's:", s["all_three_networks_top_is_the_players"], " search top is the networks' top:", s["search_top_is_the_networks_top"])
     print("search:", json.dumps(s["search_totals"]))
     print("Special Summon of Swap Frog from the hand:", json.dumps(s["special_summon_of_swap_frog_from_the_hand"], indent=1))
@@ -505,7 +570,8 @@ def compare(first, second):
             "all": figures(lambda r: True),
             "by_part": {name: figures(lambda r, name=name: part(r) == name) for name in (PASSED, ACTED, OWN)},
             "by_whether_a_list_holds_a_card_only_the_wide_map_knows": {w: figures(lambda r, w=w: lists_new(r) == w) for w in LISTS},
-            "the_players_other_moves_by_the_same": {w: figures(lambda r, w=w: part(r) == OWN and lists_new(r) == w) for w in LISTS}}
+            "the_players_other_moves_by_the_same": {w: figures(lambda r, w=w: part(r) == OWN and lists_new(r) == w) for w in LISTS},
+            "the_players_other_moves_where_a_list_holds_one": figures(lambda r: part(r) == OWN and lists_new(r) != LISTS[0])}
 
 
 def show_compare(c):
@@ -521,6 +587,7 @@ def show_compare(c):
         print(title.replace("_", " "))
         for name, x in c[title].items():
             print(line(name, x))
+    print(line("other moves, a list holds one", c["the_players_other_moves_where_a_list_holds_one"]))
 
 
 # ---------------------------------------------------------------------------------------------------------------- the batch
@@ -549,6 +616,7 @@ def main():
     ap.add_argument("--budget", type=int, default=64)
     ap.add_argument("--depth", type=int, default=48)
     ap.add_argument("--max-candidates", type=int, default=4)
+    ap.add_argument("--kinds", default=",".join(RV.KINDS), help="the kinds of decision to read, comma separated (all of the rule's unless said)")
     ap.add_argument("--limit", type=int, help="read at most this many games now")
     ap.add_argument("--timeout", type=int, default=3600, help="seconds a game at most")
     ap.add_argument("--table", action="store_true", help="print the totals of what OUT holds; read nothing")
@@ -565,6 +633,8 @@ def main():
         show_compare(c)
         print(json.dumps(c))
         return 0
+    if set(args.kinds.split(",")) - set(RV.KINDS):
+        ap.error(f"--kinds: of {', '.join(RV.KINDS)}")
     if args.game:
         if not SEEDS[0] <= args.seed_base <= SEEDS[1] - PER_GAME + 1:
             ap.error("--seed-base outside this tool's seeds")
@@ -585,6 +655,8 @@ def main():
             ap.error("OUT holds a run of other networks")
         P.publish(nets_path, json.dumps(config, indent=1) + "\n")
     mark = stamp(args, config)
+    if args.table and (args.out / "summary.json").exists() and json.loads((args.out / "summary.json").read_text()).get("stamp") != mark:
+        ap.error("--table: OUT was read with another stamp (other settings, or another version of the tool); its summary is left as it is")
     index = [json.loads(x) for x in (args.batch / "index.jsonl").read_text().splitlines() if x.strip()]
     taken = [l for l in index if l["outcome"] == MB.CLEAN and l.get("replay") in ("OK", "OVER") and l.get("replay_equal") is True]
     print(f"{len(index)} games in the batch, {len(taken)} followed cleanly with an equal replay check; stamp {mark}", flush=True)
@@ -609,7 +681,7 @@ def main():
             here = args.out / line["event"] / line["match"]
             argv = [sys.executable, str(Path(__file__).resolve()), "--game", str(args.batch / line["event"] / line["match"]), "--out-game", str(here),
                     "--types", "|".join(str(t) for t in line["types"]), "--seed-base", str(seed_base(line["event"], line["match"])), "--stamp", mark,
-                    "--nets-config", str(nets_path), "--budget", str(args.budget), "--depth", str(args.depth), "--max-candidates", str(args.max_candidates)]
+                    "--nets-config", str(nets_path), "--kinds", args.kinds, "--budget", str(args.budget), "--depth", str(args.depth), "--max-candidates", str(args.max_candidates)]
             why = run_game(argv, args.timeout)
             if why:
                 shutil.rmtree(here / "scripts", ignore_errors=True)

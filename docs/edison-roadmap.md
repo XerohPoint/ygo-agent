@@ -188,7 +188,10 @@ script with no unexplained difference. A matcher turns Dueling Book replay logs 
 decisions the log establishes: 184 of 240 of our own games rendered as logs follow cleanly, and 88 of the
 archive's 486 human first games with both lists published. Both tools were reviewed independently and the findings
 fixed. From one game of Frog Monarch against Vayu Turbo the owner graded the ten positions where the networks
-differ from the player: all ten are the networks' mistakes, half of them one move, and most of them haste.
+differ from the player: all ten are the networks' mistakes, half of them one move, and most of them haste. Over
+all 88 clean games the networks' move is the player's in 45% of the player's own moves (28% by chance); where the
+player ends the turn or goes to battle the networks would go on three times in four. One more round of labels or
+116 more known cards does not move that by a point.
 
 **Wider pilot, December 8, 2026 (development).** [Report](edison-wide-pilot.md). 116 more cards made known to the
 networks. One round of search labels did not show that knowing them helps (50.05% against a twin that reads them
