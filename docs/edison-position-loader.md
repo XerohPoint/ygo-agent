@@ -265,6 +265,33 @@ the main lists, 100,000 engine steps a search pass), with the fixed matcher:
 - The matching took 16 hours of processor time. Totals are in the batch's own `summary.json`, outside the
   repository.
 
+**More budget does not follow more games (December 8).** 48 of the 358 games that stop on the budget, taken by a
+fixed rule (the first 48 by the hash of event and match), were matched again with five times the budget
+(500,000 engine steps a pass, 10.5 hours of processor time): none followed. 46 ran out of budget again and 2 ran
+out of options; 47 stop at the same log line as before and one gets five turns further. The budget is where a
+game stops, not why.
+
+Where the 384 unfollowed games stop, by the log line reached (counts of games; the line's shape with the card
+taken out):
+
+| Line | Games | Commonest cards |
+| --- | ---: | --- |
+| Sent a card from the field to the Graveyard | 71 | Phoenix Wing Wind Blast 7, Mind Control 5, Ryko 5 |
+| Sent a card from the Deck to the Graveyard | 50 | Treeborn Frog 27, Substitoad 12, Lonefire Blossom 5 |
+| Sent a card from the hand to the Graveyard | 48 | Reinforcement of the Army 11, Kalut 11 |
+| Activated a Set card | 37 | Bottomless Trap Hole 4, Deck Devastation Virus 4 |
+| Special Summoned a card from the Deck | 39 | Elemental HERO Stratos 21, Ryko 4, Gale 4 |
+| Drew a card | 24 | no card more than twice |
+| Set a card from the hand | 17 | Bottomless Trap Hole 3 |
+| Other lines | 98 | |
+
+Two of these look like habits of the people logging rather than of the engine, from the lines around them in a
+few games each (not yet traced in the matcher): Elemental HERO Stratos "Special Summoned ... from Deck" straight
+after E - Emergency Call or Reinforcement of the Army, as if dragged to the field instead of added to the hand
+and Normal Summoned (21 games stop there); and a Spell sent from the hand to the Graveyard with its effect taken
+and the card never placed. Whether the matcher can follow such shortcuts honestly, with the decisions they imply
+marked as inferred, is the work in hand.
+
 ### What an independent review of the matcher found (December 8), and what was done
 
 Checked by the reviewer's own replay of four clean games against their logs: every attack line before the end is
