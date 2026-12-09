@@ -131,10 +131,13 @@ Edison expert.
   spent for nothing, and 4,000 Life Points paid to Royal Oppression against a Treeborn Frog that can try again. The
   networks hold both near even and the search does not settle them. It also showed the repeat guard forcing an
   activation where the networks had passed (2.0% of decisions between the networks); the board now passes again
-  there, and the guard elsewhere is unchanged and its cost unmeasured. After three games (all won by the
-  owner, seven marked mistakes, all confirmed) the owner's reading is that the networks lose card advantage: in the
+  there, and the guard elsewhere is unchanged and its cost unmeasured. After four games (all won by the
+  owner, eleven marked mistakes, all confirmed) the owner's reading is that the networks lose card advantage: in the
   records the gap opens by about a card a turn, while against each other the networks keep cards at nearly a
-  tournament player's rate. Games between these networks cannot see it. The owner also found that the End Phase hand-size discard is
+  tournament player's rate. Games between these networks cannot see it. The fourth game (December 9) added a card
+  kept back where it mattered: Royal Oppression left face-down while Substitoad built a two Dupe Frog lock, and a
+  replay with it face-up shows the networks still passing (0.35 to 0.39); they were then offered no attack for the
+  rest of the game. The owner also found that the End Phase hand-size discard is
   random in this environment, for both seats and in all training: the board now lets the person choose theirs
   (`discard_choice`, off by default everywhere else); the networks have never made that choice. The owner offered to play
   Frog Monarch against it; their games and notes are the next evidence on the stopping habit.

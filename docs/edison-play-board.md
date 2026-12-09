@@ -1,8 +1,8 @@
 # Edison play board
 
 **Status: a person can play the networks on a board in the browser, and each game is recorded as a position-loader
-script (December 8, 2026). Built for the owner's games against the networks. The owner has played three games, won
-all three, and marked plain mistakes by the networks in each, which the records confirm, with the networks falling
+script (December 8, 2026). Built for the owner's games against the networks. The owner has played four games, won
+all four, and marked plain mistakes by the networks in each, which the records confirm, with the networks falling
 behind by about a card a turn; where it was asked, the search did not avoid the mistakes reliably (below).**
 
 Why: the networks go on where tournament players stop, and neither more search nor games between the networks see
@@ -153,7 +153,7 @@ Known and left: the public memory forgets by counts between decisions, so an eff
 and removes a face-down card in one step could slip past it; none was found. Whether a player may look at their own
 face-down banished cards is taken as yes.
 
-## The owner's games (December 8)
+## The owner's games (December 8 and 9)
 
 **First game.**
 
@@ -192,7 +192,34 @@ server took up "Passing again", so the guard again flipped Royal Oppression in a
 - **Book of Moon not chained to Caius the Shadow Monarch's effect.** Owner: face-down, Caius could not have
   attacked that turn, and the Book was lost either way. The networks passed at 0.75.
 
-**Cards.** The owner's reading of all three games: the networks lose card advantage, which is why the owner wins
+**Fourth game (December 9).** The owner first, 25 turns, the owner won without losing a Life Point; four notes.
+Played with "Passing again" (14 such passes). On turn 3 the owner used Substitoad's effect four times and ended with
+two Dupe Frogs on the field; from turn 4 to the end the networks were not offered one attack.
+
+- **Royal Oppression not used against Substitoad.** Owner: a mistake not to stop it. The card was set, and the
+  owner knew it from Trap Dustshoot. Face-down it cannot answer the activation it is chained to; turned up, it
+  answers the next. The networks left it face-down through all of turn 3: at 13 prompts up to the last Substitoad
+  activation they gave turning it up 0.18 to 0.33. They turned it up on their own turn 4, in a Battle Phase with no
+  attack to make, at 0.52, with the lock already built. Would they have used it face-up? The record was replayed
+  with the card turned up in turn 3's Draw Phase and the owner's moves kept as played: the networks pass at all
+  four Substitoad activations, giving the answer 0.37, 0.35, 0.36 and 0.39. So both steps are missing. In the first
+  two games the same card was paid for eight times against Treeborn Frog at 0.52 to 0.60; in this one they passed
+  Treeborn Frog each time (0.58 to 0.65). The replay holds the owner's moves fixed, which a player who saw the card
+  face-up might not have kept.
+- **Mystical Space Typhoon on their own Black Whirlwind** (turn 4). The owner had no Spell or Trap on the field, so
+  its only targets were the networks' own three: Black Whirlwind, activated two decisions before, Royal Oppression
+  and Bottomless Trap Hole. Owner: a huge mistake. Activating it 0.28 (0.24, 0.19, 0.40), against the Battle Phase
+  0.25, Royal Oppression 0.22 and setting it 0.17; then Black Whirlwind 0.40 (0.48, 0.19, 0.54), Royal Oppression
+  0.37, Bottomless Trap Hole 0.23. Two cards for none.
+- **Book of Moon on Substitoad in their own Battle Phase** (turn 6), with no attack on offer before it or after.
+  Owner: Book of Moon is the card that breaks the lock, turning one Dupe Frog face-down when the other monsters can
+  then be attacked, and should have been kept for that. 0.54 (0.42, 0.44, 0.74) against going on; the target
+  Substitoad 0.32, Treeborn Frog 0.28, the Dupe Frogs 0.19 and 0.12.
+- **Brain Control again** (turn 22): 800 Life Points for a Monarch that could not attack past the Dupe Frogs and
+  was not Tributed, back at the End Phase. Owner: for no reason, and a card lost. 0.61 (0.42, 0.76, 0.65). The
+  same play as in the third game.
+
+**Cards.** The owner's reading of the games: the networks lose card advantage, which is why the owner wins
 with a full hand. The records say the same. The owner's cards in hand and on the field less the networks', at the
 first decision of each turn:
 
@@ -201,9 +228,12 @@ first decision of each turn:
 | 1 | +1, 0, +2, +3, +4 |
 | 2 | -1, 0, -1, +1, +2, +3, +3, +4 |
 | 3 | +1, 0, +2, +1, +4, +5, +6, +7, +8, +8, +9, +9, +11, +9, +10 |
+| 4 | +1, -1, +1, +1, +4, +4, +6, +5, +6, +5, +6, +5, +6, +3, +5, +3, +4, +4, +5, +5, +5, +5, +7, +7, +8 |
 
 In the third game the networks held one card or none in hand from turn 5 to the end and the owner six to eight,
-while the networks led 8,000 to 2,300 on Life Points and could not finish in ten turns.
+while the networks led 8,000 to 2,300 on Life Points and could not finish in ten turns. In the fourth the networks
+held one card or none in hand from turn 5 to turn 21 and the owner three to seven; the gap opened on turn 4,
+the turn of the Mystical Space Typhoon, and stayed.
 
 Is that the networks against anyone, or against a player who makes them pay? Cards a player keeps after each of
 their own turns (hand; share of turns ending with one card or none; hand and field together), for tournament
@@ -225,9 +255,12 @@ run, so it is a description and not a test. Its use is the contrast: against eac
 nearly a player's rate, because the other side wastes as much; against the owner the gap opens by a card a turn.
 Games between these networks cannot see what the owner sees.
 
-What it shows, from three games: these are not the stopping habit. They are costs paid for nothing, at choices the
+What it shows, from four games: these are not the stopping habit. They are costs paid for nothing, at choices the
 networks hold near even and split on, and the search does not settle them because its playouts are the same
-networks' play on both sides. Both points are exact loader positions with the owner's verdict, kept with the game
+networks' play on both sides. The fourth game adds the other side of the same fault: a card kept back where it
+decided the game. The networks do not tell the Special Summon that can be made again next turn (Treeborn Frog)
+from the one that builds a lock (Substitoad), and they never found the way out of the lock they then sat under
+for the rest of the game. Both points are exact loader positions with the owner's verdict, kept with the game
 outside the repository.
 
 ## Limits
