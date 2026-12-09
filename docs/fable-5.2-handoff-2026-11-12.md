@@ -80,8 +80,9 @@ Edison expert.
   life points equal throughout" and only established decisions are used. On our own games it follows 185 of 240;
   of the archive's 486 first games with both lists published, 88 (`batch-g1-v2` under the directory below), and 39
   more since December 9 with four logging habits the owner named written out (`shortcut-try/final2`; the decisions
-  such a reading implies are labelled `inferred` and never count as the player's move). 262 unfollowed games have
-  not been tried with the habits yet.
+  such a reading implies are labelled `inferred` and never count as the player's move). All 486 were then run
+  with the habits (`batch-g1-v3`): 128 clean, the other 262 giving one game, so the habits are spent. The 340 not
+  followed are followed for a median of 60% of their turns and hold 39,002 decisions in those parts.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

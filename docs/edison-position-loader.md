@@ -3,7 +3,7 @@
 **Status: the loader works and passes its acceptance test, and a matcher turns Dueling Book replay logs into loader
 scripts (December 8, 2026). On our own games rendered as logs it follows 185 of 240 cleanly; of the archive's 486
 first games with both lists published, 88 (18%) as typed and 39 more with four logging habits written out
-(December 9; 127, 26%), with 262 unfollowed games not yet tried that way. Both were reviewed independently and the findings fixed. The
+(December 9; all 486 tried: 128, 26%). Both were reviewed independently and the findings fixed. The
 owner graded the ten positions of one game where the networks differ from the player: all ten are the networks'
 mistakes. Over all 88 games the networks' move is the player's in 45% of the player's own moves (28% by chance):
 they agree where the player acts and not where the player stops. Knowing 116 more cards moves that by a tenth of a
@@ -344,8 +344,22 @@ The fixed run was recounted with separate code: 39 clean with replay equal, the 
 established decision on a written-out step, 88 of 88 scripts identical, and the unit checks pass with no failure.
 The fixes themselves were not read by a second reviewer.
 
-**Limits.** 262 unfollowed first games stop at other lines and have not been tried with the habits written out;
-some may follow. The 39 games have not been through `agree_batch.py`, and `review.py`'s new label changes that
+**All 486 tried (December 9, `batch-g1-v3`).** The whole batch was then run with the habits written out, so the
+262 games not chosen above were tried too. 128 follow cleanly with replay equal: the 88 as typed (same decision
+counts, no reading taken), the same 39, and one more (PBR44/02) that follows on the second search without taking
+a reading. So the four habits are spent: the 262 gave one game. 340 are not followed (332 at the budget, 8 with
+every path tried), 17 follow to the last card change with the log's last lines unmet, one has a Life Point gap.
+The 128 games hold 19,359 decisions (9,342 on a typed line, 5,855 otherwise established, 709 inferred, 3,453 with
+no evidence).
+
+The 340 games not followed are followed for part of their length: a median of 60% of the log's turns, 97 of them
+for four fifths or more, and their followed parts hold 39,002 decisions, twice the clean games' count. Those
+decisions are not usable as they stand, since a path that fails later may have gone wrong earlier, but they are
+the largest stock of tournament play in reach. The lines they stop at are of many kinds and no one habit stands
+out: a monster sent from the field to the Graveyard (48), an activation (54), another card sent to the Graveyard
+(62), a draw (32), a Special Summon (38), a banish (20), a Set (19), a return (19), a move between zones (18).
+
+**Limits.** The 39 games have not been through `agree_batch.py`, and `review.py`'s new label changes that
 tool's stamp, so its cached results are recomputed and `--table` on older folders refuses. A real activation
 typed as the very last action of a turn is now refused as a reading, which can cost a game and cannot fake one.
 The rendered-log harness makes no `deck_to_field` or Kalut lines, so those two are tested by unit checks and by
