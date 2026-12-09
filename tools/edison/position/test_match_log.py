@@ -2,7 +2,8 @@
 """The matcher's self-test on our own games: does match_log.py recover a duel from a log of it?
 
     JAX_PLATFORMS=cpu .venv/bin/python tools/edison/position/test_match_log.py [--games 240] [--workers 4] [--cap 160]
-        [--drop-declared 0.3]
+        [--drop-declared 0.3] [--shortcuts]
+    JAX_PLATFORMS=cpu .venv/bin/python tools/edison/position/test_match_log.py --unit
 
 Real logs are private and stay out of the repository, so the logs here are rendered from duels our own engine plays.
 Each game: a duel over two of the 21 training lists, a start order shuffled by a seeded generator and seeded random legal
@@ -46,6 +47,17 @@ loser's life points going to 0 (without that step's card moves), and an attack o
 it. Within one engine step its lines come in a fixed order, which may differ from the engine's internal order; that much
 reordering is exercised.
 
+--shortcuts tests the matcher's second search (match_log.read_shortcuts). The originals are steered a little toward the
+plays people shortcut (a monster a search adds is Normal Summoned at once; a monster Special Summoned from the Deck is
+used for the next activation), by a seeded stream of its own, and the rendered log is then rewritten as people type it:
+"Added C from Deck to hand" and C's Normal Summon right after become "Special Summoned C from Deck to M-k (ATK)"; a Spell
+activated from the hand and sent to the Graveyard before its player's next action becomes "Sent C from hand to GY"; a
+monster Special Summoned from the Deck and sent from its zone with no card change between becomes "Sent C from Deck to
+GY". The same pass-or-fail rules hold (a clean game ends in the original's cards; established decisions are the
+original's), with no floor on the clean games (the steered sample is its own), and one more: no decision may be
+established as a "line" by a line the matcher read as a shortcut. Output goes to tests/match-shortcuts/. --unit checks
+read_shortcuts and the tables it gives on a small written log, without the engine.
+
 Output under /home/mada/ygo-agent/build/edison-position/tests/match/. Seeds: originals 98060000 on (start and play),
 the matcher's own 98000000 and its seed search 98000001 on.
 """
@@ -60,6 +72,7 @@ from concurrent.futures import ProcessPoolExecutor  # noqa: E402
 import json  # noqa: E402
 from pathlib import Path  # noqa: E402
 import random  # noqa: E402
+import re  # noqa: E402
 import subprocess  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
@@ -83,9 +96,14 @@ PHASE_LINE = {"standby": "Entered Standby Phase", "main1": "Entered Main Phase 1
 
 
 # ---------------------------------------------------------------------------------------------------------------- original
-def play_original(serve, deck0, deck1, seed, cap, lists):
-    """A seeded random duel through serve: [(state before, option, state after)], cut after the last step that moved a card."""
+def play_original(serve, deck0, deck1, seed, cap, lists, habits=False):
+    """A seeded random duel through serve: [(state before, option, state after)], cut after the last step that moved a card.
+    With habits, a stream of its own steers some choices toward the plays people shortcut in their logs: a monster a pick
+    has just added from the Deck is Normal Summoned at once when offered (4 times in 5); a monster just Special Summoned
+    from the Deck is followed by an activation (3 times in 5) and picked for it when the next prompt offers it."""
     rng = random.Random(seed)
+    steer = random.Random(seed * 7919 + 13)
+    added, summoned = {}, {}  # per seat: card ids just added to the hand by a pick; just Special Summoned from the Deck
     serve(f"seed {seed}")
     serve(f"decks {deck0} {deck1}")
     for seat, name in enumerate((deck0, deck1)):
@@ -95,12 +113,43 @@ def play_original(serve, deck0, deck1, seed, cap, lists):
     st = serve("state")
     steps = []
     while st["status"] == "OK" and len(steps) < cap:
-        i = rng.randrange(len(st["options"]))
+        i, seat = None, st["seat"]
+        if habits:
+            acts = [M.ACTS[o["act"]] if o["act"] < len(M.ACTS) else "none" for o in st["options"]]
+            if st["msg"] == "select_idlecmd":
+                fresh = [k for k, o in enumerate(st["options"]) if acts[k] == "summon" and o["card"] in added.get(seat, ())]
+                used = [k for k, o in enumerate(st["options"]) if acts[k] == "activate"]
+                if fresh and steer.random() < 0.8:
+                    i = steer.choice(fresh)
+                elif summoned.get(seat) and used and steer.random() < 0.6:
+                    i = steer.choice(used)
+                else:
+                    summoned.pop(seat, None)
+                added.pop(seat, None)
+            elif st["msg"] in ("select_card", "select_tribute") and summoned.get(seat):
+                fresh = [k for k, o in enumerate(st["options"]) if o["card"] in summoned[seat]]
+                if fresh:
+                    i = steer.choice(fresh)
+        if i is None:
+            i = rng.randrange(len(st["options"]))
         out = serve(f"play {i} {st['options'][i]['row']}")
         if not out.get("ok"):
             raise SystemExit(f"original refused its own play: {out}")
         after = serve("state")
         steps.append((st, i, after))
+        if habits and after["status"] == "OK":
+            if after["turn"] != st["turn"]:
+                added, summoned = {}, {}
+            else:
+                was = {c[0]: c for c in st["cards"]}
+                for c in after["cards"]:
+                    b = was.get(c[0])
+                    if b is None or b[3] != "deck" or c[2] != seat or not M.CARDS().type.get(c[1], 0) & 0x1:
+                        continue
+                    if c[3] == "hand" and st["msg"] == "select_card" and st["options"][i]["card"] == c[0]:
+                        added.setdefault(seat, set()).add(c[0])
+                    elif c[3] == "mzone":
+                        summoned.setdefault(seat, set()).add(c[0])
         st = after
     if st["status"] == "OK":
         moved = [k for k, (a, _, b) in enumerate(steps) if places(a) != places(b)]
@@ -349,6 +398,78 @@ def render(steps, cards, drop_declared=0.0, rng=None):
     return "\n".join(r.lines) + "\n", r.declared_dropped
 
 
+LINE = re.compile(r"(\[\d+:\d\d\]) ([AB]): (.*)")
+ACTION = ("Normal Summoned", "Special Summoned", "Flip Summoned", "Set ", "Activated", "Declared effect", "Attacked", "Entered", "Ended")
+
+
+def shorten(text, cards):
+    """The rendered log with three of people's shortcuts typed in (see the module's words on --shortcuts): the text and how
+    many lines of each kind were rewritten."""
+    lines = text.splitlines()
+    parsed = [LINE.fullmatch(x) for x in lines]
+    drop, new, counts = set(), {}, Counter()
+
+    def one_use_spell(name):
+        try:
+            ty = cards.type.get(cards.code(name), 0)
+        except KeyError:
+            return False
+        return bool(ty & 0x2) and not ty & M.NOT_ONE_USE
+
+    for i, at in enumerate(parsed):
+        if not at or i in drop or i in new:
+            continue
+        who, body = at[2], at[3]
+        m = re.fullmatch(r"Added (.+) from Deck to hand", body)
+        if m:
+            for j in range(i + 1, min(len(lines), i + 8)):
+                if not parsed[j] or j in drop or j in new:
+                    break
+                b = parsed[j][3]
+                mj = re.fullmatch(r"Normal Summoned (.+) from hand \(\d+/\d+\) to (M-\d)", b)
+                if parsed[j][2] == who and mj and mj[1] == m[1]:
+                    drop.add(i)
+                    new[j] = f"Special Summoned {m[1]} from Deck to {mj[2]} (ATK)"
+                    counts["deck_to_field"] += 1
+                    break
+                if not (parsed[j][2] == who and re.fullmatch(r"Sent .+ from S-\d to GY", b)) and not b.startswith(("Shuffled", "Declared effect")):
+                    break
+            continue
+        m = re.fullmatch(r"Activated (.+) from hand (\(\d+/\d+\)) to (S-\d)", body)
+        if m and one_use_spell(m[1]):
+            for j in range(i + 1, min(len(lines), i + 1 + M.SHORTCUT_WINDOW)):
+                if not parsed[j] or j in drop or j in new:
+                    break
+                b = parsed[j][3]
+                if parsed[j][2] == who and b == f"Sent {m[1]} from {m[3]} to GY":
+                    new[i] = f"Sent {m[1]} from hand {m[2]} to GY"
+                    drop.add(j)
+                    counts["spell_from_hand"] += 1
+                    break
+                if m[1] in b or (parsed[j][2] == who and b.startswith(ACTION)):
+                    break
+            continue
+        m = re.fullmatch(r"Special Summoned (.+) from Deck to (M-\d) \((ATK|DEF)\)", body)
+        if m:
+            for j in range(i + 1, min(len(lines), i + 6)):
+                if not parsed[j] or j in drop or j in new:
+                    break
+                b = parsed[j][3]
+                if parsed[j][2] == who and b == f"Sent {m[1]} from {m[2]} to GY":
+                    new[i] = f"Sent {m[1]} from Deck to GY"
+                    drop.add(j)
+                    counts["deck_to_graveyard"] += 1
+                    break
+                if not b.startswith("Declared effect"):
+                    break
+    out = []
+    for i, x in enumerate(lines):
+        if i in drop:
+            continue
+        out.append(f"{parsed[i][1]} {parsed[i][2]}: {new[i]}" if i in new else x)
+    return "\n".join(out) + "\n", dict(counts)
+
+
 # ---------------------------------------------------------------------------------------------------------------- one game
 def one_game(job):
     try:
@@ -361,13 +482,14 @@ def one_game(job):
 def play_and_match(job):
     game, deck0, deck1, cap, reg, lists_by_name = job[:6]
     drop_declared, out = (job[6], Path(job[7])) if len(job) > 6 else (0.0, OUT)
+    shortcuts = len(job) > 8 and job[8]
     here = out / f"game-{game}"
     here.mkdir(parents=True, exist_ok=True)
     cards = M.CARDS()
     t0 = time.time()
     seed = SEED + game
     with P.Serve(reg) as serve:
-        steps = play_original(serve, deck0, deck1, seed, cap, lists_by_name)
+        steps = play_original(serve, deck0, deck1, seed, cap, lists_by_name, habits=shortcuts)
     result = {"game": game, "deck0": deck0, "deck1": deck1, "seed": seed, "steps": len(steps)}
     if not steps:
         return {**result, "outcome": "empty"}
@@ -378,6 +500,9 @@ def play_and_match(job):
             f.write(json.dumps({"turn": st["turn"], "phase": st["phase"], "seat": st["seat"], "msg": st["msg"], "options": len(st["options"]), "chosen": i,
                                 "row": st["options"][i]["row"], "before": M.signature(st), "after": M.signature(after)}) + "\n")
     text, dropped = render(steps, cards, drop_declared, random.Random(seed))  # the original's seed, for its own stream
+    if shortcuts:
+        (here / "log-as-rendered.txt").write_text(text)
+        text, result["lines_rewritten"] = shorten(text, cards)
     (here / "log.txt").write_text(text)
     result["declared_lines_dropped"] = dropped
     events, unread = L.read(text)
@@ -395,6 +520,16 @@ def play_and_match(job):
     g = m.g  # the events as searched: a retry may have moved late battle lines
     report = M.write_outputs(m, g, here, "game1", lists, extra)
     result["evidence"] = report.get("evidence")
+    result["shortcut_readings"] = report.get("shortcut_readings")
+    # A line the matcher read as a shortcut establishes no decision as a "line".
+    result["line_evidence_from_a_shortcut_line"] = sum(1 for d in m.decisions if d["evidence"] == "line" and d.get("evidence_event") is not None
+                                                       and "shortcut" in g.events[d["evidence_event"]])
+    # A decision inside a reading (the step a shortcut implies) is "inferred" or "none" unless a typed line of its own states it.
+    result["reading_decisions_by_evidence"] = dict(Counter(d["evidence"] for d in m.decisions if d.get("shortcut_reading")))
+    result["inferred_outside_a_reading"] = sum(1 for d in m.decisions if d["evidence"] == "inferred" and not d.get("shortcut_reading"))
+    # Counted from the events and decisions as written (not from the matcher's own mark): established on a written-out event.
+    result["established_on_a_written_out_event"] = established_on_written(m.decisions, g.events)
+    result["duel_ended_on_reading"] = report.get("duel_ended_on_reading")
     # The three classes: followed with life points equal throughout, followed with a life-point gap, not followed.
     result.update(**{"class": report["outcome"], "life_point_gap": report["life_point_gap"], "second_search": bool(extra),
                      "late_battle_lines_moved": g.late_battle_lines})
@@ -500,6 +635,185 @@ def final_difference(reg, script, final):
     return out
 
 
+UNIT_LOG = """---------(Game 1 - Turn 1)---------
+[0:01] A: Chose to go first
+[0:02] B: Drew Black Whirlwind
+[0:03] B: Drew Bottomless Trap Hole
+[0:04] B: Drew Mirror Force
+[0:04] B: Drew Shrink
+[0:05] A: Drew Reinforcement of the Army
+[0:06] A: Drew Pot of Avarice
+[0:07] A: Drew Heavy Storm
+[0:08] A: Drew E - Emergency Call
+[0:09] A: Drew Brain Control
+[0:10] A: Entered Standby Phase
+[0:11] A: Entered Main Phase 1
+[0:12] A: Sent Reinforcement of the Army from hand (1/5) to GY
+[0:13] A: Special Summoned Elemental HERO Stratos from Deck to M-3 (ATK)
+[0:14] A: Sent Treeborn Frog from Deck to GY
+[0:15] A: Sent E - Emergency Call from hand (3/4) to GY
+[0:16] A: Added Elemental HERO Stratos from Deck to hand
+[0:17] A: Shuffled deck
+[0:18] A: Set Heavy Storm from hand (2/4) to S-2
+[0:19] A: Entered End Phase
+[0:20] A: Sent Pot of Avarice from hand (1/3) to GY
+[0:21] A: Ended turn
+---------(Game 1 - Turn 2)---------
+[0:22] B: Entered Draw Phase
+[0:23] B: Entered Standby Phase
+[0:24] B: Entered Main Phase 1
+[0:25] A: Sent Brain Control from hand (1/2) to GY
+[0:26] B: Sent Black Whirlwind from hand (1/3) to GY
+[0:27] B: Sent Bottomless Trap Hole from hand (1/2) to GY
+[0:27] B: "..."
+[0:28] B: Sent Shrink from hand (1/1) to GY
+[0:28] B: Ended turn
+---------(Game 1 - Turn 3)---------
+[0:29] A: Entered Draw Phase
+[0:30] A: Drew Blackwing - Shura the Blue Flame
+[0:31] A: Entered Standby Phase
+[0:32] A: Entered Main Phase 1
+[0:33] A: Added Blackwing - Kalut the Moon Shadow from Deck to hand
+[0:34] A: Added Blackwing - Kalut the Moon Shadow from Deck to hand
+[0:35] A: Added Blackwing - Kalut the Moon Shadow from Deck to hand
+[0:36] A: Normal Summoned Blackwing - Shura the Blue Flame from hand (2/5) to M-2
+[0:37] A: Entered Battle Phase
+[0:38] A: Attacked directly with Elemental HERO Stratos in M-3
+[0:39] B: Lost 1800 LP
+[0:40] A: Sent Blackwing - Kalut the Moon Shadow from hand (2/4) to GY
+[0:41] A: Attacked directly with Blackwing - Shura the Blue Flame in M-2
+[0:42] B: "..."
+[0:43] B: Lost 1800 LP
+[0:44] A: Sent Blackwing - Kalut the Moon Shadow from hand (2/3) to GY
+[0:45] A: Entered Main Phase 2
+[0:47] A: Sent Blackwing - Kalut the Moon Shadow from hand (2/2) to GY
+[0:48] A: Ended turn
+"""
+
+
+def established_on_written(decisions, events):
+    """Decisions the log would be said to establish (line, result, only_follows) though they rest on an event written out
+    for a line read as a shortcut: the evidence_event is one, or the step answered one without a typed line of its own.
+    Read from the events and the decisions as written, not from the matcher's own shortcut_reading mark. Must be 0."""
+    def written(k):
+        return k is not None and "shortcut" in events[k]
+    return sum(1 for d in decisions if d["evidence"] in ("line", "result", "only_follows")
+               and (written(d.get("evidence_event")) or (d["evidence"] != "line" and any(written(k) for k in d["events"]))))
+
+
+def unit_shortcuts():
+    """read_shortcuts on a written log: which lines are read, where their two events go, and the tables they give."""
+    cards = M.CARDS()
+    code = cards.code
+    lists = {"A": ["Reinforcement of the Army", "Pot of Avarice", "Heavy Storm", "E - Emergency Call", "Brain Control", "Elemental HERO Stratos",
+                   "Elemental HERO Stratos", "Treeborn Frog", "Blackwing - Shura the Blue Flame", "Blackwing - Kalut the Moon Shadow",
+                   "Blackwing - Kalut the Moon Shadow", "Blackwing - Kalut the Moon Shadow"],
+             "B": ["Black Whirlwind", "Bottomless Trap Hole", "Mirror Force", "Shrink"]}
+    lists = {X: {"main": [code(n) for n in names], "extra": [], "side": [], "assumed": False, "added": [], "removed": []} for X, names in lists.items()}
+    events, unread = L.read(UNIT_LOG)
+    typed = M.Game(events, 1, lists, cards)
+    wide = M.Game(events, 1, lists, cards, shortcuts=True)
+    fails = 0
+
+    def check(what, ok, detail=""):
+        nonlocal fails
+        fails += not ok
+        print(f"{'ok  ' if ok else 'FAIL'}  {what}" + (f": {detail}" if detail and not ok else ""))
+
+    check("the written log is read whole", not unread and not typed.anomalies, f"{unread} {typed.anomalies}")
+    check("the log as typed has no line read as a shortcut", typed.shortcut_lines == {} and not typed.readings and not any("shortcut" in e for e in typed.events))
+    check("five lines are read: two Spells from the hand, one monster from the Deck to the field, one from the Deck to the Graveyard, one Kalut typed late",
+          wide.shortcut_lines == {"spell_from_hand": 2, "deck_to_field": 1, "deck_to_graveyard": 1, "hand_effect_in_battle": 1}, str(wide.shortcut_lines))
+    check("each of the first four becomes two events, the late line one", wide.n == typed.n + 4 and sum(1 for e in wide.events if "shortcut" in e) == 9
+          and len(wide.readings) == 5, f"{wide.n} {typed.n}")
+    check("the tracker places every card", not wide.anomalies, str(wide.anomalies))
+    texts = [e["text"] for e in wide.events]
+    kept = ["Sent Pot of Avarice from hand (1/3) to GY", "Sent Brain Control from hand (1/2) to GY", "Sent Black Whirlwind from hand (1/3) to GY",
+            "Sent Bottomless Trap Hole from hand (1/2) to GY"]
+    check("not read: a Spell sent in the End Phase, in the other player's turn, a Continuous Spell, a Trap", all(t in texts for t in kept))
+    check("not read: a Spell sent as its player's last action before the turn ends, with no End Phase line (a hand-size discard looks so)",
+          "Sent Shrink from hand (1/1) to GY" in texts and not any(r["code"] == code("Shrink") for r in wide.readings))
+    it = iter(range(wide.n + 1))
+    tables = [k for n, k in enumerate(typed.keys) if not n or k != typed.keys[n - 1]]  # a line that changes no card repeats a table
+    check("every table of the log as typed is still there, in order (a Spell's own clean-up may come early, as for any face-up Spell)",
+          all(any(k in (wide.keys[j], wide.ahead[j]) for j in it) for k in tables))
+    check("the last table and the life points are the same", wide.keys[-1] == typed.keys[-1] and wide.lp[-1] == typed.lp[-1])
+    by = {}
+    for r in wide.readings:
+        by.setdefault(r["kind"], []).append(r)
+    stratos, frog, rota, ecall = code("Elemental HERO Stratos"), code("Treeborn Frog"), code("Reinforcement of the Army"), code("E - Emergency Call")
+    r = by["deck_to_field"][0]
+    check("a monster dragged from the Deck to the field is first in the hand", dict(wide.keys[r["first"] + 1][0][0]).get(stratos) == 1 and r["second"] == r["first"] + 1
+          and (stratos, True) in wide.keys[r["second"] + 1][0][1])
+    check("its Summon keeps the position the line states", (stratos, True, "ATK") in wide.pos[r["second"] + 1][0])
+    r = by["deck_to_graveyard"][0]
+    check("a monster sent from the Deck is first on the field, its position and zone not stated",
+          (frog, True) in wide.keys[r["first"] + 1][0][1] and (frog, True, None) in wide.pos[r["first"] + 1][0] and wide.events[r["first"]]["dst"] == ("M", M.NO_ZONE)
+          and dict(wide.keys[r["second"] + 1][0][3]).get(frog) == 1 and not wide.keys[r["second"] + 1][0][1][1:])
+    first, second = sorted(by["spell_from_hand"], key=lambda r: r["first"])
+    check("a Spell used from the hand is first face-up in a zone", first["code"] == rota and (rota, True) in wide.keys[first["first"] + 1][0][2])
+    check("and is sent before its player's next action line (here the Summon right after)", first["second"] == first["first"] + 1)
+    between = [wide.events[k]["text"] for k in range(second["first"] + 1, second["second"])]
+    check("or after the lines of its effect (the card added, the shuffle), before the next action", second["code"] == ecall
+          and between == ["Added Elemental HERO Stratos from Deck to hand", "Shuffled deck"] and wide.events[second["second"] + 1]["text"].startswith("Set Heavy Storm"),
+          str(between))
+    check("the events say what was typed", all(e["shortcut"]["line"] in UNIT_LOG and e["text"].endswith(f"[reading of: {e['shortcut']['line']}]")
+                                                for e in wide.events if "shortcut" in e))
+    check("the shortcut mark is written with the events", "shortcut" in M.EVENT_FIELDS)
+    r = by["hand_effect_in_battle"][0]
+    j = r["first"]
+    check("a Kalut typed after its Blackwing's battle is moved back to right after the attack's declaration, before the life point line",
+          wide.events[j - 1]["text"] == "Attacked directly with Blackwing - Shura the Blue Flame in M-2" and r["second"] == j
+          and r["line"] == "Sent Blackwing - Kalut the Moon Shadow from hand (2/3) to GY"
+          and [e["kind"] for e in wide.events[j + 1:j + 4]] == ["note", "lp", "phase"], str([e["text"] for e in wide.events[j - 1:j + 4]]))
+    check("a moved line takes the time of the line it follows; a Spell's late send that of the line before it",
+          all(a["t"] <= b["t"] for a, b in zip(wide.events, wide.events[1:]) if a.get("t") is not None and b.get("t") is not None))
+    check("not moved: a Kalut sent after the attack of a monster that is no Blackwing, and one sent after a phase line (in Main Phase 2)",
+          "Sent Blackwing - Kalut the Moon Shadow from hand (2/4) to GY" in texts and "Sent Blackwing - Kalut the Moon Shadow from hand (2/2) to GY" in texts
+          and wide.events[texts.index("Sent Blackwing - Kalut the Moon Shadow from hand (2/4) to GY") - 1]["kind"] == "lp")
+    m = M.Matcher(wide, None, [], [])
+    check("a step that lands inside a reading took it; one that lands past it did not",
+          m.took_reading(None, by["deck_to_field"][0]["second"]) == [by["deck_to_field"][0]["id"]] and m.took_reading(None, by["deck_to_field"][0]["second"] + 1) == []
+          and m.took_reading(None, None) == [])
+    # Evidence: no decision is established by an event written out for a reading, nor inside an action that touched one.
+    r = by["deck_to_field"][0]
+    typed_add = next(k for k, e in enumerate(wide.events) if e["text"] == "Added Elemental HERO Stratos from Deck to hand")
+
+    def decision(index, events, evidence="none", event=None, card=stratos, msg="select_card"):
+        return {"script_index": index, "player": "A", "seat": 0, "turn": 1, "phase": "main1", "msg": msg, "options": ["00aa", "00bb"], "chosen": 0, "events": events,
+                "evidence": evidence, "evidence_event": event, "think_seconds": 3 if evidence == "line" else None, "shortcut_reading": False,
+                "_code": card, "_codes": [card, frog], "_places": [("", "deck", False)] * 2, "_acts": ["none", "none"]}
+
+    m.decisions = [decision(1, [r["first"]]),                                  # 0: the pick of the monster the reading puts in the hand
+                   decision(3, [], "result", msg="select_idlecmd"),            # 1: an idle command whose action goes through the reading
+                   decision(5, [r["second"]], "only_follows", msg="select_place"),
+                   decision(7, [], "result", msg="select_idlecmd"),            # 3: an action no reading touches
+                   decision(9, [typed_add], "line", typed_add)]                # 4: a typed line, in an action a reading touches
+    m.steps = [(1, "select_card", 1, True), (3, "select_idlecmd", 1, False), (5, "select_place", 1, True), (7, "select_idlecmd", 1, False),
+               (8, "select_idlecmd", 1, False), (9, "select_card", 1, False), (10, "select_place", 1, True)]
+    m.settle_evidence()
+    check("a decision settled by an event written out for a reading is inferred, not result",
+          (m.decisions[0]["evidence"], m.decisions[0].get("evidence_basis"), m.decisions[0]["shortcut_reading"]) == ("inferred", "result", True), str(m.decisions[0]))
+    m.mark_inferred()
+    check("in an action a step of which touched a reading, result and only_follows become inferred, the idle command that began it too",
+          [(d["evidence"], d.get("evidence_basis"), d["shortcut_reading"]) for d in m.decisions[1:3]] == [("inferred", "result", True), ("inferred", "only_follows", True)],
+          str([(d["evidence"], d.get("evidence_basis")) for d in m.decisions]))
+    check("an action no reading touched keeps its evidence; a typed line stays a line inside one",
+          (m.decisions[3]["evidence"], m.decisions[3]["shortcut_reading"]) == ("result", False)
+          and (m.decisions[4]["evidence"], m.decisions[4]["shortcut_reading"], m.decisions[4]["think_seconds"]) == ("line", True, 3), str(m.decisions[3:]))
+    m.decisions = [decision(1, [], "result", r["first"]), decision(2, [], "line", r["first"])]
+    m.steps = [(1, "select_card", 1, False), (2, "select_card", 1, False)]
+    m.mark_inferred()
+    check("whatever set it, an evidence_event that is a written-out event leaves the decision inferred",
+          [(d["evidence"], d["evidence_basis"], d["shortcut_reading"], d["think_seconds"]) for d in m.decisions] == [("inferred", "result", True, None), ("inferred", "line", True, None)])
+    check("no established decision is left on a written-out event", established_on_written(m.decisions, wide.events) == 0)
+    import review as R
+    check("a place with no zone is worded without a number", R.where(["M", M.NO_ZONE]) == "a Monster Zone" and R.where(["S", M.NO_ZONE]) == "a Spell & Trap Zone"
+          and R.where(["M", 3]) == "M-3")
+    print(f"{fails} failures")
+    return 1 if fails else 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--games", type=int, default=240)
@@ -507,10 +821,18 @@ def main():
     parser.add_argument("--cap", type=int, default=160, help="decisions of the original at most")
     parser.add_argument("--first", type=int, default=0)
     parser.add_argument("--drop-declared", type=float, default=0.0, help="share of 'Declared effect' lines left out of the logs (seeded)")
+    parser.add_argument("--shortcuts", action="store_true", help="steer the originals toward the plays people shortcut and rewrite the logs as people type them")
+    parser.add_argument("--unit", action="store_true", help="check read_shortcuts on a small written log; no engine")
     args = parser.parse_args()
+    if args.unit:
+        return unit_shortcuts()
     if args.workers > 4:
         raise SystemExit("at most 4 processes")
+    if args.shortcuts and args.drop_declared:
+        raise SystemExit("--shortcuts and --drop-declared are run apart")
     out = OUT if not args.drop_declared else OUT.parent / f"match-drop{round(100 * args.drop_declared)}"
+    if args.shortcuts:
+        out = OUT.parent / "match-shortcuts"
     out.mkdir(parents=True, exist_ok=True)
     empty = OUT / "empty.txt"
     empty.write_text("")
@@ -525,7 +847,7 @@ def main():
     for g in range(args.first, args.first + args.games):
         d0 = names[g % len(names)]
         d1 = names[(g + 1 + (g // len(names)) % (len(names) - 1)) % len(names)]
-        jobs.append((g, d0, d1, args.cap, reg, lists, args.drop_declared, str(out)))
+        jobs.append((g, d0, d1, args.cap, reg, lists, args.drop_declared, str(out), args.shortcuts))
     t0 = time.time()
     rows = []
     with open(out / "results.jsonl", "w") as f, ProcessPoolExecutor(args.workers) as pool:
@@ -552,15 +874,42 @@ def main():
     clean = classes.get(M.CLEAN, 0)
     breaks = [{"game": r["game"], "breaks": r["final_breaks"], "difference": r.get("final_difference")} for r in rows
               if r.get("class") == M.CLEAN and r.get("final_breaks")]
-    floor = CLEAN_FLOOR.get(args.drop_declared, 0)
+    floor = 0 if args.shortcuts else CLEAN_FLOOR.get(args.drop_declared, 0)
     verdict = []
+    line_from_shortcut = sum(r.get("line_evidence_from_a_shortcut_line") or 0 for r in rows)
+    if line_from_shortcut:
+        verdict.append(f"{line_from_shortcut} decisions established as a line by a line read as a shortcut")
+    inside = Counter()
+    for r in rows:
+        inside.update(r.get("reading_decisions_by_evidence") or {})
+    stated = sum(r.get("established_on_a_written_out_event") or 0 for r in rows)
+    if stated:
+        verdict.append(f"{stated} decisions established (line, result or only_follows) on an event written out for a line read as a shortcut")
+    outside = sum(r.get("inferred_outside_a_reading") or 0 for r in rows)
+    if outside:
+        verdict.append(f"{outside} decisions inferred outside any reading")
     if breaks:
         verdict.append(f"{len(breaks)} clean games end in other cards, life points or battle positions than the original")
     if share < SHARE_FLOOR:
         verdict.append(f"established decisions equal to the original's: {share:.4f} < {SHARE_FLOOR}")
     if clean < floor:
         verdict.append(f"clean games {clean} < floor {floor}")
-    summary = {"verdict": "FAIL" if verdict else "pass", "broken": verdict, "drop_declared": args.drop_declared,
+    rewritten, taken = Counter(), Counter()
+    for r in rows:
+        rewritten.update(r.get("lines_rewritten") or {})
+        taken.update((r.get("shortcut_readings") or {}).get("taken_by_kind") or {})
+    with_lines = [r for r in rows if r.get("lines_rewritten")]
+    second = [r for r in rows if r.get("shortcut_readings") is not None]
+    shortcut_summary = {"lines_rewritten_by_kind": dict(rewritten), "games_with_a_rewritten_line": len(with_lines),
+                        "rewritten_games_clean": sum(1 for r in with_lines if r.get("class") == M.CLEAN),
+                        "rewritten_games_clean_and_ending_in_the_originals_state": sum(1 for r in with_lines if r.get("class") == M.CLEAN and r["outcome"] == "followed"),
+                        "games_reported_from_the_second_search": len(second),
+                        "second_search_games_clean": sum(1 for r in second if r.get("class") == M.CLEAN),
+                        "readings_taken_by_kind": dict(taken), "line_evidence_from_a_shortcut_line": line_from_shortcut,
+                        "established_on_a_written_out_event": stated,
+                        "decisions_inside_a_reading_by_evidence": dict(inside),
+                        "inferred_decisions_against_the_original": {k: v for k, v in sorted(by_evidence.items()) if k.startswith("inferred ")}} if args.shortcuts else None
+    summary = {"verdict": "FAIL" if verdict else "pass", "broken": verdict, "drop_declared": args.drop_declared, "shortcuts": shortcut_summary,
                "declared_lines_dropped": sum(r.get("declared_lines_dropped", 0) for r in rows),
                "evidence": dict(evidence), "aligned_decisions_by_evidence": dict(sorted(by_evidence.items())),
                "established_equal_share": round(share, 5), "established_aligned": est_total, "established_different": est_total - est_equal,

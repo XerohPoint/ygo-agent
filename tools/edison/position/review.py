@@ -110,6 +110,7 @@ KINDS = ("select_idlecmd", "select_battlecmd", "select_chain", "select_effectyn"
 CLEAN = M.CLEAN
 ESTABLISHED = ("line", "result", "only_follows")  # match_log's evidence classes that establish the player's choice
 NONE = "evidence none (the log does not establish the choice)"
+INFERRED = "evidence inferred (implied by a line match_log.py read as a shortcut, not stated by the log)"
 PROMPTS = ("select_chain", "select_effectyn")  # engine prompts: Dueling Book asks nothing, so the player never saw them as prompts
 SEED = 98095000
 SEEDS = (98095000, 98095999)
@@ -371,6 +372,8 @@ def candidates(ds, by_id):
             reasons[k] = f"kind {d['msg']}"
         elif "evidence" not in d:
             raise SystemExit("the decisions file has no evidence field: match the game again with this match_log.py")
+        elif d["evidence"] == "inferred":
+            reasons[k] = INFERRED
         elif d["evidence"] not in ESTABLISHED:
             reasons[k] = NONE
         elif len({o["row"][2:] if card_id(o["row"]) > 1 else o["row"] for o in d["options"]}) < 2:
@@ -626,7 +629,9 @@ def where(p):
     """A log place ([zone, index]) in words."""
     zone, i = (p or [None, None])[:2]
     return {"hand": "the hand", "deck": "the Deck", "top": "the top of the Deck", "bottom": "the bottom of the Deck", "gy": "the Graveyard",
-            "extra": "the Extra Deck", "banished": "banishment", "F": "the Field Zone", "M": f"M-{i}", "S": f"S-{i}"}.get(zone, "somewhere")
+            "extra": "the Extra Deck", "banished": "banishment", "F": "the Field Zone",
+            # no index (None or 0): a line match_log.py read as a shortcut states no zone
+            "M": f"M-{i}" if i else "a Monster Zone", "S": f"S-{i}" if i else "a Spell & Trap Zone"}.get(zone, "somewhere")
 
 
 HIDDEN_PLACES = ("hand", "deck", "top", "bottom", "extra")

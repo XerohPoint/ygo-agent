@@ -109,7 +109,12 @@ def result(match_meta, out):
     line.update(outcome=outcome, end_lines_not_met=len((report.get("end_unmet") or {}).get("lines") or []) or None, evidence=report.get("evidence"), decisions=report.get("decisions_recovered"), engine_steps=report.get("engine_steps"),
                 turns_followed=report.get("turns_followed"), replay=(report.get("replay_check") or {}).get("status"),
                 replay_equal=(report.get("replay_check") or {}).get("equal_to_matcher"),
-                late_battle_lines_moved=report.get("late_battle_lines_moved"), life_point_gap=report.get("life_point_gap"))
+                late_battle_lines_moved=report.get("late_battle_lines_moved"), life_point_gap=report.get("life_point_gap"),
+                # None: followed as typed (or not searched a second time); else how many lines the path took as people's shortcuts
+                shortcut_lines_taken=(report.get("shortcut_readings") or {}).get("taken"), shortcut_kinds_taken=(report.get("shortcut_readings") or {}).get("taken_by_kind"),
+                duel_end_reproduced=report.get("duel_end_reproduced"), log_ends_by_damage=report.get("log_ends_by_damage"),
+                # True: the engine's last step paid Kalut's cost and ended the duel where the log's player gives up (the report has the facts)
+                duel_ended_on_reading=report.get("duel_ended_on_reading"))
     if outcome == NOT:
         failure = report.get("failure") or {}
         line.update(cause=report.get("status"), event_reached=failure.get("event") if isinstance(failure, dict) else None)
@@ -127,6 +132,9 @@ def totals(lines, skipped):
         table.setdefault(pair, [0, 0])[0 if ok else 1] += n
     return {"games_run": len(lines), "outcomes": dict(by), "not_taken": dict(skipped),
             "clean_with_replay_check_equal": sum(1 for l in clean if l.get("replay") in ("OK", "OVER") and l.get("replay_equal")),
+            "clean_only_with_shortcut_lines": sum(1 for l in clean if l.get("shortcut_lines_taken")),
+            "clean_from_the_second_search_with_no_line_taken": sum(1 for l in clean if l.get("shortcut_lines_taken") == 0),
+            "clean_with_the_duel_ended_on_a_reading": sum(1 for l in clean if l.get("duel_ended_on_reading")),
             "decisions_in_clean_games": sum(l.get("decisions") or 0 for l in clean),
             "how_the_clean_games_decisions_are_established": dict(sum((collections.Counter(l.get("evidence") or {}) for l in clean), collections.Counter())),
             "causes_of_not_followed": dict(collections.Counter(str(l.get("cause")) for l in lines if l["outcome"] in (NOT, "no result"))),

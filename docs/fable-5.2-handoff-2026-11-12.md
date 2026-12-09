@@ -77,8 +77,11 @@ Edison expert.
 - **Position loader and matcher: work, reviewed, fixed.** [edison-position-loader.md](edison-position-loader.md),
   `tools/edison/position/`. Seeds 98000000 to 98099999 are its own. `match_log.py` turns a Dueling Book replay log
   into a loader script and says, decision by decision, how the log establishes the choice; only games "followed,
-  life points equal throughout" and only established decisions are used. On our own games it follows 184 of 240;
-  of the archive's 486 first games with both lists published, 88 (`batch-g1-v2` under the directory below).
+  life points equal throughout" and only established decisions are used. On our own games it follows 185 of 240;
+  of the archive's 486 first games with both lists published, 88 (`batch-g1-v2` under the directory below), and 39
+  more since December 9 with four logging habits the owner named written out (`shortcut-try/final2`; the decisions
+  such a reading implies are labelled `inferred` and never count as the player's move). 262 unfollowed games have
+  not been tried with the habits yet.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

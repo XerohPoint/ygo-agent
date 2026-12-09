@@ -1,8 +1,9 @@
 # Edison position loader
 
 **Status: the loader works and passes its acceptance test, and a matcher turns Dueling Book replay logs into loader
-scripts (December 8, 2026). On our own games rendered as logs it follows 184 of 240 cleanly; of the archive's 486
-first games with both lists published, 88 (18%). Both were reviewed independently and the findings fixed. The
+scripts (December 8, 2026). On our own games rendered as logs it follows 185 of 240 cleanly; of the archive's 486
+first games with both lists published, 88 (18%) as typed and 39 more with four logging habits written out
+(December 9; 127, 26%), with 262 unfollowed games not yet tried that way. Both were reviewed independently and the findings fixed. The
 owner graded the ten positions of one game where the networks differ from the player: all ten are the networks'
 mistakes. Over all 88 games the networks' move is the player's in 45% of the player's own moves (28% by chance):
 they agree where the player acts and not where the player stops. Knowing 116 more cards moves that by a tenth of a
@@ -290,8 +291,66 @@ Two of these look like habits of the people logging rather than of the engine, f
 few games each (not yet traced in the matcher): Elemental HERO Stratos "Special Summoned ... from Deck" straight
 after E - Emergency Call or Reinforcement of the Army, as if dragged to the field instead of added to the hand
 and Normal Summoned (21 games stop there); and a Spell sent from the hand to the Graveyard with its effect taken
-and the card never placed. Whether the matcher can follow such shortcuts honestly, with the decisions they imply
-marked as inferred, is the work in hand.
+and the card never placed. The matcher now follows such shortcuts with the decisions they imply marked as
+inferred: see "Logging habits written out" below.
+
+### Logging habits written out (December 9)
+
+The owner, who knows how these games are logged, named four habits. Dueling Book lets a card be dragged anywhere,
+so a player often skips a place the rules send the card through, or types a line late:
+
+| Habit | The line as typed | Read as |
+| --- | --- | --- |
+| `deck_to_field` | A monster "Special Summoned from Deck" straight after a search (Reinforcement of the Army, E - Emergency Call, Black Whirlwind) | Added to the hand, then Summoned from the hand |
+| `spell_from_hand` | A Spell "sent from hand to GY" in its player's own turn | Activated from the hand, then sent to the Graveyard |
+| `deck_to_graveyard` | A monster "sent from Deck to GY" (Substitoad tributing what it has just Summoned, Lonefire Blossom) | Special Summoned from the Deck, then sent from the field |
+| `hand_effect_in_battle` | Kalut "sent from hand to GY" after a battle of its player's Blackwing, often after the damage is typed | Kalut's effect in that battle's Damage Step, moved back to the attack |
+
+`read_shortcuts` writes each such line out as the steps the engine takes. The log as typed is always searched
+first; only a game it does not follow gets a second search with the habits written out (`search_game`). A game
+played as the line literally says is still followed, because the table after the written-out steps is the table
+after the line as typed.
+
+**What a reading may be evidence for.** A step the log only implies is not something the player typed. Every
+decision in an action that touches a written-out line is labelled `inferred`, a label outside `review.ESTABLISHED`,
+so it never counts in "is the networks' move the player's move". A game that ends on a Kalut reading (the log has
+the attack's damage and then a concession) is marked `duel_ended_on_reading`, and is accepted only when the
+engine's Life Points before that step are the log's and, where the damage is typed, the damage with Kalut's 1,400
+reaches the loser's Life Points.
+
+**Result.** 122 of the 384 unfollowed first games were matched again: the 111 that stop at a line of one of these
+shapes, and 11 more taken for the Kalut reading. 39 follow to the end with Life Points equal throughout and replay
+to the same result (16 took a `deck_to_field` reading, 17 `deck_to_graveyard`, 10 Kalut, 6 `spell_from_hand`; a
+game may take several). 7 of the 39 end on a Kalut reading; in two of those the log types no damage, so the lethal
+blow is the engine's word. Over the 39 games: 2,626 decisions rest on a typed line, 1,544 are otherwise
+established, 704 are inferred and 1,367 have no evidence. The 88 games that follow as typed are untouched: all 88
+follow again and their scripts are byte for byte the earlier ones. On our own games rendered as logs, 185 of 240
+follow (184 before), every game in the class it had.
+
+**Independent review, and what was done.** A reviewer read the first version and recounted its games. Three
+findings, all fixed before these numbers were taken:
+
+- 25 decisions in the newly followed games were marked established while their evidence was a written-out step
+  (an implied Spell activation, picks at a search). Now none is, by the matcher's own mark and by a separate count
+  in the test (`established_on_written`, which fails the run above zero). Inferred decisions went from 129 to 704
+  because the marking is by whole action and deliberately wide.
+- A hand-size discard of a Spell that changes nothing on the table (Shrink, Rush Recklessly), typed with no End
+  Phase line, could be read as an activation and give a falsely clean game. A send that is its player's last
+  action of the turn is no longer read as an activation, and any phase line ends the Kalut window. No game of the
+  39 used either reading.
+- The Kalut ending checked no Life Points. It now does, as above.
+
+The fixed run was recounted with separate code: 39 clean with replay equal, the label counts above, no
+established decision on a written-out step, 88 of 88 scripts identical, and the unit checks pass with no failure.
+The fixes themselves were not read by a second reviewer.
+
+**Limits.** 262 unfollowed first games stop at other lines and have not been tried with the habits written out;
+some may follow. The 39 games have not been through `agree_batch.py`, and `review.py`'s new label changes that
+tool's stamp, so its cached results are recomputed and `--table` on older folders refuses. A real activation
+typed as the very last action of a turn is now refused as a reading, which can cost a game and cannot fake one.
+The rendered-log harness makes no `deck_to_field` or Kalut lines, so those two are tested by unit checks and by
+the real games only. One game (EWCQ05/15) is still clean but four plays shorter than in the first version, and
+which path was right was not established.
 
 ### What an independent review of the matcher found (December 8), and what was done
 

@@ -61,12 +61,29 @@ result (another copy of the same card doing the same thing is the same choice) a
 the log's next change and no other option's step stays on the log, or (settled after the search, on the path found) the
 first line naming any of the decision's cards in the events its action consumed names the option's card, as the option's
 kind of line; "only_follows", every option with another result was tried by the search and could not follow the log;
-"none", the choice is the matcher's. A zone (select_place) is established only by a line, since tables compare zones as
+"none", the choice is the matcher's; "inferred", the step is one a line read as a shortcut implies (see Shortcuts below):
+the log does not state it, and evidence_basis keeps the class it would have had. A zone (select_place) is established only by a line, since tables compare zones as
 multisets. A pick of several cards in a row (two Tributes, Fusion Materials, two cards added), or a pick whose action
 moves another of the decision's cards too, is "none" (evidence_note says why): the log does not say which came first.
 At a chain or yes/no prompt the search declines first, since a log does not say at which of several prompts in a row a
 card was activated; an activation there is taken only when declining cannot follow the log. think_seconds is given only
 with "line": from the player's previous line to it.
+
+Shortcuts. Dueling Book lets a card be dragged anywhere, and people skip places the rules send a card through. When the
+log as typed is not followed, it is searched once more with three such habits written out (read_shortcuts): a monster
+"Special Summoned from Deck" right after a search is first added to the hand and Summoned from it; a Spell "Sent from
+hand to GY" in its player's turn is activated; a monster "Sent from Deck to GY" is first Special Summoned from the Deck
+and sent from the field (Substitoad tributing the frog it has just Summoned). And one line typed late is moved back:
+Blackwing - Kalut the Moon Shadow "Sent from hand to GY" after a battle's life point line or card moves is read as its
+effect in that battle's Damage Step (one event, right after the attack's declaration). Each other line becomes two events marked
+`shortcut`, with the typed line kept in their text; the table after the second is the typed line's, so the play as typed
+is still followed. The second search is taken when it follows the log or gets further. The report lists the lines the
+path took so (shortcut_readings). No decision the log only implies through a reading is established: an event written
+out for a reading establishes none, and in an action (an idle or battle command and the steps up to the next) in which a
+step touched such a line, every decision carries shortcut_reading and is "inferred" where it would have been "result" or
+"only_follows"; only a "line" of a typed event stays. A duel the engine ends in the step that pays Kalut's cost, where
+the log's player gives up instead, is reported with duel_ended_on_reading. A game followed as typed is never searched
+twice.
 
 The report's outcome is one of: "followed, life points equal throughout" (clean), "followed with a life-point gap"
 (life_point_gap names the first event whose total could not be met), "followed to the last card change; the log's last N
@@ -105,7 +122,7 @@ SEED_FIRST, SEED_LAST = 98000001, 98099999
 TOKEN = 1  # no card has code 1
 CLEAN = "followed, life points equal throughout"
 EVENT_FIELDS = ("t", "turn", "actor", "kind", "text", "card", "code", "src", "dst", "at", "pos", "how", "target", "target_code", "set", "facedown",
-                "random", "change", "phase", "what")
+                "random", "change", "phase", "what", "shortcut")
 NOT_CARDS = {"phase", "end", "lp", "point", "shuffle", "first", "concede", "note", "die", "coin", "counter", "reveal", "attack", "effect"}
 
 
@@ -421,6 +438,177 @@ def distance(a, b, faces=True):
     return d
 
 
+# ---------------------------------------------------------------------------------------------------------------- shortcuts
+SHORTCUT_WINDOW = 12  # log events a Spell used straight from the hand may stay on the engine's table
+NO_ZONE = 0  # the zone of a card a line read as a shortcut puts on the field: the line states none (Dueling Book's are 1 to 5)
+NOT_ONE_USE = 0x20000 | 0x40000 | 0x80000  # Continuous, Equip, Field: a Spell that stays, so sent from the hand it was discarded
+BATTLE_HAND = "Blackwing - Kalut the Moon Shadow"  # sent from the hand as the cost of its effect in the Damage Step
+BATTLE_HAND_SIDE = "Blackwing"  # the name its player's battling monster must carry
+BATTLE_HAND_WINDOW = 8  # lines after an attack's declaration in which that send is still read as part of the attack
+BATTLE_HAND_GAIN = 1400  # the ATK its effect adds: what the damage of the battle grows by
+
+
+def read_shortcuts(evs, cards, prefer, turn_player):
+    """The log with three habits of people's logs written out as the steps the engine takes. Dueling Book lets a card be
+    dragged anywhere, so a player often skips a place the rules send the card through:
+
+      deck_to_field      "Special Summoned C from Deck to M-k": C taken from the Deck by a search (Reinforcement of the Army,
+                         E - Emergency Call, Black Whirlwind) and Summoned at once, never shown in the hand. Read as
+                         "Added C from Deck to hand", then the Summon from the hand (Normal or Special: not stated).
+      spell_from_hand    "Sent C from hand to GY", C a Spell that does not stay on the field, in its player's own turn before
+                         the End Phase: the Spell used without being put in a zone. Read as activated from the hand, and
+                         sent to the Graveyard before that player's next action line (or SHORTCUT_WINDOW lines later).
+                         Not read when the send is its player's last action of the turn (only notes, phase lines, a
+                         shuffle and that player's other sends from the hand follow before the turn ends): a hand-size
+                         discard typed without an End Phase line looks so, and a Spell that changes nothing on the
+                         table (Shrink) would follow as an activation the player never made.
+      deck_to_graveyard  "Sent C from Deck to GY", C a monster: C Special Summoned from the Deck and sent from the field at
+                         once (Substitoad tributing what it has just Summoned, Lonefire Blossom), only the end written.
+                         Read as a Special Summon from the Deck (zone NO_ZONE and battle position not stated), then sent
+                         from the field.
+
+    A fourth habit is a line typed late rather than a place skipped:
+
+      hand_effect_in_battle  "Sent Blackwing - Kalut the Moon Shadow from hand to GY" after the attack of a battle of its
+                         player's Blackwing monster, often typed after that battle's life point line or card moves and
+                         just before the other player gives up: Kalut's effect, activated in that battle's Damage Step,
+                         the send its cost; no line says "activated". One event marked `shortcut` (part 1 only), moved
+                         back to right after the attack's declaration when it was typed later. Only when nothing but
+                         life point lines, notes and the two battling monsters leaving their zones stands between,
+                         within BATTLE_HAND_WINDOW lines; a Kalut sent after any other line (a phase line: one discarded
+                         in Main Phase 2; a cost) stays as typed. The life point rules then decide: the damage with
+                         Kalut must be the log's, or end the duel where the log ends (Matcher.ended_in_battle_info).
+
+    Each other line becomes two events that carry `shortcut` (id, kind, part 1 or 2, the line as typed). The table after
+    the second is the table after the line as typed, so a game played as the line says (a monster truly Special Summoned
+    from the Deck, a Spell truly discarded, a monster truly sent from the Deck) is still followed, past the first. Only a
+    second search uses this, after the log as typed was not followed (search_game). Returns the events and, by kind, how
+    many lines were written out."""
+    out, offered, pending, n = [], Counter(), [], 0
+    turn, ended = None, False
+    # hand_effect_in_battle: the late line back to its attack. `last`: the latest attack still open (index, where the next
+    # such line goes, whose monsters fight, whether a line that matters stands between).
+    evs, last, i = list(evs), None, 0
+    while i < len(evs):
+        e, k = evs[i], evs[i]["kind"]
+        src, dst = e.get("src") or (None, None), e.get("dst") or (None, None)
+        if k == "attack":
+            X = e["actor"]
+            last = {"at": i, "next": i + 1, "turn": e["turn"], "late": False, "fought": {(X, e.get("src")), (Table.other(X), e.get("at"))},
+                    "side": {X: (e.get("card") or "").startswith(BATTLE_HAND_SIDE), Table.other(X): (e.get("target") or "").startswith(BATTLE_HAND_SIDE)}}
+        elif last is not None:
+            if e["turn"] != last["turn"] or i - last["at"] > BATTLE_HAND_WINDOW + (last["next"] - last["at"] - 1):
+                last = None
+            elif k == "move" and e.get("card") == BATTLE_HAND and src[0] == "hand" and dst[0] == "gy" and not e.get("set") and not e.get("random") \
+                    and last["side"][e["actor"]]:
+                n += 1
+                offered["hand_effect_in_battle"] += 1
+                at = last["next"] if last["late"] else i
+                evs.pop(i)
+                # The time of the line it now follows: a moved line keeps the order of time (think_seconds is never negative).
+                evs.insert(at, {**e, "t": evs[at - 1]["t"] if at < i else e["t"],
+                                "text": f"Sent {e['card']} from hand to GY in the Damage Step of this attack [reading of: {e['text']}]",
+                                "shortcut": {"id": n, "kind": "hand_effect_in_battle", "part": 1, "line": e["text"], "typed_lines_later": i - at}})
+                last["next"] = at + 1
+            elif k in ("note", "point"):
+                pass
+            elif k == "lp" or (k == "move" and src[0] == "M" and (e["actor"], e.get("src")) in last["fought"]):
+                last["late"] = True
+            else:
+                last = None
+        i += 1
+
+    def late(p):
+        """A Spell's send placed after later lines takes the time of the line it follows."""
+        return {**p[0], "t": out[-1]["t"]} if out and out[-1].get("t") is not None else p[0]
+
+    def flush(mine=None):
+        nonlocal pending
+        for p in pending:
+            if mine is None or p[0]["actor"] == mine:
+                out.append(late(p))
+        pending = [p for p in pending if mine is not None and p[0]["actor"] != mine]
+
+    def last_action(at):
+        """The send at `at` is its player's last action of the turn: up to the turn's end only notes, phase lines, a shuffle
+        and that player's other sends from the hand to the Graveyard follow. (A log that stops before the turn ends, by a
+        concession or otherwise, has no such end.)"""
+        e = evs[at]
+        for x in evs[at + 1:]:
+            if x["turn"] != e["turn"] or x["kind"] == "end":
+                return True
+            if x["kind"] in ("phase", "shuffle") or (x["kind"] == "note" and "control" not in x):
+                continue
+            if x["kind"] == "move" and x["actor"] == e["actor"] and (x.get("src") or (None,))[0] == "hand" and (x.get("dst") or (None,))[0] == "gy" \
+                    and not x.get("random"):
+                continue
+            return False
+        return False
+
+    for at, e in enumerate(evs):
+        if e["turn"] != turn:
+            flush()
+            turn, ended = e["turn"], False
+        k, X = e["kind"], e["actor"]
+        src, dst = e.get("src") or (None, None), e.get("dst") or (None, None)
+        code = None
+        if k in ("summon", "move") and e.get("card"):
+            try:
+                code = cards.code(e["card"], prefer[X] + prefer[Table.other(X)])
+            except KeyError:
+                code = None
+        ty = cards.type.get(code, 0) if code else 0
+        kind = None
+        if k == "summon" and e.get("how") == "special" and src[0] == "deck" and dst[0] == "M" and code:
+            kind = "deck_to_field"
+        elif k == "move" and code and not e.get("set") and not e.get("random") and dst[0] == "gy":
+            if src[0] == "hand" and X == turn_player(e["turn"]) and not ended and ty & 0x2 and not ty & NOT_ONE_USE and not last_action(at):
+                kind = "spell_from_hand"
+            elif src[0] == "deck" and ty & 0x1:
+                kind = "deck_to_graveyard"
+        if k in ("summon", "activate", "effect", "attack", "phase", "end", "concede") or kind == "spell_from_hand":
+            flush(X)
+        if k == "concede":  # the log's last line: nothing is placed after it
+            flush()
+        if k == "end" or (k == "phase" and e.get("phase") == "end"):
+            ended = True
+        if "shortcut" in e:  # hand_effect_in_battle: already in its place
+            kind = None
+        if kind is None:
+            out.append(e)
+            for p in pending:
+                p[1] -= 1
+            for p in [p for p in pending if p[1] <= 0]:
+                out.append(late(p))
+                pending.remove(p)
+            continue
+        n += 1
+        offered[kind] += 1
+        base = {x: e[x] for x in e if x not in ("kind", "text", "src", "dst", "how", "pos", "set", "at", "random", "facedown")}
+        mark = lambda part: {"id": n, "kind": kind, "part": part, "line": e["text"]}  # noqa: E731
+        tail = f" [reading of: {e['text']}]"
+        card = e["card"]
+        if kind == "deck_to_field":
+            one = {**base, "kind": "move", "text": f"Added {card} from Deck to hand" + tail, "src": src, "dst": ("hand", None), "set": False, "shortcut": mark(1)}
+            # how "unstated": the typed line says Special Summoned of a card taken from the Deck; from the hand it may be
+            # the turn's Normal Summon (Stratos after Reinforcement of the Army) or a Special Summon (Gale after Whirlwind)
+            two = {**e, "how": "unstated", "text": f"Summoned {card} from hand to M-{dst[1]} ({e.get('pos')})" + tail, "src": ("hand", None), "shortcut": mark(2)}
+        elif kind == "spell_from_hand":
+            one = {**base, "kind": "activate", "text": f"Activated {card} from hand" + tail, "src": src, "dst": ("S", NO_ZONE), "shortcut": mark(1)}
+            two = {**base, "kind": "move", "text": f"Sent {card} to GY" + tail, "src": ("S", NO_ZONE), "dst": ("gy", None), "set": False, "shortcut": mark(2)}
+        else:
+            one = {**base, "kind": "summon", "how": "special", "text": f"Special Summoned {card} from Deck" + tail, "src": src, "dst": ("M", NO_ZONE), "pos": None,
+                   "shortcut": mark(1)}
+            two = {**base, "kind": "move", "text": f"Sent {card} to GY" + tail, "src": ("M", NO_ZONE), "dst": ("gy", None), "set": False, "shortcut": mark(2)}
+        out.append(one)
+        if kind == "spell_from_hand":
+            pending.append([two, SHORTCUT_WINDOW])
+        else:
+            out.append(two)
+    flush()
+    return out, dict(offered)
+
+
 # ---------------------------------------------------------------------------------------------------------------- the game
 class Game:
     """One game of a log: its events up to the concession, the lists, and the tracker's table after every event."""
@@ -452,7 +640,7 @@ class Game:
             i += 1
         return evs, moved
 
-    def __init__(self, events, number, lists, cards, reorder=False):
+    def __init__(self, events, number, lists, cards, reorder=False, shortcuts=False):
         self.cards, self.number = cards, number
         game = L.games(events)[number]
         evs = []
@@ -461,13 +649,18 @@ class Game:
             if e["kind"] == "concede":
                 break
         self.source = (events, number, lists, cards)
+        self.first = game["first"] or "A"
+        self.second = Table.other(self.first)
+        # People's shortcuts written out (read_shortcuts): only for a second search, after the log as typed was not followed.
+        self.shortcuts, self.shortcut_lines = bool(shortcuts), {}
+        if shortcuts:
+            every = {X: list(lists[X]["main"]) + list(lists[X]["extra"]) + list(lists[X].get("side", [])) for X in "AB"}
+            evs, self.shortcut_lines = read_shortcuts(evs, cards, every, self.turn_player)
         self.raw_events = list(evs)
         moved_evs, self.late_battle_candidates = self.battle_lines_in_order(evs)
         self.late_battle_lines = 0
         if reorder is not False:  # True: every such battle; a number: only the battle the search was stopped at
             evs, self.late_battle_lines = self.battle_lines_in_order(evs, None if reorder is True else reorder)
-        self.first = game["first"] or "A"
-        self.second = Table.other(self.first)
         self.player_of_seat = {0: self.first, 1: self.second}
         self.seat_of = {self.first: 0, self.second: 1}
         self.lists = lists
@@ -493,6 +686,19 @@ class Game:
                         e[out] = None
         self.events = evs
         self.n = len(evs)
+        # Each line read as a shortcut: where its two events stand (a step that lands after the first and not after the
+        # second took the reading).
+        self.readings = {}
+        for j, e in enumerate(evs):
+            mark = e.get("shortcut")
+            if mark:
+                r = self.readings.setdefault(mark["id"], {"id": mark["id"], "kind": mark["kind"], "line": mark["line"], "actor": e["actor"], "turn": e["turn"],
+                                                          "code": e.get("code")})
+                r["first" if mark["part"] == 1 else "second"] = j
+        for r in self.readings.values():
+            if r["kind"] == "hand_effect_in_battle":  # one event: taken by the step that passes it (Matcher.record)
+                r["second"] = r["first"]
+        self.readings = [r for r in self.readings.values() if "first" in r and "second" in r]
         # The tables: keys[j] is the table after events[0..j-1].
         t = Table({X: lists[X]["main"] for X in "AB"}, {X: lists[X]["extra"] for X in "AB"})
         self.keys, self.pos, self.lp, self.turn, self.phase, self.at_event_phase = [t.key()], [t.positions()], [dict(t.lp)], [1], [0], []
@@ -535,6 +741,11 @@ class Game:
                     t.apply(e, j - 1)
             soon = [(k, e) for k, e in enumerate(evs[j:j + 16], j) if e["kind"] == "move" and e["src"][0] == "S" and e["dst"][0] == "gy" and not e.get("set")
                     and e["turn"] == self.turn[j]]
+            if self.shortcuts:
+                # Only a card that stands face-up in a Spell & Trap Zone now: with a line read as a shortcut the engine is
+                # often a step behind the log, and a card not yet activated is not cleaned up early. (The search of the log
+                # as typed keeps the wider rule it was measured with.)
+                soon = [(k, e) for k, e in soon if any(c[1] == e.get("code") and c[2] for Y in "AB" for c in t.z[Y]["S"])]
             if soon:
                 early = copy.deepcopy(t)
                 for k, e in soon:
@@ -692,6 +903,11 @@ class Matcher:
         self.end_unmet = None    # the log's last lines (attacks, life points, the win) the engine did not do
         self.void_line = None
         self.trials = {}
+        self.used, self.at_final_used = [], []   # (script index of the play, reading id): steps that took a shortcut reading
+        # Every step of the path: (script index, prompt, turn, whether it touched a line read as a shortcut, the log position it
+        # started from, the one it reached). mark_inferred, ended_in_battle_info.
+        self.steps, self.at_final_steps = [], []
+        self.ended_on_reading = None  # the step that ended the duel on a reading (ended_in_battle_info), with its script index
 
     # -- serve helpers
     def ok(self, line):
@@ -870,6 +1086,8 @@ class Matcher:
             if n is None:
                 return 450
             zone, at = up[n].get("dst") or up[n].get("at")
+            if not at:  # a line read as a shortcut states no zone
+                return 450
             want = at if zone == "M" else 7 + at
             return n if o["place"] == want else 450
         if code:
@@ -914,6 +1132,8 @@ class Matcher:
             return None
         after = self.state()
         judged = self.bound_judge(after, o, ptr, exact_only, before["seat"], before)
+        if judged[0] == 9 and self.ended_in_battle(before, o, after, ptr):
+            judged = (0, self.g.n, 0, True, True)
         if judged[0] == 9:
             return None
         if self.lp_unlogged(before, after, ptr, judged[1]):
@@ -921,6 +1141,60 @@ class Matcher:
             # life points may be a random step (a random discard's damage) for the seed search.
             judged = (3, judged[1], max(judged[2], 1), judged[0] <= 2 or judged[3], False)
         return (*judged, after)
+
+    def ended_in_battle(self, before, o, after, ptr):
+        return self.ended_in_battle_info(before, o, after, ptr) is not None
+
+    def ended_in_battle_info(self, before, o, after, ptr):
+        """The engine ended the duel in a battle with one card line of the log still ahead: followed all the same (the facts
+        returned, else None) when that line is the cost of a hand effect read into this battle (read_shortcuts,
+        hand_effect_in_battle), the step is that card's activation by its player from a table that is the log's, no attack
+        line is left, and the engine's loser is the player who gives up in the log. (The engine shows no table once the
+        duel is over; the step's one card change before the damage is that cost.) The engine's battle is the log's: the
+        path's last battle command is the declaration that took the log past that attack's line. Life points: the engine's before the
+        step are the log's there; the log's life point lines still ahead are all the loser's losses; and when the log
+        types that damage, it plus BATTLE_HAND_GAIN for each such effect of the winner in this battle is at least the
+        loser's life points (the damage that ended the duel is the attack's with the effect; the log, whose player gave
+        up, shows the attack's own). With no damage typed, that the damage ends the duel is the engine's word."""
+        g = self.g
+        if not g.shortcuts or after.get("status") != "OVER" or before is None or before.get("status") != "OK":
+            return None
+        rest = [k for k in range(ptr, g.n) if g.events[k]["kind"] not in NOT_CARDS]
+        if len(rest) != 1 or (g.events[rest[0]].get("shortcut") or {}).get("kind") != "hand_effect_in_battle" or any(e["kind"] == "attack" for e in g.events[ptr:]):
+            return None
+        e = g.events[rest[0]]
+        act = ACTS[o["act"]] if o["act"] < len(ACTS) else "none"
+        if act != "activate" or self.option_code(o) != e["code"] or before["seat"] != g.seat_of[e["actor"]]:
+            return None
+        gave_up = [x["actor"] for x in g.events if x["kind"] == "concede"]
+        if not gave_up or after.get("winner") != g.seat_of[Table.other(gave_up[-1])]:
+            return None
+        loser, winner = gave_up[-1], Table.other(gave_up[-1])
+        key, _ = engine_key(before, g.player_of_seat, self.cards)
+        if key not in (g.keys[ptr], g.ahead[ptr]) or not before.get("lp"):
+            return None
+        lp = {g.player_of_seat[seat]: before["lp"][seat] for seat in (0, 1)}
+        if lp != g.lp[ptr]:
+            return None
+        attack = next((k for k in range(ptr - 1, -1, -1) if g.events[k]["kind"] == "attack"), None)
+        if attack is None or g.events[attack]["turn"] != e["turn"]:
+            return None
+        # The battle the engine stands in is that attack: the path's last battle command is the step that took the log
+        # past its line (an attack the log does not have, made after it, ends no duel here).
+        battle = next((s for s in reversed(self.steps) if s[1] == "select_battlecmd"), None)
+        if battle is None or len(battle) < 6 or not battle[4] <= attack < battle[5]:
+            return None
+        typed = [x for x in g.events[ptr:] if x["kind"] == "lp"]
+        if any(x["actor"] != loser or x["change"] >= 0 for x in typed):
+            return None
+        effects = sum(1 for x in g.events[attack + 1:] if (x.get("shortcut") or {}).get("kind") == "hand_effect_in_battle" and x["actor"] == winner)
+        damage = -sum(x["change"] for x in typed) if typed else None
+        if damage is not None and damage + BATTLE_HAND_GAIN * effects < lp[loser]:
+            return None
+        return {"event": rest[0], "line": f"{e['actor']}: {e['shortcut']['line']}", "attack_event": attack, "gives_up": loser,
+                "life_points_before_the_step": lp, "log_life_points_there": dict(g.lp[ptr]), "damage_the_log_types": damage,
+                "hand_effects_of_the_winner_in_the_battle": effects, "gain_each": BATTLE_HAND_GAIN,
+                "lethal_by_the_log": None if damage is None else True}
 
     def target_mismatch(self, st, o, ptr):
         """The attack target the log names: at the prompt that picks the target of the attack just declared (every option an
@@ -1199,6 +1473,8 @@ class Matcher:
                     # The log's last card change is reached but not its last lines (attacks, life points, the duel won by
                     # damage); the search goes on for them, and falls back to this point if the engine will not do them.
                     self.at_final = (list(self.script), list(self.decisions), st, ptr, self.plays)
+                    self.at_final_used = list(self.used)
+                    self.at_final_steps = list(self.steps)
                 if self.at_final and self.plays - self.at_final[4] > self.FINAL_PLAYS:
                     raise Exhausted()
                 tops = []
@@ -1229,7 +1505,7 @@ class Matcher:
                     # One option and it keeps to the log: no node to come back to.
                     self.drop(h)
                     tier, j, d, _, _, after = last[1]
-                    self.record(st, 0, ptr, j if tier <= 2 else ptr, None, alts, single=True, node=None)
+                    self.record(st, 0, ptr, j if tier <= 2 else ptr, None, alts, single=True, after=after, node=None, landed=j if tier <= 2 else None)
                     st, ptr, unmatched, stall = (after, j, 0, 0 if j > ptr else stall + 1) if tier <= 2 else (after, ptr, unmatched + 1, stall + 1)
                     continue
                 self.stack.append(node)
@@ -1244,6 +1520,9 @@ class Matcher:
             self.void_line = str(void)
         if status not in ("followed", "void") and self.at_final:
             self.script, self.decisions, st, ptr, _ = self.at_final
+            self.used = self.at_final_used
+            self.steps = self.at_final_steps
+            self.ended_on_reading = None
             status, self.win_missing = "followed", True
             # The cards are all followed, but not the log's last lines: its attacks, life points or win by damage.
             self.end_unmet = {"from_event": ptr, "lines": [k for k in range(ptr, g.n) if g.events[k]["kind"] in ("attack", "lp")],
@@ -1275,13 +1554,17 @@ class Matcher:
             self.ok(f"restore {node['handle']}")
             del self.script[node["script_len"]:]
             del self.decisions[node["decisions_len"]:]
+            self.used = [u for u in self.used if u[0] < node["script_len"]]
+            self.steps = [u for u in self.steps if u[0] < node["script_len"]]
+            self.ended_on_reading = None
             o = node["st"]["options"][i]
             res = self.try_option(i, o, seed, node["ptr"], before=node["st"])
             if res is None or res[0] != tier or (tier <= 2 and res[1] != j):
                 raise SystemExit(f"option {i} did not repeat its trial: {res and res[:5]} against {(tier, j, d)}")
             after = res[5]
             ptr = node["ptr"]
-            self.record(node["st"], i, ptr, j if tier <= 2 else ptr, seed, node["all"], single=False, after=after, node=node, tier=tier)
+            self.record(node["st"], i, ptr, j if tier <= 2 else ptr, seed, node["all"], single=False, after=after, node=node, tier=tier,
+                        landed=j if tier <= 2 else None)
             node["tried"].append(i)
             if tier <= 2:
                 return after, j, 0, 0 if j > ptr else node["stall"] + 1
@@ -1298,7 +1581,71 @@ class Matcher:
                 self.drop(node["handle"])
         raise Exhausted()
 
-    def record(self, st, i, ptr, j, seed, alts, single, after=None, node=None, tier=None):
+    def took_reading(self, after, landed):
+        """The shortcut readings a step that lands on log position `landed` is inside of: past the first of the reading's two
+        events and not past the second, so the engine stands in the place the typed line skipped (the card in the hand,
+        the monster on the field; for a Spell used from the hand, the Spell face-up in its zone, since a table with the
+        Spell already in the Graveyard matches there too)."""
+        g, out = self.g, []
+        if landed is None or not g.readings:
+            return out
+        for r in g.readings:
+            if not r["first"] < landed <= r["second"]:
+                continue
+            if r["kind"] == "spell_from_hand":
+                if not after or after.get("status") != "OK":
+                    continue
+                key, _ = engine_key(after, g.player_of_seat, self.cards)
+                if (r["code"], True) not in key["AB".index(r["actor"])][2]:
+                    continue
+            out.append(r["id"])
+        return out
+
+    def activates_reading(self, st, o, ptr):
+        """The spell_from_hand reading this option takes: the activation from the hand, by the reading's player in its
+        turn, of the Spell whose send is read as a shortcut, with the log not yet past the reading's first event and no
+        typed activation of that card between. The step itself may stop at the zone prompt before the card moves, or
+        resolve the Spell at once and land past the reading: where it lands does not say it."""
+        g = self.g
+        if not g.readings or spec_place(o.get("spec"))[:2] != ("", "h") or (ACTS[o["act"]] if o["act"] < len(ACTS) else "none") != "activate":
+            return []
+        C, X = self.option_code(o), g.player_of_seat[st["seat"]]
+        for r in sorted(g.readings, key=lambda r: r["first"]):
+            if r["kind"] == "spell_from_hand" and r["actor"] == X and r["code"] == C and r["first"] >= ptr and r["turn"] == st["turn"]:
+                typed = any(e["kind"] == "activate" and e.get("code") == C and e["actor"] == X and "shortcut" not in e for e in g.events[ptr:r["first"]])
+                return [] if typed else [r["id"]]
+        return []
+
+    def mark_inferred(self):
+        """After the search and settle_evidence: no decision the log only implies through a line read as a shortcut stays
+        established. An action (an idle or battle command and every step up to the next one, or the turn's end) in which
+        any step touched such a line (record) is the reading's: its decisions carry shortcut_reading, and those that are
+        "result" or "only_follows" become "inferred", evidence_basis keeping the class. So does any decision whose
+        evidence_event is an event written out for a reading. A "line" of a typed event stays: the log states it."""
+        g = self.g
+        if not g.shortcuts:
+            return
+        touched, action, hit, turn = set(), [], False, None
+        for index, msg, t, inside in [s[:4] for s in self.steps] + [(None, "select_idlecmd", None, False)]:
+            if msg in ("select_idlecmd", "select_battlecmd") or t != turn:
+                if hit:
+                    touched.update(action)
+                action, hit, turn = [], False, t
+            action.append(index)
+            hit = hit or inside
+        for d in self.decisions:
+            if d["evidence"] == "none":  # unsettle_picks took back what settle_evidence gave
+                d.pop("evidence_basis", None)
+            k = d.get("evidence_event")
+            written = k is not None and "shortcut" in g.events[k]
+            if not (written or d.get("shortcut_reading") or d["script_index"] in touched):
+                continue
+            d["shortcut_reading"] = True
+            if d["evidence"] in ("result", "only_follows") or (d["evidence"] == "line" and written):
+                d["evidence_basis"], d["evidence"], d["think_seconds"] = d["evidence"], "inferred", None
+                d["evidence_note"] = "implied by a line read as a shortcut; the log does not state this step"
+
+    def record(self, st, i, ptr, j, seed, alts, single, after=None, node=None, tier=None, landed=None):
         if seed is not None:
             self.script.append(("seed", f"seed {seed}"))
         g = self.g
@@ -1308,6 +1655,19 @@ class Matcher:
         words = "; ".join(f"{k} {g.events[k]['actor']}: {g.events[k]['text']}" for k in answered)  # whole: never cut inside a name
         self.script.append(("comment", f"# {X} {st['msg']}, turn {st['turn']} {st['phase']}" + (f" | log {words}" if words else "")))
         self.script.append(("play", f"play {i} {options[i]['row']}"))
+        took = self.took_reading(after, landed)
+        if landed is not None:  # a line moved back to its attack: the step that passes it paid that cost in the Damage Step
+            took += [r["id"] for r in g.readings if r["kind"] == "hand_effect_in_battle" and ptr <= r["first"] < landed]
+        took += [n for n in self.activates_reading(st, options[i], ptr) if n not in took]
+        self.used += [(len(self.script) - 1, n) for n in took]
+        # The step touches a line read as a shortcut: it enters the place the typed line skipped, starts from it, or takes
+        # the log past an event written out for it (also when it does what the line says as typed: the decision is then
+        # established by no line of the log as it stands in the events).
+        inside = bool(took) or bool(self.took_reading(st, ptr)) or any("shortcut" in g.events[k] for k in range(ptr, min(j, g.n)))
+        self.steps.append((len(self.script) - 1, st["msg"], st["turn"], inside, ptr, j))
+        if after is not None and after.get("status") == "OVER":
+            info = self.ended_in_battle_info(st, options[i], after, ptr)
+            self.ended_on_reading = dict(info, script_index=len(self.script) - 1) if info else None
         if single or len(options) < 2:
             return
         evidence, line = self.evidence(node, i, ptr, j, tier, after)
@@ -1323,7 +1683,8 @@ class Matcher:
                                "options": [o["row"] for o in options], "chosen": i, "events": answered, "evidence": evidence, "evidence_event": line,
                                "think_seconds": think, "list_assumed": bool(g.lists[X]["assumed"]), "forced_by_log": exact == {i},
                                "options_matching_log": sorted(exact), "involves_unknown_card": any(c and not self.cards.known_code(c) for c in codes),
-                               "seed": seed, "table_before": st["table_hash"], "before_signature": signature(st),
+                               "seed": seed, "shortcut_reading": inside,
+                               "table_before": st["table_hash"], "before_signature": signature(st),
                                "after_signature": signature(after) if after else None,
                                "_code": codes[i], "_codes": codes, "_places": [spec_place(o.get("spec")) for o in options], "_acts": [a if not (o["phase"] or o["finish"]) else "none" for a, o in zip(acts, options)]})
 
@@ -1357,7 +1718,9 @@ class Matcher:
         k = line_of(mine_t) if trials.get(i) else None
         if tier > 2 and k is not None and (nxt is None or k > nxt):
             k = None  # a step off the log answers a line only before the log's next card change
-        if k is not None and not any(line_of(t) == k for t in other.values()):
+        # A line read as a shortcut (read_shortcuts) is the matcher's reading of what was typed, not a line of the log: it
+        # establishes a choice by its result or by what follows, never as a line of its own.
+        if k is not None and "shortcut" not in g.events[k] and not any(line_of(t) == k for t in other.values()):
             return "line", k
         if tier > 2 or place:
             return "none", None
@@ -1420,7 +1783,9 @@ class Matcher:
         to the next idle or battle command, in the same turn), the first line naming any of the decision's cards names that
         card, as the option's kind of line (a Summon for a Summon, a Set for a Set, no Summon from the hand for an
         activation), and no other option with another row names it. A tribute or a cost logged before a Summon is no line
-        of an option's card, so the Summon's own line decides. Declining names no card and is never settled this way."""
+        of an option's card, so the Summon's own line decides. Declining names no card and is never settled this way.
+        An event written out for a line read as a shortcut (read_shortcuts) establishes nothing: when it is that first
+        line, the decision is "inferred" (evidence_basis "result"), what the reading implies."""
         g, ds = self.g, self.decisions
         for n, d in enumerate(ds):
             if d["evidence"] != "none" or d.get("_code") is None:
@@ -1452,6 +1817,10 @@ class Matcher:
                         "direct": e["kind"] == "attack" and e.get("target") is None}.get(act, False)
             # The line must be the option's kind, and no other option of the same card (another effect, another kind) fits it.
             if not fits(d["_acts"][i]) or any(fits(d["_acts"][k]) for k in same_code):
+                continue
+            if "shortcut" in e:
+                d["evidence"], d["evidence_basis"], d["evidence_event"], d["shortcut_reading"] = "inferred", "result", first, True
+                d["evidence_note"] = "implied by a line read as a shortcut; the log does not state this step"
                 continue
             d["evidence"], d["evidence_event"] = "result", first
 
@@ -1521,6 +1890,20 @@ def write_outputs(m, game, out_dir, stem, lists, extra_report):
         e = game.events[m.lp_gap] if m.lp_gap < game.n else None
         head.append(f"# NOT CLEAN: life points in the log cannot be met from event {m.lp_gap}" + (f" ({e['actor']}: {e['text']})" if e else "") +
                     "; positions after it have other life points than the game played.")
+    taken = []
+    for _, n in sorted(m.used):
+        if n not in taken:
+            taken.append(n)
+    readings = [r for n in taken for r in game.readings if r["id"] == n]
+    if game.shortcuts:
+        head.append(f"# The log as typed was not followed. Searched again with people's shortcuts written out (match_log.read_shortcuts): "
+                    f"{len(readings)} line(s) taken so; they are marked [reading of: ...] and listed in the report.")
+    # The duel ended on a reading: the script's last play is the step ended_in_battle_info let through.
+    plays = [n for n, (kind, _) in enumerate(m.script) if kind == "play"]
+    ended = m.ended_on_reading if m.result["followed"] and m.ended_on_reading and plays and m.ended_on_reading["script_index"] == plays[-1] else None
+    if ended:
+        head.append(f"# The duel ends on a reading: the last play pays the cost of {ended['line']} and its damage ends the duel; the log shows "
+                    + (f"{ended['damage_the_log_types']} damage" if ended["damage_the_log_types"] is not None else "no damage") + " and then its player gives up.")
     lines += head
     for n, (kind, text) in enumerate(m.script):
         lines.append(text)
@@ -1530,6 +1913,10 @@ def write_outputs(m, game, out_dir, stem, lists, extra_report):
     if m.result["followed"]:
         m.settle_evidence()
         m.unsettle_picks()
+    # A step a shortcut reading implies (the monster put in the hand and Summoned from it, the Spell activated, the monster
+    # Special Summoned and then sent, Kalut's effect) is not what the log states: unless a typed line of its own
+    # establishes it ("line"), it is "inferred", with the class it would have had as evidence_basis.
+    m.mark_inferred()
     with open(out_dir / f"{stem}.decisions.jsonl", "w") as f:
         for d in m.decisions:
             row = {x: v for x, v in d.items() if not x.startswith("_")}
@@ -1574,7 +1961,16 @@ def write_outputs(m, game, out_dir, stem, lists, extra_report):
         "life_point_lines_blocking": m.lp_blocked,
         "log_ends_by_damage": g.ends_by_damage,
         "duel_end_reproduced": (final or {}).get("status") == "OVER" if m.result["followed"] else None,
+        # True: the engine's last step both paid the cost of a line read as a shortcut (Kalut) and ended the duel, where
+        # the log shows the attack's own damage, or none, and then its player gives up (duel_end_on_reading: the facts).
+        "duel_ended_on_reading": bool(ended) if m.result["followed"] else None,
+        "duel_end_on_reading": {x: v for x, v in ended.items() if x != "script_index"} if ended else None,
         "zone_numbering": "M-k and S-k taken as engine sequence k-1 for placement prompts; tables compared with zones as multisets",
+        # Lines of the log read as people's shortcuts (only in a second search, after the log as typed was not followed):
+        # how many of each kind the log has, and the ones the path found took (None: the log was searched as typed only).
+        "shortcut_readings": {"lines_offered": g.shortcut_lines, "taken": len(readings), "taken_by_kind": dict(Counter(r["kind"] for r in readings)),
+                              "lines": [{"event": r["first"], "turn": r["turn"], "kind": r["kind"], "line": f"{r['actor']}: {r['line']}"} for r in readings]}
+        if g.shortcuts else None,
         **extra_report,
     }
     if m.void_line:
@@ -1643,7 +2039,38 @@ def match_game(folder, number, out_dir=None, check=False, log=print, events=None
     return report, m, game
 
 
+def log_reached(m):
+    """How many lines of the log as typed the search got past (a line read as a shortcut counts once, when both of its
+    events are passed), for comparing a search of the log as typed with one of the log with shortcuts written out."""
+    g = m.g
+    ptr = m.result["ptr"] if m.result["followed"] else m.best.get("ptr", 0)
+    return sum(1 for e in g.events[:ptr] if e.get("shortcut", {}).get("part", 2) == 2)
+
+
 def search_game(game, reg, registry_names, names, budget=None, log=print, debug=False):
+    """The search of the log as typed (search_as_typed); when that is not followed and the log has lines people type as
+    shortcuts (read_shortcuts), one more search of the log with those lines written out. The second is taken when it
+    follows the log, or gets further into it; the report says which lines were read so (shortcut_readings) and what the
+    first search reached. A game followed as typed is never searched twice, so its script does not depend on this."""
+    m, extra = search_as_typed(game, reg, registry_names, names, budget, log, debug)
+    if m.result["followed"] or game.shortcuts:
+        return m, extra
+    wider = Game(*game.source, shortcuts=True)
+    if not wider.shortcut_lines:
+        return m, extra
+    m2, extra2 = search_as_typed(wider, reg, registry_names, names, budget, log, debug)
+    typed = {"status": m.result["status"], "log_lines_reached": log_reached(m), "engine_steps": m.plays}
+    if m2.result["followed"] or log_reached(m2) > log_reached(m):
+        m2.plays += m.plays
+        extra2["search_as_typed"] = typed
+        return m2, extra2
+    extra["shortcut_search"] = {"followed": False, "status": m2.result["status"], "log_lines_reached": log_reached(m2), "engine_steps": m2.plays,
+                                "lines_offered": m2.g.shortcut_lines}
+    m.plays += m2.plays
+    return m, extra
+
+
+def search_as_typed(game, reg, registry_names, names, budget=None, log=print, debug=False):
     """The search, and a second one when the log's life points stopped the first: (matcher, report extras)."""
     def attempt(lp_from=None):
         with P.Serve(reg) as serve:
@@ -1672,8 +2099,8 @@ def search_game(game, reg, registry_names, names, budget=None, log=print, debug=
     if not m.result["followed"] and not game.late_battle_lines and Game.battle_lines_in_order(game.raw_events, near)[1]:
         # A battle's line typed after the next attack is declared, where the search stopped: one more search, with that
         # battle's lines moved back (see Game.battle_lines_in_order). The report counts the lines moved.
-        game = Game(*game.source, reorder=near)
-        third, more = search_game(game, reg, registry_names, names, budget, log, debug)
+        game = Game(*game.source, reorder=near, shortcuts=game.shortcuts)
+        third, more = search_as_typed(game, reg, registry_names, names, budget, log, debug)
         extra.setdefault("first_search", {"status": m.result["status"], "log_position_reached": m.best.get("ptr"),
                                           "engine_steps": m.plays, "life_point_line_blocking": m.lp_blocked})
         extra["late_battle_lines_search"] = {"followed": third.result["followed"], **more}
