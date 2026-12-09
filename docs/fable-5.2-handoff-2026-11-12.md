@@ -98,8 +98,7 @@ Edison expert.
   branch; the merged engine passes the certification, 619 of 619, built in worktree `rulings-fix-b`. Three need
   the core and are known failures D13 to D15, the owner's decision. Still to do: rebuild every binary in use
   (position binary, board, search), then rerun the matcher's batch and the players' rows on the fixed engine; the
-  board server needs a restart to play with the fixes, the owner's call. Open with the owner: Shrink on a 2100
-  Laquari (1050 now).
+  board server needs a restart to play with the fixes, the owner's call. The owner ruled Shrink on a 2100 Laquari gives 900.
   The stage 0 row writer of the players design is built and reviewed (`tools/edison/players/`).
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are

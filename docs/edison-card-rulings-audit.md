@@ -99,6 +99,7 @@ with no free zone; Black Whirlwind with Blizzard as Chain Link 1.
 - **Icarus Attack and Soul Exchange:** both rulings stand (an own face-down Winged Beast may be Tributed, an
   opponent's through Soul Exchange may not). The engine does that.
 - **Shrink:** every monster whose ATK is set by its own effect goes to 0, as Chimeratech Fortress Dragon does.
+  A Gladiator Beast Laquari at 2100 becomes 900: half its printed ATK, not half of 2100 and not 0.
   Tragoedia is not one of them: Shrink does not make its ATK 0, because its printed ATK is "?" and not 0, and
   it keeps what it gains from the hand (the owner, the same day, and Tragoedia's own ruling).
 
@@ -141,9 +142,9 @@ player who Tributed it); Ultimate Offering (can be chained to itself; once in th
 second Shrink does not halve again; Tragoedia keeps its gain, because its printed ATK is "?" and Shrink does
 not make it 0 (the owner). Gladiator Beast Laquari at 2100 was found by the review: the unfixed engine gave
 1050, then 1800 after the End Phase and 1800 on every later Summon by a Gladiator Beast, because Shrink's effect
-removed Laquari's own for the rest of the duel. Now it is 1050, then 2100 again. The 1050 is half the original
-ATK as the Shrink ruling says; the Edison card text says half the printed ATK, which would be 900, and the
-owner is asked which.
+removed Laquari's own for the rest of the duel. Now it is 900, then 2100 again from the End Phase and on every
+later Summon by a Gladiator Beast. The 900 is the owner's ruling (December 9) and the Edison card text: half
+the printed ATK of 1800. The site's Shrink ruling speaks of half the original ATK, which would be 1050.
 
 **Group B, merged on the local branch** (tests 550 to 561): Darius (the revived monster is negated only while
 Darius is face-up on the field and linked; the exception for Darius banished by Bottomless Trap Hole as the
