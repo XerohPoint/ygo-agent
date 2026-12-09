@@ -566,7 +566,8 @@ function c29071332.damcon(e,tp,eg,ep,ev,re,r,rp)
 end
 function c29071332.damtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end
-	Duel.SetTargetParam(math.max(0,eg:GetFirst():GetAttack()))
+	-- Edison: the destroyed monster's ATK on the field (Armory Arm ruling, fixture 506)
+	Duel.SetTargetParam(math.max(0,eg:GetFirst():GetPreviousAttackOnField()))
 	Duel.SetTargetPlayer(1-tp)
 	Duel.SetOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,0)
 end
@@ -716,11 +717,17 @@ function c3370104.operation(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Draw(p,d,REASON_EFFECT)
 end
 )lua";
+  // December 2026 rulings audit (fixtures 501A-E): Royal Oppression can be chained to the activation
+  // (it carries the Special Summon category) but not to the Standby Phase Fusion Summon (no longer
+  // categorised as a Special Summon); the revealed monster must be one that could be Special Summoned
+  // (Koa'ki Meiru Drago); and if Future Fusion is negated when it leaves the field (Cyber Phoenix,
+  // both sent by Chimeratech Overdragon), its "destroy that monster" does not apply.
   if(name == "c77565204.lua") return R"lua(
 --未来融合－フューチャー・フュージョン
 function c77565204.initial_effect(c)
 	--Activate
 	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
 	e1:SetType(EFFECT_TYPE_ACTIVATE)
 	e1:SetCode(EVENT_FREE_CHAIN)
 	e1:SetCost(c77565204.reg)
@@ -729,7 +736,7 @@ function c77565204.initial_effect(c)
 	c:RegisterEffect(e1)
 	--Turn 2
 	local e3=Effect.CreateEffect(c)
-	e3:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
+	e3:SetCategory(CATEGORY_FUSION_SUMMON)
 	e3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
 	e3:SetRange(LOCATION_SZONE)
 	e3:SetCode(EVENT_PHASE+PHASE_STANDBY)
@@ -744,6 +751,14 @@ function c77565204.initial_effect(c)
 	e4:SetCode(EVENT_LEAVE_FIELD)
 	e4:SetOperation(c77565204.desop)
 	c:RegisterEffect(e4)
+	--Edison: remember whether this card was negated as it left the field
+	local e6=Effect.CreateEffect(c)
+	e6:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_SINGLE)
+	e6:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
+	e6:SetCode(EVENT_LEAVE_FIELD_P)
+	e6:SetLabelObject(e4)
+	e6:SetOperation(c77565204.leaveop)
+	c:RegisterEffect(e6)
 	--Destroy2
 	local e5=Effect.CreateEffect(c)
 	e5:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_FIELD)
@@ -781,21 +796,22 @@ end
 function c77565204.filter1(c,e)
 	return c:IsType(TYPE_MONSTER) and c:IsAbleToGrave() and not c:IsImmuneToEffect(e)
 end
-function c77565204.filter2(c,m)
+function c77565204.filter2(c,m,e,tp)
 	return c:IsFusionSummonableCard() and c:CheckFusionMaterial(m)
+		and c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)
 end
 function c77565204.target(e,tp,eg,ep,ev,re,r,rp,chk)
  if chk==0 then
   local mg=Duel.GetMatchingGroup(c77565204.filter1,tp,LOCATION_DECK,0,nil,e)
   return Duel.IsPlayerCanSpecialSummon(tp)
-   and Duel.IsExistingMatchingCard(c77565204.filter2,tp,LOCATION_EXTRA,0,1,nil,mg)
+   and Duel.IsExistingMatchingCard(c77565204.filter2,tp,LOCATION_EXTRA,0,1,nil,mg,e,tp)
  end
  Duel.SetOperationInfo(0,CATEGORY_TOGRAVE,nil,0,tp,LOCATION_DECK)
 end
 function c77565204.tgop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local mg=Duel.GetMatchingGroup(c77565204.filter1,tp,LOCATION_DECK,0,nil,e)
-	local sg=Duel.GetMatchingGroup(c77565204.filter2,tp,LOCATION_EXTRA,0,nil,mg)
+	local sg=Duel.GetMatchingGroup(c77565204.filter2,tp,LOCATION_EXTRA,0,nil,mg,e,tp)
 	if sg:GetCount()>0 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_CONFIRM)
 		local tg=sg:Select(tp,1,1,nil)
@@ -838,7 +854,14 @@ function c77565204.procop(e,tp,eg,ep,ev,re,r,rp)
 	tc:CompleteProcedure()
 	c:SetCardTarget(tc)
 end
+function c77565204.leaveop(e,tp,eg,ep,ev,re,r,rp)
+	e:GetLabelObject():SetLabel(e:GetHandler():IsDisabled() and 1 or 0)
+end
 function c77565204.desop(e,tp,eg,ep,ev,re,r,rp)
+	if e:GetLabel()==1 then
+		e:SetLabel(0)
+		return
+	end
 	local tc=e:GetHandler():GetFirstCardTarget()
 	if tc and tc:IsLocation(LOCATION_MZONE) then
 		Duel.Destroy(tc,REASON_EFFECT)
@@ -1788,6 +1811,755 @@ function c43237273.rstop(e,tp,eg,ep,ev,re,r,rp)
 	e1:Reset()
 	Duel.HintSelection(Group.FromCards(c))
 	Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
+end
+)lua";
+  // December 2026 card-rulings audit (docs/edison-card-rulings-audit.md). Each script below is the
+  // pinned upstream script with only the marked change. Rulings: the card's page on edisonformat.net
+  // (Rulings.Edison, PSCT.Edison), fetched 2026-12-09, and the owner's rulings in the audit.
+  // Conformance fixtures: tests/edison/conformance/ruling_tests.h, 500-513.
+  //
+  // Royal Oppression: a Set copy can be activated and its effect used at once, including in the
+  // negation window of a Special Summon that starts no Chain. The core's "use the effect now" prompt
+  // after a Continuous Trap's activation only exists for Chain events, so the Summon window gets its
+  // own activation effect that pays 800 and negates the Summon.
+  if(name == "c93016201.lua") return R"lua(
+--王宮の弾圧
+function c93016201.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	c:RegisterEffect(e1)
+	--Edison: activate a Set copy and use its effect against a Summon that starts no Chain
+	local e2=Effect.CreateEffect(c)
+	e2:SetType(EFFECT_TYPE_ACTIVATE)
+	e2:SetCode(EVENT_SPSUMMON)
+	e2:SetCondition(aux.NegateSummonCondition)
+	e2:SetCost(c93016201.cost2)
+	e2:SetTarget(c93016201.target2)
+	e2:SetOperation(c93016201.activate2)
+	c:RegisterEffect(e2)
+	--instant
+	local e3=Effect.CreateEffect(c)
+	e3:SetDescription(aux.Stringid(93016201,0))
+	e3:SetType(EFFECT_TYPE_QUICK_O)
+	e3:SetRange(LOCATION_SZONE)
+	e3:SetProperty(EFFECT_FLAG_BOTH_SIDE)
+	e3:SetCode(EVENT_SPSUMMON)
+	e3:SetCondition(aux.NegateSummonCondition)
+	e3:SetCost(c93016201.cost2)
+	e3:SetTarget(c93016201.target2)
+	e3:SetOperation(c93016201.activate2)
+	c:RegisterEffect(e3)
+	--instant(chain)
+	local e4=Effect.CreateEffect(c)
+	e4:SetDescription(aux.Stringid(93016201,0))
+	e4:SetType(EFFECT_TYPE_QUICK_O)
+	e4:SetRange(LOCATION_SZONE)
+	e4:SetProperty(EFFECT_FLAG_BOTH_SIDE)
+	e4:SetCode(EVENT_CHAINING)
+	e4:SetCondition(c93016201.condition3)
+	e4:SetCost(c93016201.cost3)
+	e4:SetTarget(c93016201.target3)
+	e4:SetOperation(c93016201.activate3)
+	c:RegisterEffect(e4)
+end
+function c93016201.cost2(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.CheckLPCost(tp,800) end
+	Duel.PayLPCost(tp,800)
+end
+function c93016201.target2(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetOperationInfo(0,CATEGORY_DISABLE_SUMMON,eg,eg:GetCount(),0,0)
+	Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,eg:GetCount(),0,0)
+end
+function c93016201.activate2(e,tp,eg,ep,ev,re,r,rp)
+	Duel.NegateSummon(eg)
+	Duel.Destroy(eg,REASON_EFFECT)
+end
+function c93016201.condition3(e,tp,eg,ep,ev,re,r,rp)
+	return re:IsHasCategory(CATEGORY_SPECIAL_SUMMON) and Duel.IsChainDisablable(ev)
+end
+function c93016201.cost3(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.CheckLPCost(tp,800) end
+	Duel.PayLPCost(tp,800)
+end
+function c93016201.target3(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetOperationInfo(0,CATEGORY_DISABLE,eg,1,0,0)
+	if re:GetHandler():IsDestructable() and re:GetHandler():IsRelateToEffect(re) then
+		Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)
+	end
+end
+function c93016201.activate3(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.NegateEffect(ev) and re:GetHandler():IsRelateToEffect(re) then
+		Duel.Destroy(eg,REASON_EFFECT)
+	end
+end
+)lua";
+  // Deck Devastation Virus: a "?" ATK monster counts as 0 ATK while in the hand or face-down.
+  if(name == "c35027493.lua") return R"lua(
+--魔のデッキ破壊ウイルス
+function c35027493.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_DESTROY)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetHintTiming(0,TIMING_TOHAND+TIMINGS_CHECK_MONSTER)
+	e1:SetCost(c35027493.cost)
+	e1:SetTarget(c35027493.target)
+	e1:SetOperation(c35027493.activate)
+	c:RegisterEffect(e1)
+end
+function c35027493.costfilter(c)
+	return c:IsAttribute(ATTRIBUTE_DARK) and c:IsAttackAbove(2000)
+end
+function c35027493.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.CheckReleaseGroup(tp,c35027493.costfilter,1,nil) end
+	local g=Duel.SelectReleaseGroup(tp,c35027493.costfilter,1,1,nil)
+	Duel.Release(g,REASON_COST)
+end
+function c35027493.tgfilter(c)
+	return c:IsFaceup() and c:IsAttackBelow(1500)
+end
+function c35027493.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	local g=Duel.GetMatchingGroup(c35027493.tgfilter,tp,0,LOCATION_MZONE,nil)
+	Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,g:GetCount(),0,0)
+end
+function c35027493.filter(c)
+	if not c:IsType(TYPE_MONSTER) then return false end
+	if c:IsAttackBelow(1500) then return true end
+	--Edison: "?" ATK counts as 0 in the hand or face-down
+	return (c:IsLocation(LOCATION_HAND) or c:IsFacedown()) and c:GetTextAttack()<0
+end
+function c35027493.activate(e,tp,eg,ep,ev,re,r,rp)
+	local conf=Duel.GetFieldGroup(tp,0,LOCATION_MZONE+LOCATION_HAND)
+	if conf:GetCount()>0 then
+		Duel.ConfirmCards(tp,conf)
+		local dg=conf:Filter(c35027493.filter,nil)
+		Duel.Destroy(dg,REASON_EFFECT)
+		Duel.ShuffleHand(1-tp)
+	end
+	local e1=Effect.CreateEffect(e:GetHandler())
+	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e1:SetProperty(EFFECT_FLAG_DELAY)
+	e1:SetCode(EVENT_DRAW)
+	e1:SetOperation(c35027493.desop)
+	e1:SetReset(RESET_PHASE+PHASE_END+RESET_OPPO_TURN,3)
+	Duel.RegisterEffect(e1,tp)
+	local e2=Effect.CreateEffect(e:GetHandler())
+	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e2:SetCode(EVENT_PHASE+PHASE_END)
+	e2:SetCountLimit(1)
+	e2:SetCondition(c35027493.turncon)
+	e2:SetOperation(c35027493.turnop)
+	e2:SetReset(RESET_PHASE+PHASE_END+RESET_OPPO_TURN,3)
+	Duel.RegisterEffect(e2,tp)
+	e2:SetLabelObject(e1)
+	e:GetHandler():RegisterFlagEffect(1082946,RESET_PHASE+PHASE_END+RESET_OPPO_TURN,0,3)
+	c35027493[e:GetHandler()]=e2
+end
+function c35027493.desop(e,tp,eg,ep,ev,re,r,rp)
+	if ep==e:GetOwnerPlayer() then return end
+	local hg=eg:Filter(Card.IsLocation,nil,LOCATION_HAND)
+	if hg:GetCount()==0 then return end
+	Duel.ConfirmCards(1-ep,hg)
+	local dg=hg:Filter(c35027493.filter,nil)
+	Duel.Destroy(dg,REASON_EFFECT)
+	Duel.ShuffleHand(ep)
+end
+function c35027493.turncon(e,tp,eg,ep,ev,re,r,rp)
+	return Duel.GetTurnPlayer()~=tp
+end
+function c35027493.turnop(e,tp,eg,ep,ev,re,r,rp)
+	local ct=e:GetLabel()
+	ct=ct+1
+	e:SetLabel(ct)
+	e:GetHandler():SetTurnCounter(ct)
+	if ct==3 then
+		e:GetLabelObject():Reset()
+		e:GetOwner():ResetFlagEffect(1082946)
+	end
+end
+)lua";
+  // Dimensional Prison: a monster that cannot attack any more because of an effect chained to it
+  // (Fiendish Chain) is still the attacking monster and is banished. It is not banished if its battle
+  // position changed (Book of Moon, conformance 422) or the attack was negated.
+  if(name == "c70342110.lua") return R"lua(
+--次元幽閉
+function c70342110.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_REMOVE)
+	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_ATTACK_ANNOUNCE)
+	e1:SetCondition(c70342110.condition)
+	e1:SetTarget(c70342110.target)
+	e1:SetOperation(c70342110.activate)
+	c:RegisterEffect(e1)
+end
+function c70342110.condition(e,tp,eg,ep,ev,re,r,rp)
+	return tp~=Duel.GetTurnPlayer()
+end
+function c70342110.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	local tg=Duel.GetAttacker()
+	if chkc then return chkc==tg end
+	if chk==0 then return tg:IsOnField() and tg:IsAbleToRemove() and tg:IsCanBeEffectTarget(e) end
+	Duel.SetTargetCard(tg)
+	Duel.SetOperationInfo(0,CATEGORY_REMOVE,tg,1,0,0)
+end
+function c70342110.activate(e,tp,eg,ep,ev,re,r,rp)
+	local tc=Duel.GetFirstTarget()
+	--Edison: a position change, a negated attack or a control change ends the attack; "cannot
+	--attack" (Fiendish Chain) does not. The core marks the attack cancelled as soon as Fiendish Chain
+	--resolves, so the attack-cancelled status cannot be used here.
+	if tc:IsRelateToEffect(e) and tc:IsPosition(POS_FACEUP_ATTACK) and tc:IsControler(1-tp)
+		and not tc:IsHasEffect(EFFECT_ATTACK_DISABLED) then
+		Duel.Remove(tc,POS_FACEUP,REASON_EFFECT)
+	end
+end
+)lua";
+  // Shrink: the original ATK becomes half the original ATK until the End Phase, then other changes
+  // apply on top; a second Shrink gives the same value. c55713623.halved is the one place the value is
+  // worked out:
+  //  - printed ATK "?" or 0 (Chimeratech Fortress Dragon, Chimeratech Overdragon, Tragoedia): 0. The
+  //    core then removes the monster's own set value, so it stays 0 (Chimeratech ruling; owner's ruling
+  //    for Overdragon). Gains such as Tragoedia's still apply on top (Tragoedia ruling).
+  //  - printed ATK and an own effect that gives a new original ATK while it applies (Gladiator Beast
+  //    Laquari, 2100): that value is halved, worked out again if it changes (Gren Maju ruling), and
+  //    Shrink is registered as a SINGLE_RANGE effect so the core does not remove Laquari's own effect;
+  //    it gives 2100 again once Shrink ends and on every later Summon by a Gladiator Beast.
+  //  - otherwise half the printed ATK.
+  if(name == "c55713623.lua") return R"lua(
+--収縮
+function c55713623.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_ATKCHANGE)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetHintTiming(TIMING_DAMAGE_STEP)
+	e1:SetProperty(EFFECT_FLAG_CARD_TARGET+EFFECT_FLAG_DAMAGE_STEP)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetCondition(aux.dscon)
+	e1:SetTarget(c55713623.target)
+	e1:SetOperation(c55713623.activate)
+	c:RegisterEffect(e1)
+end
+function c55713623.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsFaceup() end
+	if chk==0 then return Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+	Duel.SelectTarget(tp,Card.IsFaceup,tp,LOCATION_MZONE,LOCATION_MZONE,1,1,nil)
+end
+--Edison: the monster's own set-original-ATK effects, not counting Shrink's own (those are FINAL)
+function c55713623.own_set(c)
+	return {c:IsHasEffect(EFFECT_SET_BASE_ATTACK)}
+end
+--Edison: the ATK Shrink gives (see the comment above the script)
+function c55713623.halved(c)
+	local atk=c:GetTextAttack()
+	if atk<=0 then return 0 end
+	for _,te in ipairs(c55713623.own_set(c)) do
+		local v=te:GetValue()
+		if type(v)=="function" then v=v(te,c) end
+		atk=math.max(0,v)
+	end
+	return math.ceil(atk/2)
+end
+function c55713623.value(e,c)
+	return c55713623.halved(c)
+end
+function c55713623.activate(e,tp,eg,ep,ev,re,r,rp)
+	local tc=Duel.GetFirstTarget()
+	if tc:IsRelateToEffect(e) and tc:IsFaceup() then
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_SINGLE)
+		e1:SetCode(EFFECT_SET_BASE_ATTACK_FINAL)
+		if tc:GetTextAttack()>0 and #c55713623.own_set(tc)>0 then
+			e1:SetProperty(EFFECT_FLAG_SINGLE_RANGE)
+			e1:SetRange(LOCATION_MZONE)
+		end
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END)
+		e1:SetValue(c55713623.value)
+		tc:RegisterEffect(e1)
+	end
+end
+)lua";
+  // Elemental HERO Stratos: the destroy effect decides how many cards at resolution and may destroy
+  // none, so it declares no card to destroy at activation and Stardust Dragon cannot negate it. At
+  // resolution the player is asked whether to destroy (the card's own hint string 3).
+  if(name == "c40044918.lua") return R"lua(
+--E・HERO エアーマン
+function c40044918.initial_effect(c)
+	--effect
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(40044918,0))
+	e1:SetProperty(EFFECT_FLAG_DAMAGE_STEP)
+	e1:SetType(EFFECT_TYPE_TRIGGER_O+EFFECT_TYPE_SINGLE)
+	e1:SetCode(EVENT_SUMMON_SUCCESS)
+	e1:SetTarget(c40044918.tg)
+	e1:SetOperation(c40044918.op)
+	c:RegisterEffect(e1)
+	local e2=e1:Clone()
+	e2:SetCode(EVENT_SPSUMMON_SUCCESS)
+	c:RegisterEffect(e2)
+end
+function c40044918.ctfilter(c)
+	return c:IsFaceup() and c:IsSetCard(0x8)
+end
+function c40044918.schfilter(c)
+	return c:IsSetCard(0x8) and c:IsType(TYPE_MONSTER) and c:IsAbleToHand()
+end
+function c40044918.desfilter(c)
+	return c:IsType(TYPE_SPELL+TYPE_TRAP)
+end
+function c40044918.tg(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then
+		local ct=Duel.GetMatchingGroupCount(c40044918.ctfilter,tp,LOCATION_MZONE,0,c)
+		local sel=0
+		if ct>0 and Duel.IsExistingMatchingCard(c40044918.desfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,1,nil) then sel=sel+1 end
+		if Duel.IsExistingMatchingCard(c40044918.schfilter,tp,LOCATION_DECK,0,1,nil) then sel=sel+2 end
+		e:SetLabel(sel)
+		return sel~=0
+	end
+	local sel=e:GetLabel()
+	if sel==3 then
+		Duel.Hint(HINT_SELECTMSG,tp,aux.Stringid(40044918,0))
+		sel=Duel.SelectOption(tp,aux.Stringid(40044918,1),aux.Stringid(40044918,2))+1
+	elseif sel==1 then
+		Duel.SelectOption(tp,aux.Stringid(40044918,1))
+	else
+		Duel.SelectOption(tp,aux.Stringid(40044918,2))
+	end
+	e:SetLabel(sel)
+	if sel==1 then
+		e:SetCategory(CATEGORY_DESTROY)
+		--Edison: no card is declared for destruction (Stardust Dragon cannot respond)
+		Duel.SetOperationInfo(0,CATEGORY_DESTROY,nil,0,0,0)
+	else
+		e:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+		Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+	end
+end
+function c40044918.op(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	local sel=e:GetLabel()
+	if sel==1 then
+		local ct=Duel.GetMatchingGroupCount(c40044918.ctfilter,tp,LOCATION_MZONE,0,c)
+		local g=Duel.GetMatchingGroup(c40044918.desfilter,tp,LOCATION_ONFIELD,LOCATION_ONFIELD,nil)
+		--Edison: zero cards may be destroyed
+		if ct>0 and g:GetCount()>0 and Duel.SelectYesNo(tp,aux.Stringid(40044918,3)) then
+			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
+			local dg=g:Select(tp,1,ct,nil)
+			Duel.HintSelection(dg)
+			Duel.Destroy(dg,REASON_EFFECT)
+		end
+	else
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+		local g=Duel.SelectMatchingCard(tp,c40044918.schfilter,tp,LOCATION_DECK,0,1,1,nil)
+		if g:GetCount()>0 then
+			Duel.SendtoHand(g,nil,REASON_EFFECT)
+			Duel.ConfirmCards(1-tp,g)
+		end
+	end
+end
+)lua";
+  // Ancient Fairy Dragon: each effect is once per turn for that copy on the field, so a copy that
+  // leaves and is Summoned again can use them again (owner's ruling; the core recharges a plain
+  // count limit when the card leaves the field). Any Field Spell can be added, including one with
+  // the destroyed card's name (Edison text has no name restriction; no explicit ruling).
+  if(name == "c25862681.lua") return R"lua(
+--エンシェント・フェアリー・ドラゴン
+function c25862681.initial_effect(c)
+	--synchro summon
+	aux.AddSynchroProcedure(c,nil,aux.NonTuner(nil),1)
+	c:EnableReviveLimit()
+	--special summon
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(25862681,0))
+	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e1:SetType(EFFECT_TYPE_IGNITION)
+	e1:SetRange(LOCATION_MZONE)
+	e1:SetCountLimit(1)
+	e1:SetCondition(c25862681.sumcon)
+	e1:SetCost(c25862681.cost)
+	e1:SetTarget(c25862681.sumtg)
+	e1:SetOperation(c25862681.sumop)
+	c:RegisterEffect(e1)
+	--destroy
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(25862681,1))
+	e2:SetCategory(CATEGORY_DESTROY+CATEGORY_RECOVER+CATEGORY_SEARCH)
+	e2:SetType(EFFECT_TYPE_IGNITION)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCountLimit(1)
+	e2:SetCost(c25862681.cost)
+	e2:SetTarget(c25862681.destg)
+	e2:SetOperation(c25862681.desop)
+	c:RegisterEffect(e2)
+end
+function c25862681.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
+end
+function c25862681.sumcon(e,tp,eg,ep,ev,re,r,rp)
+	return Duel.GetCurrentPhase()==PHASE_MAIN1
+end
+function c25862681.sumfilter(c,e,tp)
+	return c:IsLevelBelow(4) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+end
+function c25862681.sumtg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+		and Duel.IsExistingMatchingCard(c25862681.sumfilter,tp,LOCATION_HAND,0,1,nil,e,tp) end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,0,LOCATION_HAND)
+	local e1=Effect.CreateEffect(e:GetHandler())
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_CANNOT_BP)
+	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET+EFFECT_FLAG_OATH)
+	e1:SetTargetRange(1,0)
+	e1:SetReset(RESET_PHASE+PHASE_END)
+	Duel.RegisterEffect(e1,tp)
+end
+function c25862681.sumop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,c25862681.sumfilter,tp,LOCATION_HAND,0,1,1,nil,e,tp)
+	if g:GetCount()>0 then
+		Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
+	end
+end
+function c25862681.destg(e,tp,eg,ep,ev,re,r,rp,chk)
+	local g=Duel.GetFieldGroup(tp,LOCATION_FZONE,LOCATION_FZONE)
+	if chk==0 then return g:GetCount()>0 end
+	Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,g:GetCount(),0,0)
+	Duel.SetOperationInfo(0,CATEGORY_RECOVER,nil,0,tp,1000)
+end
+function c25862681.ffilter(c)
+	return c:IsType(TYPE_FIELD) and c:IsAbleToHand()
+end
+function c25862681.desop(e,tp,eg,ep,ev,re,r,rp)
+	local g=Duel.GetFieldGroup(tp,LOCATION_FZONE,LOCATION_FZONE)
+	if g:GetCount()>0 then
+		Duel.Destroy(g,REASON_EFFECT)
+		local og=Duel.GetOperatedGroup()
+		if og:GetCount()>0 then
+			Duel.Recover(tp,1000,REASON_EFFECT)
+			local fg=Duel.GetMatchingGroup(c25862681.ffilter,tp,LOCATION_DECK,0,nil)
+			if fg:GetCount()>0 and Duel.SelectYesNo(tp,aux.Stringid(25862681,2)) then
+				Duel.BreakEffect()
+				Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+				local sg=fg:Select(tp,1,1,nil)
+				Duel.SendtoHand(sg,nil,REASON_EFFECT)
+				Duel.ConfirmCards(1-tp,sg)
+			end
+		end
+	end
+end
+)lua";
+  // Flip Flop Frog: monsters on either side of the field can be returned (owner's ruling; Edison
+  // text says "monsters from the field").
+  if(name == "c81278754.lua") return R"lua(
+--裏ガエル
+function c81278754.initial_effect(c)
+	--turn set
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(81278754,0))
+	e1:SetCategory(CATEGORY_POSITION)
+	e1:SetType(EFFECT_TYPE_IGNITION)
+	e1:SetRange(LOCATION_MZONE)
+	e1:SetTarget(c81278754.target)
+	e1:SetOperation(c81278754.operation)
+	c:RegisterEffect(e1)
+	--damage
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(81278754,1))
+	e2:SetCategory(CATEGORY_TOHAND)
+	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e2:SetCode(EVENT_FLIP)
+	e2:SetTarget(c81278754.rettg)
+	e2:SetOperation(c81278754.retop)
+	c:RegisterEffect(e2)
+end
+function c81278754.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then return c:IsCanTurnSet() and c:GetFlagEffect(81278754)==0 end
+	c:RegisterFlagEffect(81278754,RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END,0,1)
+	Duel.SetOperationInfo(0,CATEGORY_POSITION,c,1,0,0)
+end
+function c81278754.operation(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	if c:IsRelateToEffect(e) and c:IsFaceup() then
+		Duel.ChangePosition(c,POS_FACEDOWN_DEFENSE)
+	end
+end
+function c81278754.cfilter(c)
+	return c:IsFaceup() and c:IsSetCard(0x12)
+end
+function c81278754.rettg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(c81278754.cfilter,tp,LOCATION_MZONE,0,1,nil)
+		and Duel.IsExistingMatchingCard(Card.IsAbleToHand,tp,LOCATION_MZONE,LOCATION_MZONE,1,nil) end
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,0,0)
+end
+function c81278754.retop(e,tp,eg,ep,ev,re,r,rp)
+	local ct=Duel.GetMatchingGroupCount(c81278754.cfilter,tp,LOCATION_MZONE,0,nil)
+	if ct==0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RTOHAND)
+	local g=Duel.SelectMatchingCard(tp,Card.IsAbleToHand,tp,LOCATION_MZONE,LOCATION_MZONE,1,ct,nil)
+	Duel.HintSelection(g)
+	Duel.SendtoHand(g,nil,REASON_EFFECT)
+end
+)lua";
+  // Charge of the Light Brigade cannot be activated with fewer than 4 cards in the Deck.
+  if(name == "c94886282.lua") return R"lua(
+--光の援軍
+function c94886282.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetCost(c94886282.cost)
+	e1:SetTarget(c94886282.target)
+	e1:SetOperation(c94886282.activate)
+	c:RegisterEffect(e1)
+end
+function c94886282.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsPlayerCanDiscardDeckAsCost(tp,3) and Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)>=4 end
+	Duel.DiscardDeck(tp,3,REASON_COST)
+end
+function c94886282.filter(c)
+	return c:IsSetCard(0x38) and c:IsLevelBelow(4) and c:IsAbleToHand()
+end
+function c94886282.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(c94886282.filter,tp,LOCATION_DECK,0,1,nil) end
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,tp,LOCATION_DECK)
+end
+function c94886282.activate(e,tp,eg,ep,ev,re,r,rp)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	local g=Duel.SelectMatchingCard(tp,c94886282.filter,tp,LOCATION_DECK,0,1,1,nil)
+	if g:GetCount()>0 then
+		Duel.SendtoHand(g,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,g)
+	end
+end
+)lua";
+  // Super-Nimble Mega Hamster: the Flip Effect is mandatory and activates even with no Beast in the
+  // Deck or no free zone; whether to Summon is chosen at resolution (the card's own hint string 1).
+  if(name == "c5220687.lua") return R"lua(
+--素早いビッグハムスター
+function c5220687.initial_effect(c)
+	--flip
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(5220687,0))
+	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_FLIP+EFFECT_TYPE_TRIGGER_F)
+	e1:SetProperty(EFFECT_FLAG_DELAY)
+	e1:SetTarget(c5220687.target)
+	e1:SetOperation(c5220687.operation)
+	c:RegisterEffect(e1)
+end
+function c5220687.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
+end
+function c5220687.filter(c,e,tp)
+	return c:IsLevelBelow(3) and c:IsRace(RACE_BEAST) and c:IsCanBeSpecialSummoned(e,0,tp,false,false,POS_FACEDOWN_DEFENSE)
+end
+function c5220687.operation(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	local g=Duel.GetMatchingGroup(c5220687.filter,tp,LOCATION_DECK,0,nil,e,tp)
+	if g:GetCount()>0 and Duel.SelectYesNo(tp,aux.Stringid(5220687,1)) then
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+		local sg=g:Select(tp,1,1,nil)
+		Duel.SpecialSummon(sg,0,tp,tp,false,false,POS_FACEDOWN_DEFENSE)
+		Duel.ConfirmCards(1-tp,sg)
+	end
+end
+)lua";
+  // Soul Exchange: the target can still be Tributed after it is flipped face-down.
+  if(name == "c68005187.lua") return R"lua(
+--クロス・ソウル
+function c68005187.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetCost(c68005187.cost)
+	e1:SetTarget(c68005187.target)
+	e1:SetOperation(c68005187.activate)
+	c:RegisterEffect(e1)
+end
+function c68005187.filter(c)
+	return not (c:IsHasEffect(EFFECT_UNRELEASABLE_SUM) and c:IsHasEffect(EFFECT_UNRELEASABLE_NONSUM))
+end
+function c68005187.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetCurrentPhase()~=PHASE_MAIN2 end
+	local e1=Effect.CreateEffect(e:GetHandler())
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_CANNOT_BP)
+	e1:SetProperty(EFFECT_FLAG_PLAYER_TARGET+EFFECT_FLAG_OATH)
+	e1:SetTargetRange(1,0)
+	e1:SetReset(RESET_PHASE+PHASE_END)
+	Duel.RegisterEffect(e1,tp)
+end
+function c68005187.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chkc then return chkc:IsLocation(LOCATION_MZONE) and chkc:IsControler(1-tp) and c68005187.filter(chkc) end
+	if chk==0 then return Duel.IsExistingTarget(c68005187.filter,tp,0,LOCATION_MZONE,1,nil) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TARGET)
+	Duel.SelectTarget(tp,c68005187.filter,tp,0,LOCATION_MZONE,1,1,nil)
+end
+function c68005187.activate(e,tp,eg,ep,ev,re,r,rp)
+	local tc=Duel.GetFirstTarget()
+	if tc and tc:IsRelateToEffect(e) then
+		local e1=Effect.CreateEffect(e:GetHandler())
+		e1:SetType(EFFECT_TYPE_SINGLE)
+		e1:SetCode(EFFECT_EXTRA_RELEASE)
+		--Edison: not reset when the monster is flipped face-down
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_TURN_SET+RESET_PHASE+PHASE_END)
+		tc:RegisterEffect(e1)
+	end
+end
+)lua";
+  // Super Rejuvenation: a Tributed Dragon counts for the player who Tributed it, even if the opponent
+  // controlled it (Soul Exchange). A discarded Dragon counts for the player whose hand it left.
+  if(name == "c27770341.lua") return R"lua(
+--超再生能力
+function c27770341.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_DRAW)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetHintTiming(TIMING_END_PHASE)
+	e1:SetOperation(c27770341.activate)
+	c:RegisterEffect(e1)
+	if c27770341.counter==nil then
+		c27770341.counter=true
+		c27770341[0]=0
+		c27770341[1]=0
+		local e2=Effect.CreateEffect(c)
+		e2:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_FIELD)
+		e2:SetCode(EVENT_PHASE_START+PHASE_DRAW)
+		e2:SetOperation(c27770341.resetcount)
+		Duel.RegisterEffect(e2,0)
+		local e3=Effect.CreateEffect(c)
+		e3:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_FIELD)
+		e3:SetCode(EVENT_RELEASE)
+		e3:SetOperation(c27770341.addcount)
+		Duel.RegisterEffect(e3,0)
+		local e4=Effect.CreateEffect(c)
+		e4:SetType(EFFECT_TYPE_CONTINUOUS+EFFECT_TYPE_FIELD)
+		e4:SetCode(EVENT_DISCARD)
+		e4:SetOperation(c27770341.addcount)
+		Duel.RegisterEffect(e4,0)
+	end
+end
+function c27770341.resetcount(e,tp,eg,ep,ev,re,r,rp)
+	c27770341[0]=0
+	c27770341[1]=0
+end
+function c27770341.addcount(e,tp,eg,ep,ev,re,r,rp)
+	local tc=eg:GetFirst()
+	while tc do
+		if tc:IsPreviousLocation(LOCATION_MZONE) and tc:GetPreviousRaceOnField()==RACE_DRAGON
+			or tc:IsPreviousLocation(LOCATION_HAND) and tc:IsType(TYPE_MONSTER) and tc:GetOriginalRace()==RACE_DRAGON then
+			local p=tc:GetPreviousControler()
+			--Edison: a Tributed Dragon counts for the player who Tributed it
+			if tc:IsReason(REASON_RELEASE) and not tc:IsReason(REASON_DISCARD) then p=tc:GetReasonPlayer() end
+			c27770341[p]=c27770341[p]+1
+		end
+		tc=eg:GetNext()
+	end
+end
+function c27770341.activate(e,tp,eg,ep,ev,re,r,rp)
+	local e1=Effect.CreateEffect(e:GetHandler())
+	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
+	e1:SetCode(EVENT_PHASE+PHASE_END)
+	e1:SetReset(RESET_PHASE+PHASE_END)
+	e1:SetCountLimit(1)
+	e1:SetOperation(c27770341.droperation)
+	Duel.RegisterEffect(e1,tp)
+end
+function c27770341.droperation(e,tp,eg,ep,ev,re,r,rp)
+	Duel.Hint(HINT_CARD,0,27770341)
+	Duel.Draw(tp,c27770341[tp],REASON_EFFECT)
+end
+)lua";
+  // Ultimate Offering: the effect can be chained to itself even with 1 monster in hand, but not
+  // used more than once in the Chain in which the card was activated (flipped face-up).
+  if(name == "c80604091.lua") return R"lua(
+--血の代償
+function c80604091.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	c:RegisterEffect(e1)
+	--summon
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(80604091,0))
+	e2:SetCategory(CATEGORY_SUMMON)
+	e2:SetType(EFFECT_TYPE_QUICK_O)
+	e2:SetRange(LOCATION_SZONE)
+	e2:SetCode(EVENT_FREE_CHAIN)
+	e2:SetHintTiming(0,TIMING_BATTLE_START+TIMING_BATTLE_END)
+	e2:SetCondition(c80604091.condition)
+	e2:SetCost(c80604091.cost)
+	e2:SetTarget(c80604091.target)
+	e2:SetOperation(c80604091.activate)
+	c:RegisterEffect(e2)
+end
+function c80604091.condition(e,tp,eg,ep,ev,re,r,rp)
+	local tn=Duel.GetTurnPlayer()
+	local ph=Duel.GetCurrentPhase()
+	return (tn==tp and (ph==PHASE_MAIN1 or ph==PHASE_MAIN2))
+		or (tn==1-tp and ph>=PHASE_BATTLE_START and ph<=PHASE_BATTLE)
+end
+function c80604091.cost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.CheckLPCost(tp,500) end
+	Duel.PayLPCost(tp,500)
+end
+function c80604091.filter(c)
+	return c:IsSummonable(true,nil) or c:IsMSetable(true,nil)
+end
+--Edison: true if this card was activated in the current Chain and its effect was already used in it
+function c80604091.used_in_flip_chain(e)
+	local c=e:GetHandler()
+	local flipped,used=false,false
+	for i=1,Duel.GetCurrentChain() do
+		local te=Duel.GetChainInfo(i,CHAININFO_TRIGGERING_EFFECT)
+		if te and te:GetHandler()==c then
+			if te:IsHasType(EFFECT_TYPE_ACTIVATE) then flipped=true end
+			if te==e then used=true end
+		end
+	end
+	return flipped and used
+end
+function c80604091.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then
+		return Duel.IsExistingMatchingCard(c80604091.filter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,nil)
+			and not c80604091.used_in_flip_chain(e)
+	end
+	Duel.SetOperationInfo(0,CATEGORY_SUMMON,nil,1,0,0)
+end
+function c80604091.activate(e,tp,eg,ep,ev,re,r,rp)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SUMMON)
+	local g=Duel.SelectMatchingCard(tp,c80604091.filter,tp,LOCATION_HAND+LOCATION_MZONE,0,1,1,nil)
+	local tc=g:GetFirst()
+	if tc then
+		local s1=tc:IsSummonable(true,nil)
+		local s2=tc:IsMSetable(true,nil)
+		if (s1 and s2 and Duel.SelectPosition(tp,tc,POS_FACEUP_ATTACK+POS_FACEDOWN_DEFENSE)==POS_FACEUP_ATTACK) or not s2 then
+			Duel.Summon(tp,tc,true,nil)
+		else
+			Duel.MSet(tp,tc,true,nil)
+		end
+	end
 end
 )lua";
   if(name != "c26202165.lua") return {};

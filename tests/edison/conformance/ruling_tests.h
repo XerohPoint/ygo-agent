@@ -977,6 +977,562 @@ inline void book_resets_once_per_turn(ConfAssets& a, int rule, bool trace) {
   expect_rule(offered, "Book of Moon ruling: a monster flipped face-down forgets if it used its once-per-turn effect");
 }
 
+// ---------------------------------------------------------------- 5xx: December 2026 card-rulings audit fixes
+// Rulings: edisonformat.net card pages (Rulings.Edison / PSCT.Edison), fetched 2026-12-09, and the owner's
+// rulings recorded in docs/edison-card-rulings-audit.md.
+inline int atk_of(Play& p, int player, uint32_t code) {
+  for (card* c : p.zone(player, LOCATION_MZONE))
+    if (c->data.code == code) return int(p.d.query_value(player, LOCATION_MZONE, c->current.sequence, QUERY_ATTACK));
+  return -1;
+}
+inline int draws_of(const Play& p, int player) {
+  int n = 0;
+  for (const auto& e : p.draws) if (e.player == player) n += e.count ? e.count : int(e.cards.size());
+  return n;
+}
+// Royal Oppression: a Set copy can be flipped and its effect used at once, also in the negation window of a
+// Special Summon that starts no Chain.
+inline void oppression_set_summon(ConfAssets& a, int rule, bool trace, bool synchro) {
+  Play p(a, rule, trace);
+  p.monster(bazoo, 0);
+  p.backrow(oppression, 0);
+  const uint32_t summoned = synchro ? stardust : cyber_dragon;
+  if (synchro) { p.monster(junk_synchron, 1, 0); p.monster(warwolf, 1, 1); p.monster(treeborn, 1, 2); p.extra(stardust, 1); }
+  else p.hand(cyber_dragon, 1);
+  p.end();
+  p.spsummon(summoned);
+  p.chain_when(oppression, [&p] { return p.seen(MSG_SPSUMMONING) && !p.seen(MSG_SPSUMMONED); });
+  p.check(noop);
+  p.start();
+  observed("Oppression activated " + yn(p.activated(oppression)) + ", summoned monster on field " + yn(p.zone_has(1, LOCATION_MZONE, summoned)) +
+           ", P0 LP " + std::to_string(p.d.lp(0)) + ";" + p.chain_text());
+  expect_rule(p.activated(oppression), "Oppression ruling: a Set copy can be activated and its effect used against a Summon that starts no Chain");
+  expect_rule(!p.zone_has(1, LOCATION_MZONE, summoned) && p.zone_has(1, LOCATION_GRAVE, summoned), "The Summon is negated and the monster destroyed");
+  expect_rule(p.d.lp(0) == 7200, "800 Life Points are paid");
+}
+inline void oppression_set_effect(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.backrow(oppression, 0);
+  p.backrow(call_haunted, 1);
+  p.grave(bazoo, 1);
+  p.end();
+  p.activate(call_haunted).pick(bazoo);
+  p.chain_when(oppression, [&p] { return p.activated(call_haunted); });
+  p.accept(oppression);
+  p.check(noop);
+  p.start();
+  setup(p.activated(call_haunted), "Call of the Haunted did not activate");
+  observed("Oppression activated " + yn(p.activated(oppression)) + ", Bazoo on field " + yn(p.zone_has(1, LOCATION_MZONE, bazoo)) + ", P0 LP " + std::to_string(p.d.lp(0)));
+  expect_rule(p.activated(oppression) && !p.zone_has(1, LOCATION_MZONE, bazoo) && p.d.lp(0) == 7200,
+              "Oppression ruling: flipped in response to an effect that Special Summons, its effect is used at once");
+}
+inline void oppression_flipped_unused(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.backrow(oppression, 0);
+  p.backrow(call_haunted, 1, 0);
+  p.backrow(call_haunted, 1, 1);
+  p.grave(bazoo, 1);
+  p.grave(sangan, 1);
+  p.end();
+  p.activate(call_haunted).pick(bazoo);
+  p.chain_when(oppression, [&p] { return p.activated(call_haunted); });
+  p.chain_when(call_haunted, [&p] { return p.activated(oppression); });
+  bool reoffered = false;
+  p.hook = [&p, &reoffered](const Event& e) {
+    if (e.kind == MSG_SELECT_CHAIN && p.chain_depth >= 3 && Play::listed(e.cards, oppression)) reoffered = true;
+    return false;
+  };
+  p.check(noop);
+  p.start();
+  int calls = 0;
+  for (const auto& l : p.links) if (l.code == call_haunted) ++calls;
+  setup(p.activated(oppression) && calls == 2, "Chain Call, Oppression (flip only), Call did not form;" + p.chain_text());
+  observed("Oppression's effect offered after the second Call: " + yn(reoffered) + ";" + p.chain_text());
+  expect_rule(!reoffered, "Oppression ruling: flipped without using it, its effect cannot be used until it has resolved");
+}
+// Future Fusion against Royal Oppression, Koa'ki Meiru Drago and Cyber Phoenix.
+inline void ff_oppression(ConfAssets& a, int rule, bool trace, bool standby) {
+  Play p(a, rule, trace);
+  p.hand(future_fusion, 0);
+  p.extra(cyber_twin, 0);
+  p.deck(cyber_dragon, 0);
+  p.deck(cyber_dragon, 0);
+  p.faceup_st(oppression, 1);
+  p.activate(future_fusion);
+  if (standby) {
+    p.end(); p.end(); p.end(); p.end();
+  } else {
+    p.chain(oppression);
+  }
+  p.check(noop);
+  p.start();
+  setup(p.activated(future_fusion), "Future Fusion did not activate");
+  if (!standby) {
+    observed("Oppression offered against the activation " + yn(p.offered(oppression)) + ";" + p.chain_text() + "; Deck " + std::to_string(p.zone_count(0, LOCATION_DECK)));
+    expect_rule(p.activated(oppression), "Future Fusion ruling: Royal Oppression can be chained to its activation");
+    expect_rule(p.zone_count(0, LOCATION_DECK) == 2, "Negated, Future Fusion sends no materials");
+    return;
+  }
+  bool standby_offer = std::any_of(p.offers.begin(), p.offers.end(), [](const Offer& o) { return o.code == oppression && o.phase == PHASE_STANDBY; });
+  setup(p.zone_has(0, LOCATION_MZONE, cyber_twin), "Cyber Twin Dragon was not Fusion Summoned in the Standby Phase");
+  observed("Oppression offered against the Standby Phase Fusion Summon " + yn(standby_offer));
+  expect_rule(!standby_offer, "Future Fusion ruling: Royal Oppression cannot be chained when the monster is Fusion Summoned");
+}
+inline void ff_drago(ConfAssets& a, int rule, bool trace, bool wind_option) {
+  Play p(a, rule, trace);
+  p.monster(drago, 1);
+  p.hand(future_fusion, 0);
+  p.extra(cyber_twin, 0);
+  p.deck(cyber_dragon, 0);
+  p.deck(cyber_dragon, 0);
+  if (wind_option) {
+    p.extra(flame_wingman, 0);
+    p.deck(avian, 0);
+    p.deck(burstinatrix, 0);
+    p.activate(future_fusion).pick(cyber_twin);
+    p.check(noop);
+    p.start();
+    setup(p.activated(future_fusion), "Future Fusion did not activate");
+    int cyber_in_deck = 0;
+    for (card* c : p.zone(0, LOCATION_DECK)) if (c->data.code == cyber_dragon) ++cyber_in_deck;
+    observed("Cyber Dragons left in the Deck " + std::to_string(cyber_in_deck) + ", Avian in GY " + yn(p.zone_has(0, LOCATION_GRAVE, avian)));
+    expect_rule(cyber_in_deck == 2 && p.zone_has(0, LOCATION_GRAVE, avian),
+                "Drago ruling: only a non-LIGHT/DARK Fusion Monster can be revealed (Flame Wingman, not Cyber Twin Dragon)");
+    return;
+  }
+  bool offered = true;
+  p.check([&](const Event& e) { offered = Play::listed(e.idle[5], future_fusion); });
+  p.start();
+  observed("Future Fusion offered with only a LIGHT Fusion Monster in the Extra Deck: " + yn(offered));
+  expect_rule(!offered, "Drago ruling: Future Fusion cannot be activated unless a non-LIGHT/DARK monster is revealed");
+}
+inline void ff_overdragon_phoenix(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(cyber_phoenix, 0);
+  p.hand(future_fusion, 0);
+  p.extra(overdragon, 0);
+  p.deck(cyber_dragon, 0);
+  p.deck(mechanicalchaser, 0);
+  p.activate(future_fusion);
+  p.end(); p.end(); p.end(); p.end();
+  p.check(noop);
+  p.start();
+  setup(p.zone_has(0, LOCATION_GRAVE, cyber_phoenix) && p.zone_has(0, LOCATION_GRAVE, future_fusion),
+        "Overdragon was not Summoned or did not send Phoenix and Future Fusion to the Graveyard");
+  observed("Overdragon on field " + yn(p.zone_has(0, LOCATION_MZONE, overdragon)));
+  expect_rule(p.zone_has(0, LOCATION_MZONE, overdragon),
+              "Overdragon ruling: Future Fusion is still negated by Cyber Phoenix as both leave, so Overdragon stays");
+}
+// Deck Devastation Virus: a "?" ATK monster counts as 0 ATK in the hand or face-down.
+inline void ddv_question_atk(ConfAssets& a, int rule, bool trace, int where) {
+  Play p(a, rule, trace, 0, where == 1 ? 1 : 0);
+  p.monster(dark_armed, 1);
+  p.backrow(ddv, 1);
+  if (where == 0) { p.hand(tragoedia, 0); p.hand(mystical_elf, 0); }
+  if (where == 1) { p.deck(tragoedia, 0); p.deck(tragoedia, 0); p.deck(bazoo, 1); p.deck(bazoo, 1); }
+  if (where == 2) { p.set_monster(tragoedia, 0); for (int i = 0; i < 3; ++i) p.hand(blue_eyes, 0); }
+  p.end();
+  p.activate(ddv).pick(dark_armed);
+  if (where == 1) p.end();
+  p.check(noop);
+  p.start();
+  setup(p.activated(ddv), "Deck Devastation Virus did not activate");
+  int in_grave = 0;
+  for (card* c : p.zone(0, LOCATION_GRAVE)) if (c->data.code == tragoedia) ++in_grave;
+  observed("Tragoedias destroyed " + std::to_string(in_grave) + ", Mystical Elf destroyed " + yn(p.zone_has(0, LOCATION_GRAVE, mystical_elf)));
+  if (where == 0) setup(p.zone_has(0, LOCATION_GRAVE, mystical_elf), "The Virus did not resolve");
+  expect_rule(in_grave == (where == 1 ? 2 : 1), "Virus ruling: a \"?\" ATK monster in the hand or face-down counts as 0 ATK and is destroyed");
+}
+inline void prison_chained(ConfAssets& a, int rule, bool trace, bool negate_attack) {
+  Play p(a, rule, trace);
+  const uint32_t response = negate_attack ? negate_attack_card : fiendish_chain;
+  p.monster(cyber_dragon, 1);
+  p.monster(jerry_beans, 0);
+  p.backrow(dimensional_prison, 0, 0);
+  p.backrow(response, 0, 1);
+  p.chain_when(dimensional_prison, [&p] { return p.seen(MSG_ATTACK); });
+  p.chain_when(response, [&p] { return p.activated(dimensional_prison); });
+  p.pick(cyber_dragon).pick(cyber_dragon);
+  p.end();
+  p.battle();
+  p.attack(cyber_dragon, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(p.activated(dimensional_prison) && p.activated(response), "Chain did not form");
+  observed("Cyber Dragon banished " + yn(p.zone_has(1, LOCATION_REMOVED, cyber_dragon)) + ", on field " + yn(p.zone_has(1, LOCATION_MZONE, cyber_dragon)) + ";" + p.chain_text());
+  if (negate_attack) expect_rule(p.zone_has(1, LOCATION_MZONE, cyber_dragon), "Dimensional Prison ruling: the attack negated, the monster is not banished");
+  else expect_rule(p.zone_has(1, LOCATION_REMOVED, cyber_dragon), "Dimensional Prison ruling: Fiendish Chain chained, the attacker is still banished");
+}
+// Shrink: half the printed ATK until the End Phase; a monster whose ATK is set by its own effect goes to 0.
+inline void shrink_case(ConfAssets& a, int rule, bool trace, int which) {
+  Play p(a, rule, trace);
+  int after = -1, later = -1;
+  uint32_t target = 0;
+  int owner = 0;
+  if (which == 0) {
+    target = chimeratech;
+    p.monster(cyber_dragon, 0, 0); p.monster(cyber_dragon, 0, 1); p.extra(chimeratech, 0); p.hand(shrink, 0);
+    p.spsummon(chimeratech);
+    p.activate(shrink).pick(chimeratech);
+  } else if (which == 1) {
+    target = luster_dragon; owner = 1;
+    p.monster(luster_dragon, 1); p.hand(shrink, 0); p.hand(shrink, 0);
+    p.activate(shrink).pick(luster_dragon);
+    p.activate(shrink).pick(luster_dragon);
+  } else if (which == 2) {
+    target = overdragon;
+    p.monster(cyber_dragon, 0, 0); p.monster(mechanicalchaser, 0, 1); p.extra(overdragon, 0);
+    p.hand(polymerization, 0); p.hand(shrink, 0);
+    p.activate(polymerization).pick(overdragon);
+    p.activate(shrink).pick(overdragon);
+  } else {
+    target = tragoedia;
+    p.monster(tragoedia, 0); p.hand(shrink, 0); p.hand(blue_eyes, 0); p.hand(blue_eyes, 0);
+    p.activate(shrink).pick(tragoedia);
+  }
+  p.check([&](const Event&) { after = atk_of(p, owner, target); });
+  if (which == 0) { p.end(); p.end(); p.check([&](const Event&) { later = atk_of(p, owner, target); }); }
+  p.start();
+  setup(p.activated(shrink) && after >= 0, "Shrink did not resolve on the target");
+  observed("ATK after Shrink " + std::to_string(after) + (which == 0 ? ", on the next own turn " + std::to_string(later) : ""));
+  if (which == 0) expect_rule(after == 0 && later == 0, "Shrink ruling: Chimeratech Fortress Dragon's ATK becomes 0 at once and stays 0");
+  if (which == 1) expect_rule(after == 950, "Shrink ruling: a second Shrink does not halve again");
+  if (which == 2) expect_rule(after == 0, "Owner's ruling: a monster whose ATK is set by its own effect goes to 0");
+  if (which == 3) expect_rule(after == 1200, "Shrink ruling: Tragoedia keeps its gain (0 halved, then 600 per card in hand)");
+}
+// Shrink on Gladiator Beast Laquari Summoned by a Gladiator Beast (original ATK 2100 by its own effect).
+// point 0: while Shrink applies; 1: after the End Phase; 2: after leaving and a new Summon by a Gladiator Beast.
+inline void shrink_laquari(ConfAssets& a, int rule, bool trace, int point) {
+  Play p(a, rule, trace);
+  p.monster(gb_laquari, 0);
+  p.hand(test_tiger, 0);
+  p.hand(test_tiger, 0);
+  p.hand(shrink, 0);
+  p.deck(gb_darius, 0);  // Test Tiger needs a Gladiator Beast in the Deck when it is activated
+  int before = -1, after = -1, next_turn = -1, resummoned = -1;
+  p.spsummon(test_tiger);
+  p.activate(test_tiger).pick(gb_laquari, 0, LOCATION_MZONE).pick(gb_laquari, 0, LOCATION_DECK);
+  p.check([&](const Event&) { before = atk_of(p, 0, gb_laquari); });
+  p.activate(shrink).pick(gb_laquari);
+  p.check([&](const Event&) { after = atk_of(p, 0, gb_laquari); });
+  p.end();
+  p.check([&](const Event&) { next_turn = atk_of(p, 0, gb_laquari); });
+  p.end();
+  p.spsummon(test_tiger);
+  p.activate(test_tiger).pick(gb_laquari, 0, LOCATION_MZONE).pick(gb_laquari, 0, LOCATION_DECK);
+  p.check([&](const Event&) { resummoned = atk_of(p, 0, gb_laquari); });
+  p.start();
+  setup(before == 2100, "Laquari was not Special Summoned by Test Tiger with 2100 ATK (" + std::to_string(before) + ")");
+  setup(p.activated(shrink) && resummoned >= 0, "Shrink did not resolve or Laquari was not Summoned again");
+  observed("Laquari ATK: Summoned by Test Tiger " + std::to_string(before) + ", after Shrink " + std::to_string(after) +
+           ", after the End Phase " + std::to_string(next_turn) + ", Summoned again by Test Tiger " + std::to_string(resummoned));
+  if (point == 0) expect_rule(after == 1050, "Shrink ruling: half the original ATK, 2100 by its own effect, is 1050");
+  if (point == 1) expect_rule(next_turn == 2100, "Shrink ends in the End Phase; Laquari's own effect gives 2100 again");
+  if (point == 2) expect_rule(resummoned == 2100, "Summoned again by a Gladiator Beast, Laquari has 2100 ATK");
+}
+inline void stratos_destroy(ConfAssets& a, int rule, bool trace, bool stardust_case) {
+  Play p(a, rule, trace);
+  p.monster(prisma, 0);
+  p.hand(stratos, 0);
+  p.backrow(waboku, 1);
+  if (stardust_case) p.monster(stardust, 1);
+  p.accept(stratos);
+  p.summon(stratos);
+  p.check(noop);
+  p.start();
+  setup(p.activated(stratos), "Stratos did not activate");
+  observed("Stardust offered " + yn(p.offered(stardust, 1)) + ", Waboku on field after declining to destroy " + yn(p.zone_has(1, LOCATION_SZONE, waboku)));
+  if (stardust_case) expect_rule(!p.offered(stardust, 1), "Stratos ruling: Stardust Dragon cannot negate the destroy effect");
+  else expect_rule(p.zone_has(1, LOCATION_SZONE, waboku), "Stratos ruling: zero cards may be destroyed");
+}
+inline void armory_field_atk(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(armory_arm, 0, 0);
+  p.monster(warwolf, 0, 1);
+  p.monster(tragoedia, 1);
+  for (int i = 0; i < 3; ++i) p.hand(blue_eyes, 1);
+  p.end(); p.end();
+  p.activate(armory_arm).pick(warwolf);
+  p.battle();
+  p.attack(warwolf, tragoedia);
+  p.check(noop);
+  p.start();
+  setup(p.zone_has(1, LOCATION_GRAVE, tragoedia), "Tragoedia was not destroyed by battle");
+  observed("P1 LP " + std::to_string(p.d.lp(1)) + " (3000 attacker against 1800 Tragoedia)");
+  expect_rule(p.d.lp(1) == 8000 - 1200 - 1800, "Armory Arm ruling: damage equals the destroyed monster's ATK on the field (Tragoedia 1800)");
+}
+inline void afd_case(ConfAssets& a, int rule, bool trace, bool resummon) {
+  Play p(a, rule, trace);
+  if (resummon) {
+    p.monster(ancient_fairy, 0, 0);
+    p.monster(junk_synchron, 0, 1);
+    p.monster(warwolf, 0, 2);
+    p.field(necrovalley, 0);
+    p.hand(gaia_power, 0);
+    p.backrow(compulsory, 0);
+    p.extra(stardust, 1);
+    p.activate(ancient_fairy);
+    p.activate(compulsory).pick(ancient_fairy);
+    p.spsummon(ancient_fairy).pick(junk_synchron).pick(warwolf);
+    p.activate(gaia_power);
+    bool offered = false;
+    p.check([&](const Event& e) { offered = Play::listed(e.idle[5], ancient_fairy); });
+    p.start();
+    setup(p.zone_has(0, LOCATION_GRAVE, necrovalley) && p.zone_has(0, LOCATION_MZONE, ancient_fairy) && p.zone_has(0, LOCATION_SZONE, gaia_power),
+          "AFD did not destroy, return, come back and see a new Field Spell");
+    observed("AFD's effect offered again after leaving and being Synchro Summoned again: " + yn(offered));
+    expect_rule(offered, "Owner's ruling: AFD's effects are once per turn per copy on the field, not hard once per turn");
+    return;
+  }
+  p.monster(ancient_fairy, 0);
+  p.field(gaia_power, 0);
+  p.deck(gaia_power, 0);
+  p.yesno_answers.push_back(1);
+  p.activate(ancient_fairy);
+  p.check(noop);
+  p.start();
+  setup(p.activated(ancient_fairy) && p.d.lp(0) == 9000, "AFD did not destroy the Field Spell");
+  observed("Gaia Power from the Deck in hand " + yn(p.zone_has(0, LOCATION_HAND, gaia_power)));
+  expect_rule(p.zone_has(0, LOCATION_HAND, gaia_power), "Edison text: any Field Spell can be added, even one with the destroyed card's name");
+}
+inline void flip_flop_own(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.set_monster(flip_flop, 0, 0);
+  p.monster(bazoo, 0, 1);
+  p.accept(flip_flop);
+  p.reposition(flip_flop);
+  p.pick(bazoo);
+  p.check(noop);
+  p.start();
+  observed("Flip Flop Frog activated " + yn(p.activated(flip_flop)) + ", Bazoo in hand " + yn(p.zone_has(0, LOCATION_HAND, bazoo)));
+  expect_rule(p.zone_has(0, LOCATION_HAND, bazoo), "Owner's ruling: Flip Flop Frog can return its controller's own monsters");
+}
+inline void charge_deck_size(ConfAssets& a, int rule, bool trace, int cards) {
+  Play p(a, rule, trace);
+  p.hand(charge_lb, 0);
+  p.deck(lyla, 0);
+  for (int i = 1; i < cards; ++i) p.deck(bazoo, 0);
+  bool offered = false;
+  p.check([&](const Event& e) { offered = Play::listed(e.idle[5], charge_lb); });
+  p.start();
+  observed("Charge offered with " + std::to_string(cards) + " cards in the Deck: " + yn(offered));
+  expect_rule(offered == (cards >= 4), "Charge ruling: it cannot be activated unless there are at least 4 cards in the Deck");
+}
+inline void hamster_case(ConfAssets& a, int rule, bool trace, bool beast, bool answer_yes = true) {
+  Play p(a, rule, trace);
+  p.set_monster(mega_hamster, 0);
+  if (beast) { p.deck(nimble_momonga, 0); p.accept(mega_hamster); p.yesno_answers.push_back(answer_yes ? 1 : 0); }
+  p.reposition(mega_hamster);
+  p.check(noop);
+  p.start();
+  observed("Hamster activated " + yn(p.activated(mega_hamster)) + ", Momonga Set " + yn(p.zone_has(0, LOCATION_MZONE, nimble_momonga)) +
+           ", Momonga in Deck " + yn(p.zone_has(0, LOCATION_DECK, nimble_momonga)));
+  expect_rule(p.activated(mega_hamster), "Hamster ruling: the Flip Effect is mandatory and activates with no Beast in the Deck");
+  if (beast && answer_yes) expect_rule(p.zone_has(0, LOCATION_MZONE, nimble_momonga), "Chosen at resolution, the Beast is Special Summoned");
+  if (beast && !answer_yes)
+    expect_rule(!p.zone_has(0, LOCATION_MZONE, nimble_momonga) && p.zone_has(0, LOCATION_DECK, nimble_momonga),
+                "Hamster ruling: answering no at resolution, the effect has activated and nothing is Summoned");
+}
+inline void soul_exchange_facedown(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(luster_dragon, 1);
+  p.hand(soul_exchange, 0);
+  p.hand(book_moon, 0);
+  p.hand(frostosaurus, 0);
+  p.activate(soul_exchange).pick(luster_dragon);
+  p.activate(book_moon).pick(luster_dragon);
+  bool offered = false;
+  p.check([&](const Event& e) { offered = Play::listed(e.idle[0], frostosaurus) || Play::listed(e.idle[3], frostosaurus); });
+  p.start();
+  setup(p.activated(book_moon) && p.d.position(1, LOCATION_MZONE, 0) == POS_FACEDOWN_DEFENSE, "Luster Dragon was not flipped face-down");
+  observed("Tribute Summon of Frostosaurus offered with the face-down target: " + yn(offered));
+  expect_rule(offered, "Soul Exchange ruling: the target can still be Tributed after it is flipped face-down");
+}
+inline void rejuvenation_case(ConfAssets& a, int rule, bool trace, bool soul) {
+  Play p(a, rule, trace);
+  for (int i = 0; i < 4; ++i) p.deck(bazoo, 0);
+  p.hand(super_rejuvenation, 0);
+  if (soul) {
+    p.monster(luster_dragon, 1);
+    p.hand(soul_exchange, 0);
+    p.hand(frostosaurus, 0);
+    p.activate(soul_exchange).pick(luster_dragon);
+    p.summon(frostosaurus).pick(luster_dragon);
+    p.activate(super_rejuvenation);
+  } else {
+    p.hand(card_destruction, 0);
+    p.hand(luster_dragon, 0);
+    p.hand(bazoo, 0);
+    p.activate(super_rejuvenation);
+    p.activate(card_destruction);
+  }
+  p.end();
+  p.stop_at_turn = 2;
+  p.start();
+  setup(p.activated(super_rejuvenation), "Super Rejuvenation did not activate");
+  if (soul) setup(p.zone_has(0, LOCATION_MZONE, frostosaurus) && p.zone_has(1, LOCATION_GRAVE, luster_dragon), "Luster Dragon was not Tributed");
+  observed("P0 cards drawn " + std::to_string(draws_of(p, 0)));
+  if (soul) expect_rule(draws_of(p, 0) == 1, "Super Rejuvenation ruling: the opponent's Dragon Tributed by Soul Exchange counts");
+  else expect_rule(draws_of(p, 0) == 3, "Super Rejuvenation ruling: a discarded Dragon counts, a non-Dragon does not (2 for Card Destruction + 1)");
+}
+inline void offering_chain(ConfAssets& a, int rule, bool trace, bool set) {
+  Play p(a, rule, trace);
+  if (set) { p.backrow(offering, 0); p.hand(bazoo, 0); p.hand(sangan, 0); p.accept(offering); }
+  else { p.faceup_st(offering, 0); p.hand(bazoo, 0); }
+  bool chained = false;
+  p.hook = [&p, &chained](const Event& e) {
+    if (e.kind == MSG_SELECT_CHAIN && e.player == 0 && p.chain_depth >= 1 && Play::listed(e.cards, offering)) chained = true;
+    return false;
+  };
+  p.activate(offering);
+  p.check(noop);
+  p.start();
+  setup(p.activated(offering), "Ultimate Offering did not activate");
+  observed("Offering's effect offered again in the same Chain: " + yn(chained) + "; LP " + std::to_string(p.d.lp(0)));
+  if (!set) expect_rule(chained, "Offering ruling: its effect can be chained to itself with only 1 monster in hand");
+  else expect_rule(!chained && p.d.lp(0) == 7500, "Offering ruling: flipped and used, it cannot be used again in that Chain");
+}
+
+// Follow-up tests to the December 2026 fixes.
+// Royal Oppression's Summon-window activation (e2) answers only a Special Summon outside the Damage Step.
+// kind 0: Gorz in the Damage Step; 1: a Normal Summon; 2: a Flip Summon. Solemn Judgment makes sure a
+// negation window opens for the Normal and Flip Summon.
+inline void oppression_refused(ConfAssets& a, int rule, bool trace, int kind) {
+  Play p(a, rule, trace);
+  if (kind == 0) {
+    p.hand(gorz, 0);
+    p.monster(blue_eyes, 1);
+    p.backrow(oppression, 1, 0);
+    p.chain(gorz).accept(gorz);
+    p.end();
+    p.battle();
+    p.attack(blue_eyes);
+    p.check(noop);
+    p.start();
+    setup(p.zone_has(0, LOCATION_MZONE, gorz), "Gorz was not Summoned");
+    bool ds = false;
+    for (const auto& o : p.offers)
+      if ((o.phase == PHASE_DAMAGE || o.phase == PHASE_DAMAGE_CAL) && o.code == oppression) ds = true;
+    observed("Set Oppression offered in the Damage Step " + yn(ds) + ", activated " + yn(p.activated(oppression)));
+    expect_rule(!ds && !p.activated(oppression), "Gorz ruling and Oppression's card text: a Set Oppression cannot be used in the Damage Step");
+    return;
+  }
+  const int opening = kind == 1 ? MSG_SUMMONING : MSG_FLIPSUMMONING;
+  const int done = kind == 1 ? MSG_SUMMONED : MSG_FLIPSUMMONED;
+  p.backrow(oppression, 0, 0);
+  p.backrow(solemn, 0, 1);
+  if (kind == 1) p.hand(bazoo, 1); else p.set_monster(bazoo, 1);
+  bool window = false, offered = false;
+  p.hook = [&](const Event& e) {
+    if (e.kind == MSG_SELECT_CHAIN && e.player == 0 && p.seen(opening) && !p.seen(done)) {
+      window = true;
+      if (Play::listed(e.cards, oppression)) offered = true;
+    }
+    return false;
+  };
+  p.end();
+  if (kind == 1) p.summon(bazoo); else p.reposition(bazoo);
+  p.check(noop);
+  p.start();
+  setup(window, "No negation window was offered to P0 (Solemn Judgment)");
+  observed("Oppression offered in the " + std::string(kind == 1 ? "Normal" : "Flip") + " Summon window " + yn(offered) +
+           ", Bazoo on field " + yn(p.zone_has(1, LOCATION_MZONE, bazoo)) + ", P0 LP " + std::to_string(p.d.lp(0)));
+  expect_rule(!offered && p.zone_has(1, LOCATION_MZONE, bazoo) && p.d.lp(0) == 8000,
+              "Oppression's card text: only a Special Summon can be negated");
+}
+// Dimensional Prison: the attacker changes control in the Chain (Enemy Controller), so it is no longer
+// the opponent's attacking monster and is not banished.
+inline void prison_control(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(cyber_dragon, 1);
+  p.monster(jerry_beans, 0, 0);
+  p.monster(bazoo, 0, 1);
+  p.backrow(dimensional_prison, 0, 0);
+  p.backrow(enemy_controller, 0, 1);
+  p.chain_when(dimensional_prison, [&p] { return p.seen(MSG_ATTACK); });
+  p.chain_when(enemy_controller, [&p] { return p.activated(dimensional_prison); });
+  p.option_answers.push_back(1);
+  p.pick(cyber_dragon).pick(bazoo).pick(cyber_dragon);
+  p.end();
+  p.battle();
+  p.attack(cyber_dragon, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(p.activated(dimensional_prison) && p.activated(enemy_controller) && p.zone_has(0, LOCATION_GRAVE, bazoo),
+        "Chain Prison, Enemy Controller (Tribute Bazoo) did not form;" + p.chain_text());
+  observed("Cyber Dragon banished " + yn(p.zone_has(1, LOCATION_REMOVED, cyber_dragon)) + ", on P0's field " +
+           yn(p.zone_has(0, LOCATION_MZONE, cyber_dragon)) + ";" + p.chain_text());
+  expect_rule(!p.zone_has(1, LOCATION_REMOVED, cyber_dragon) && p.zone_has(0, LOCATION_MZONE, cyber_dragon),
+              "Dimensional Prison ruling: no longer the opponent's attacking monster, it is not banished");
+}
+// Stratos with 2 other HEROes may destroy 1 of the 2 Spells and Traps.
+inline void stratos_partial(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(prisma, 0, 0);
+  p.monster(avian, 0, 1);
+  p.hand(stratos, 0);
+  p.backrow(waboku, 1, 0);
+  p.backrow(waboku, 1, 1);
+  p.accept(stratos);
+  p.yesno_answers.push_back(1);
+  p.summon(stratos);
+  p.pick(waboku);
+  p.check(noop);
+  p.start();
+  setup(p.activated(stratos), "Stratos did not activate");
+  int grave = 0, field = 0;
+  for (card* c : p.zone(1, LOCATION_GRAVE)) if (c->data.code == waboku) ++grave;
+  for (card* c : p.zone(1, LOCATION_SZONE)) if (c->data.code == waboku) ++field;
+  observed("Wabokus destroyed " + std::to_string(grave) + ", left on field " + std::to_string(field));
+  expect_rule(grave == 1 && field == 1, "Stratos text: up to the number of other HEROes, so 1 of 2 may be destroyed");
+}
+// Ancient Fairy Dragon flipped face-down and face-up again is a new card: its once-per-turn effect can be
+// used again that turn.
+inline void afd_flip(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(ancient_fairy, 0);
+  p.field(gaia_power, 0);
+  p.deck(necrovalley, 0);
+  p.hand(book_moon, 0);
+  p.yesno_answers.push_back(1);
+  p.activate(ancient_fairy);
+  p.activate(book_moon).pick(ancient_fairy);
+  p.reposition(ancient_fairy);
+  p.activate(necrovalley);
+  bool offered = false;
+  p.check([&](const Event& e) { offered = Play::listed(e.idle[5], ancient_fairy); });
+  p.start();
+  setup(p.activated(ancient_fairy) && p.activated(book_moon) && p.zone_has(0, LOCATION_SZONE, necrovalley) &&
+        p.d.position(0, LOCATION_MZONE, 0) == POS_FACEUP_ATTACK,
+        "AFD did not destroy and search, or was not flipped face-down and Flip Summoned, or Necrovalley not activated");
+  observed("AFD's effect offered again after it was flipped face-down and face-up: " + yn(offered));
+  expect_rule(offered, "Once per turn (Edison text) counts per copy on the field; flipped face-down, it is a new card");
+}
+// Icarus Attack cannot Tribute the opponent's face-down Winged Beast that is Soul Exchange's target
+// (Soul Exchange lets it be Tributed for a Tribute Summon only); an own face-down Winged Beast can be.
+inline void icarus_soul(ConfAssets& a, int rule, bool trace, bool own) {
+  Play p(a, rule, trace);
+  p.backrow(icarus_attack, 0);
+  p.backrow(waboku, 1);
+  if (own) {
+    p.set_monster(sirocco, 0);
+    p.monster(bazoo, 1);
+  } else {
+    p.monster(sirocco, 1);
+    p.hand(soul_exchange, 0);
+    p.hand(book_moon, 0);
+    p.activate(soul_exchange).pick(sirocco);
+    p.activate(book_moon).pick(sirocco);
+  }
+  bool offered = false;
+  p.check([&](const Event& e) { offered = Play::listed(e.idle[5], icarus_attack); });
+  p.start();
+  if (!own) setup(p.activated(book_moon) && p.d.position(1, LOCATION_MZONE, 0) == POS_FACEDOWN_DEFENSE, "Sirocco was not flipped face-down");
+  observed("Icarus Attack offered: " + yn(offered));
+  if (own) expect_rule(offered, "Icarus Attack ruling: an own face-down Winged Beast can be Tributed");
+  else expect_rule(!offered, "Soul Exchange's target can be Tributed for a Tribute Summon only, not for Icarus Attack");
+}
+
 inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
   r.both("301", "LADD SEQUENTIAL ALL CARDS", "All your cards are destroyed, then the target is revived.", [&a, t](int o, bool) { ladd_sequential(a, o, t); });
   r.both("302", "JUDGMENT DRAGON PHASE RETRY", "Reactivates after LADD negation until it mills.", [&a, t](int o, bool h) { phase_retry(a, o, h, t, judgment_dragon, false, 4); });
@@ -1049,5 +1605,51 @@ inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
   r.both("460E", "BLACK GARDEN REMOVES GY PRIORITY", "Garden is CL1; Plaguespreader is not offered.", [&a, t](int o, bool) { garden_strips_gy_priority(a, o, t); });
   r.both("460F", "SPELL IGNITION-LIKE HAS NO PRIORITY", "Not offered.", [&a, t](int o, bool) { spell_ignition_not_priority(a, o, t); });
   r.both("459", "BOOK OF MOON RESETS ONCE PER TURN", "Dark End's effect is offered again.", [&a, t](int o, bool) { book_resets_once_per_turn(a, o, t); });
+
+  r.both("500A", "SET OPPRESSION VERSUS CYBER DRAGON", "Flipped and used; the Summon is negated.", [&a, t](int o, bool) { oppression_set_summon(a, o, t, false); });
+  r.both("500B", "SET OPPRESSION VERSUS A SYNCHRO SUMMON", "Flipped and used; the Summon is negated.", [&a, t](int o, bool) { oppression_set_summon(a, o, t, true); });
+  r.both("500C", "SET OPPRESSION VERSUS CALL OF THE HAUNTED", "Flipped and used at once.", [&a, t](int o, bool) { oppression_set_effect(a, o, t); });
+  r.both("500D", "OPPRESSION FLIPPED WITHOUT ITS EFFECT", "Not usable later in that Chain.", [&a, t](int o, bool) { oppression_flipped_unused(a, o, t); });
+  r.both("501A", "OPPRESSION VERSUS FUTURE FUSION ACTIVATION", "Oppression chains and negates.", [&a, t](int o, bool) { ff_oppression(a, o, t, false); });
+  r.both("501B", "OPPRESSION VERSUS FUTURE FUSION SUMMON", "Oppression is not offered.", [&a, t](int o, bool) { ff_oppression(a, o, t, true); });
+  r.both("501C", "DRAGO STOPS FUTURE FUSION FOR LIGHT", "Future Fusion is not offered.", [&a, t](int o, bool) { ff_drago(a, o, t, false); });
+  r.both("501D", "DRAGO LIMITS FUTURE FUSION REVEALS", "Only the WIND Fusion is revealed.", [&a, t](int o, bool) { ff_drago(a, o, t, true); });
+  r.both("501E", "OVERDRAGON BY FUTURE FUSION WITH PHOENIX", "Overdragon stays.", [&a, t](int o, bool) { ff_overdragon_phoenix(a, o, t); });
+  r.both("502A", "VIRUS AND TRAGOEDIA IN HAND", "Tragoedia is destroyed.", [&a, t](int o, bool) { ddv_question_atk(a, o, t, 0); });
+  r.both("502B", "VIRUS AND TRAGOEDIA DRAWN", "Both Tragoedias are destroyed.", [&a, t](int o, bool) { ddv_question_atk(a, o, t, 1); });
+  r.both("502C", "VIRUS AND FACE-DOWN TRAGOEDIA", "Tragoedia is destroyed.", [&a, t](int o, bool) { ddv_question_atk(a, o, t, 2); });
+  r.both("503A", "DIMENSIONAL PRISON WITH FIENDISH CHAIN", "The attacker is banished.", [&a, t](int o, bool) { prison_chained(a, o, t, false); });
+  r.both("503B", "DIMENSIONAL PRISON WITH NEGATE ATTACK", "The attacker stays.", [&a, t](int o, bool) { prison_chained(a, o, t, true); });
+  r.both("504A", "SHRINK ON CHIMERATECH", "0 at once and after.", [&a, t](int o, bool) { shrink_case(a, o, t, 0); });
+  r.both("504B", "TWO SHRINKS", "950, not 475.", [&a, t](int o, bool) { shrink_case(a, o, t, 1); });
+  r.both("504C", "SHRINK ON OVERDRAGON", "0.", [&a, t](int o, bool) { shrink_case(a, o, t, 2); });
+  r.both("504D", "SHRINK ON TRAGOEDIA", "Keeps its gain.", [&a, t](int o, bool) { shrink_case(a, o, t, 3); });
+  r.both("500E", "SET OPPRESSION IN THE DAMAGE STEP", "Not offered against Gorz.", [&a, t](int o, bool) { oppression_refused(a, o, t, 0); });
+  r.both("500F", "SET OPPRESSION AGAINST A NORMAL SUMMON", "Not offered in the window.", [&a, t](int o, bool) { oppression_refused(a, o, t, 1); });
+  r.both("500G", "SET OPPRESSION AGAINST A FLIP SUMMON", "Not offered in the window.", [&a, t](int o, bool) { oppression_refused(a, o, t, 2); });
+  r.both("503C", "DIMENSIONAL PRISON AND ENEMY CONTROLLER", "The attacker changed control; not banished.", [&a, t](int o, bool) { prison_control(a, o, t); });
+  r.both("505C", "STRATOS DESTROYS 1 OF 2", "One Waboku stays.", [&a, t](int o, bool) { stratos_partial(a, o, t); });
+  r.both("507C", "AFD FLIPPED DOWN AND UP", "Its effect is offered again.", [&a, t](int o, bool) { afd_flip(a, o, t); });
+  r.both("510C", "HAMSTER ANSWERED NO", "Activated; nothing Summoned.", [&a, t](int o, bool) { hamster_case(a, o, t, true, false); });
+  r.both("511B", "ICARUS AND SOUL EXCHANGE TARGET FACE-DOWN", "Icarus is not offered.", [&a, t](int o, bool) { icarus_soul(a, o, t, false); });
+  r.both("511C", "ICARUS WITH OWN FACE-DOWN WINGED BEAST", "Icarus is offered.", [&a, t](int o, bool) { icarus_soul(a, o, t, true); });
+  r.both("514A", "SHRINK ON LAQUARI", "1050 while Shrink applies.", [&a, t](int o, bool) { shrink_laquari(a, o, t, 0); });
+  r.both("514B", "LAQUARI AFTER SHRINK ENDS", "2100 after the End Phase.", [&a, t](int o, bool) { shrink_laquari(a, o, t, 1); });
+  r.both("514C", "LAQUARI SUMMONED AGAIN AFTER SHRINK", "2100 on a new Gladiator Beast Summon.", [&a, t](int o, bool) { shrink_laquari(a, o, t, 2); });
+  r.both("505A", "STARDUST VERSUS STRATOS DESTROY", "Stardust is not offered.", [&a, t](int o, bool) { stratos_destroy(a, o, t, true); });
+  r.both("505B", "STRATOS DESTROYS ZERO", "Waboku stays.", [&a, t](int o, bool) { stratos_destroy(a, o, t, false); });
+  r.both("506", "ARMORY ARM FIELD ATK", "1800 burn for Tragoedia.", [&a, t](int o, bool) { armory_field_atk(a, o, t); });
+  r.both("507A", "AFD AFTER A NEW SUMMON", "Its effect is offered again.", [&a, t](int o, bool) { afd_case(a, o, t, true); });
+  r.both("507B", "AFD SEARCHES THE SAME FIELD SPELL", "Gaia Power is added.", [&a, t](int o, bool) { afd_case(a, o, t, false); });
+  r.both("508", "FLIP FLOP FROG RETURNS OWN MONSTER", "Bazoo returns.", [&a, t](int o, bool) { flip_flop_own(a, o, t); });
+  r.both("509A", "CHARGE WITH 3 CARDS IN DECK", "Not offered.", [&a, t](int o, bool) { charge_deck_size(a, o, t, 3); });
+  r.both("509B", "CHARGE WITH 4 CARDS IN DECK", "Offered.", [&a, t](int o, bool) { charge_deck_size(a, o, t, 4); });
+  r.both("510A", "HAMSTER WITH NO BEAST", "The Flip Effect activates.", [&a, t](int o, bool) { hamster_case(a, o, t, false); });
+  r.both("510B", "HAMSTER CHOOSES AT RESOLUTION", "Momonga is Set.", [&a, t](int o, bool) { hamster_case(a, o, t, true); });
+  r.both("511", "SOUL EXCHANGE TARGET FLIPPED FACE-DOWN", "It can be Tributed.", [&a, t](int o, bool) { soul_exchange_facedown(a, o, t); });
+  r.both("512A", "REJUVENATION AND SOUL EXCHANGE", "1 card drawn.", [&a, t](int o, bool) { rejuvenation_case(a, o, t, true); });
+  r.both("512B", "REJUVENATION AND CARD DESTRUCTION", "1 extra card drawn.", [&a, t](int o, bool) { rejuvenation_case(a, o, t, false); });
+  r.both("513A", "OFFERING CHAINED TO ITSELF", "Offered with 1 monster in hand.", [&a, t](int o, bool) { offering_chain(a, o, t, false); });
+  r.both("513B", "OFFERING FLIPPED AND USED", "Not offered again in that Chain.", [&a, t](int o, bool) { offering_chain(a, o, t, true); });
 }
 }  // namespace conformance
