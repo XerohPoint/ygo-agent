@@ -16,6 +16,29 @@ function Auxiliary.EnableUnionAttribute(c,filter)
   return count==0 and old_count==0 and filter(target)
  end)
 end
+-- Edison Union monsters: if one effect destroys both the Union and the monster it equips, the Union does not
+-- replace that destruction; both are destroyed. The core marks every card of one destruction before it asks
+-- for substitutes. Source: https://edisonformat.net/card?name=Machina%20Gearframe
+local edison_union_replace=Auxiliary.UnionReplaceFilter
+function Auxiliary.UnionReplaceFilter(e,re,r,rp)
+ return edison_union_replace(e,re,r,rp) and not e:GetHandler():IsStatus(STATUS_DESTROY_CONFIRMED)
+end
+-- Edison Gladiator Beasts: "Special Summoned by the effect of a Gladiator Beast" is kept through a negation
+-- and lost when the card is flipped face-down. The card registers its own status flag, which unlike the
+-- summoner's copy does not reset on RESET_DISABLE.
+function Auxiliary.EdisonGladiatorStatus(c)
+ local e=Effect.CreateEffect(c)
+ e:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
+ e:SetCode(EVENT_SPSUMMON_SUCCESS)
+ e:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
+ e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp)
+  local h=e:GetHandler()
+  if Auxiliary.gbspcon(e,tp,eg,ep,ev,re,r,rp) then
+   h:RegisterFlagEffect(h:GetOriginalCode(),RESET_EVENT+RESETS_STANDARD,0,0)
+  end
+ end)
+ c:RegisterEffect(e)
+end
 )lua";
 }
 
@@ -1788,6 +1811,563 @@ function c43237273.rstop(e,tp,eg,ep,ev,re,r,rp)
 	e1:Reset()
 	Duel.HintSelection(Group.FromCards(c))
 	Duel.Hint(HINT_OPSELECTED,1-tp,e:GetDescription())
+end
+)lua";
+  // Gladiator Beast Samnite, Laquari and Secutor: Edison rulings keep the "Special Summoned by the effect of a
+  // Gladiator Beast" status through a negation (Forbidden Chalice, Skill Drain later removed) and end it when the card
+  // is flipped face-down. The stock status flag is registered by the summoner with RESET_DISABLE; the helper in
+  // historical_script_suffix registers the same flag on the card itself without it.
+  // Source: https://edisonformat.net/card?name=Gladiator%20Beast%20Samnite (and Secutor)
+  if(name == "c2619149.lua") return R"lua(
+--剣闘獣サムニテ
+function c2619149.initial_effect(c)
+	--search
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(2619149,0))
+	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
+	e1:SetCode(EVENT_BATTLE_DESTROYING)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e1:SetCondition(c2619149.scon)
+	e1:SetTarget(c2619149.stg)
+	e1:SetOperation(c2619149.sop)
+	c:RegisterEffect(e1)
+	--special summon
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(2619149,1))
+	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+	e2:SetCode(EVENT_PHASE+PHASE_BATTLE)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCondition(c2619149.spcon)
+	e2:SetCost(c2619149.spcost)
+	e2:SetTarget(c2619149.sptg)
+	e2:SetOperation(c2619149.spop)
+	c:RegisterEffect(e2)
+	--Edison: Summoned by a Gladiator Beast, kept through a negation
+	aux.EdisonGladiatorStatus(c)
+end
+function c2619149.scon(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	return c:GetFlagEffect(2619149)>0 and aux.bdogcon(e,tp,eg,ep,ev,re,r,rp)
+end
+function c2619149.sfilter(c)
+	return c:IsSetCard(0x19) and c:IsAbleToHand()
+end
+function c2619149.stg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(c2619149.sfilter,tp,LOCATION_DECK,0,1,nil) end
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,1,0,0)
+end
+function c2619149.sop(e,tp,eg,ep,ev,re,r,rp)
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	local g=Duel.SelectMatchingCard(tp,c2619149.sfilter,tp,LOCATION_DECK,0,1,1,nil)
+	if g:GetCount()>0 then
+		Duel.SendtoHand(g,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,g)
+	end
+end
+function c2619149.spcon(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():GetBattledGroupCount()>0
+end
+function c2619149.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then return c:IsAbleToDeckAsCost() end
+	Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_COST)
+end
+function c2619149.filter(c,e,tp)
+	return not c:IsCode(2619149) and c:IsSetCard(0x19) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+end
+function c2619149.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>-1
+		and Duel.IsExistingMatchingCard(c2619149.filter,tp,LOCATION_DECK,0,1,nil,e,tp) end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
+end
+function c2619149.spop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,c2619149.filter,tp,LOCATION_DECK,0,1,1,nil,e,tp)
+	local tc=g:GetFirst()
+	if tc then
+		Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP)
+		tc:RegisterFlagEffect(tc:GetOriginalCode(),RESET_EVENT+RESETS_STANDARD+RESET_DISABLE,0,0)
+	end
+end
+)lua";
+  // Gladiator Beast Laquari: the same status as Samnite (above), read by its 2100 original ATK.
+  if(name == "c78868776.lua") return R"lua(
+--剣闘獣ラクエル
+function c78868776.initial_effect(c)
+	--atk
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetCode(EFFECT_SET_BASE_ATTACK)
+	e1:SetCondition(c78868776.atkcon)
+	e1:SetValue(2100)
+	c:RegisterEffect(e1)
+	--special summon
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(78868776,0))
+	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+	e2:SetCode(EVENT_PHASE+PHASE_BATTLE)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCondition(c78868776.spcon)
+	e2:SetCost(c78868776.spcost)
+	e2:SetTarget(c78868776.sptg)
+	e2:SetOperation(c78868776.spop)
+	c:RegisterEffect(e2)
+	--Edison: Summoned by a Gladiator Beast, kept through a negation
+	aux.EdisonGladiatorStatus(c)
+end
+function c78868776.atkcon(e)
+	return e:GetHandler():GetFlagEffect(78868776)>0
+end
+function c78868776.spcon(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():GetBattledGroupCount()>0
+end
+function c78868776.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then return c:IsAbleToDeckAsCost() end
+	Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_COST)
+end
+function c78868776.filter(c,e,tp)
+	return not c:IsCode(78868776) and c:IsSetCard(0x19) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+end
+function c78868776.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>-1
+		and Duel.IsExistingMatchingCard(c78868776.filter,tp,LOCATION_DECK,0,1,nil,e,tp) end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
+end
+function c78868776.spop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,c78868776.filter,tp,LOCATION_DECK,0,1,1,nil,e,tp)
+	local tc=g:GetFirst()
+	if tc then
+		Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP)
+		tc:RegisterFlagEffect(tc:GetOriginalCode(),RESET_EVENT+RESETS_STANDARD+RESET_DISABLE,0,0)
+	end
+end
+)lua";
+  // Gladiator Beast Secutor: Edison rulings say a negated activation resets "if it battled", so it does not
+  // activate again (the early-trigger patch otherwise recharges this count-limited mandatory phase trigger, as
+  // Lightsworn need); without two free zones it still resolves, Summoning one with one zone and destroying
+  // the rest; and the status above. Source: https://edisonformat.net/card?name=Gladiator%20Beast%20Secutor
+  if(name == "c77642288.lua") return R"lua(
+--剣闘獣セクトル
+function c77642288.initial_effect(c)
+	--special summon
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(77642288,0))
+	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
+	e1:SetCode(EVENT_PHASE+PHASE_BATTLE)
+	e1:SetRange(LOCATION_MZONE)
+	e1:SetCountLimit(1)
+	e1:SetCondition(c77642288.spcon)
+	e1:SetTarget(c77642288.sptg)
+	e1:SetOperation(c77642288.spop)
+	c:RegisterEffect(e1)
+	--Edison: Summoned by a Gladiator Beast, kept through a negation, lost when flipped face-down
+	aux.EdisonGladiatorStatus(c)
+end
+function c77642288.spcon(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	return c:GetFlagEffect(77642288)>0 and c:GetFlagEffect(77642289)==0
+		and c:GetBattledGroupCount()>0
+end
+function c77642288.filter(c,e,tp)
+	return not c:IsCode(77642288) and c:IsSetCard(0x19) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+end
+function c77642288.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	--Edison: once activated, a negated activation does not activate again
+	e:GetHandler():RegisterFlagEffect(77642289,RESET_EVENT+RESETS_STANDARD+RESET_PHASE+PHASE_END,0,1)
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,2,tp,LOCATION_DECK)
+end
+function c77642288.spop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.IsPlayerAffectedByEffect(tp,59822133) then return end
+	if not Duel.IsExistingMatchingCard(c77642288.filter,tp,LOCATION_DECK,0,2,nil,e,tp) then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,c77642288.filter,tp,LOCATION_DECK,0,2,2,nil,e,tp)
+	--Edison: without two free zones it still resolves; what cannot be Summoned is destroyed
+	local ft=Duel.GetLocationCount(tp,LOCATION_MZONE)
+	if ft<2 then
+		local dg=g
+		if ft==1 then
+			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+			local sc=g:Select(tp,1,1,nil):GetFirst()
+			Duel.SpecialSummon(sc,0,tp,tp,false,false,POS_FACEUP)
+			sc:RegisterFlagEffect(sc:GetOriginalCode(),RESET_EVENT+RESETS_STANDARD+RESET_DISABLE,0,0)
+			dg=g:Filter(aux.TRUE,sc)
+		end
+		Duel.Destroy(dg,REASON_RULE)
+		return
+	end
+	local tc=g:GetFirst()
+	while tc do
+		Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP)
+		tc:RegisterFlagEffect(tc:GetOriginalCode(),RESET_EVENT+RESETS_STANDARD+RESET_DISABLE,0,0)
+		tc=g:GetNext()
+	end
+	Duel.SpecialSummonComplete()
+end
+)lua";
+  // Gladiator Beast Darius: Edison text negates the target only while Darius is face-up on the field and
+  // targeting it. If Darius is not face-up on the field when its effect resolves, it does not target the
+  // Summoned monster (not negated, not shuffled), except that a Darius banished by Bottomless Trap Hole leaves
+  // it negated, as the ruling states. Only Bottomless Trap Hole is named: a Darius destroyed and banished by
+  // anything else (Macro Cosmos with Torrential Tribute, for example) does not. No other card in the known pool
+  // destroys and banishes a monster. Flipping either card face-down ends the targeting.
+  // Source: https://edisonformat.net/card?name=Gladiator%20Beast%20Darius
+  if(name == "c25924653.lua") return R"lua(
+--剣闘獣ダリウス
+function c25924653.initial_effect(c)
+	--grave special summon
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(25924653,0))
+	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e1:SetProperty(EFFECT_FLAG_CARD_TARGET)
+	e1:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e1:SetCondition(aux.gbspcon)
+	e1:SetTarget(c25924653.spgtg)
+	e1:SetOperation(c25924653.spgop)
+	c:RegisterEffect(e1)
+	--special summon
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(25924653,1))
+	e2:SetCategory(CATEGORY_SPECIAL_SUMMON)
+	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+	e2:SetCode(EVENT_PHASE+PHASE_BATTLE)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCondition(c25924653.spcon)
+	e2:SetCost(c25924653.spcost)
+	e2:SetTarget(c25924653.sptg)
+	e2:SetOperation(c25924653.spop)
+	c:RegisterEffect(e2)
+	--leave field
+	local e3=Effect.CreateEffect(c)
+	e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
+	e3:SetCode(EVENT_LEAVE_FIELD)
+	e3:SetOperation(c25924653.leave)
+	c:RegisterEffect(e3)
+	e1:SetLabelObject(e3)
+end
+function c25924653.spgfilter(c,e,tp)
+	return c:IsSetCard(0x19) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+end
+function c25924653.spgtg(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and c25924653.spgfilter(chkc,e,tp) end
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>0
+		and Duel.IsExistingTarget(c25924653.spgfilter,tp,LOCATION_GRAVE,0,1,nil,e,tp) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectTarget(tp,c25924653.spgfilter,tp,LOCATION_GRAVE,0,1,1,nil,e,tp)
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,g,1,0,0)
+end
+function c25924653.spgop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	local tc=Duel.GetFirstTarget()
+	if tc and tc:IsRelateToEffect(e) and Duel.SpecialSummonStep(tc,0,tp,tp,false,false,POS_FACEUP) then
+		--Edison: Darius targets the monster only if it is face-up on the field now, and negates it only
+		--while it stays face-up and targeting it; banished by Bottomless Trap Hole, it stays negated
+		local targeting=c:IsRelateToEffect(e) and c:IsFaceup() and c:IsLocation(LOCATION_MZONE)
+		local re=c:GetReasonEffect()
+		local bottomless=c:IsLocation(LOCATION_REMOVED) and re and re:GetHandler():IsCode(29401950)
+		if targeting or bottomless then
+			local e1=Effect.CreateEffect(c)
+			e1:SetType(EFFECT_TYPE_SINGLE)
+			e1:SetCode(EFFECT_DISABLE)
+			if targeting then e1:SetCondition(c25924653.discon) end
+			e1:SetReset(RESET_EVENT+RESETS_STANDARD)
+			tc:RegisterEffect(e1,true)
+			local e2=Effect.CreateEffect(c)
+			e2:SetType(EFFECT_TYPE_SINGLE)
+			e2:SetCode(EFFECT_DISABLE_EFFECT)
+			e2:SetValue(RESET_TURN_SET)
+			if targeting then e2:SetCondition(c25924653.discon) end
+			e2:SetReset(RESET_EVENT+RESETS_STANDARD)
+			tc:RegisterEffect(e2,true)
+		end
+		if targeting then
+			c:SetCardTarget(tc)
+			e:GetLabelObject():SetLabelObject(tc)
+			c:CreateRelation(tc,RESET_EVENT+0x5020000)
+			tc:CreateRelation(c,RESET_EVENT+0x5fe0000)
+		end
+	end
+	Duel.SpecialSummonComplete()
+end
+function c25924653.discon(e)
+	local c=e:GetOwner()
+	local tc=e:GetHandler()
+	return c:IsFaceup() and c:IsLocation(LOCATION_MZONE) and c:IsRelateToCard(tc) and tc:IsRelateToCard(c)
+end
+function c25924653.leave(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	local tc=e:GetLabelObject()
+	if tc and c:IsRelateToCard(tc) and tc:IsRelateToCard(c) then
+		Duel.SendtoDeck(tc,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
+	end
+end
+function c25924653.spcon(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():GetBattledGroupCount()>0
+end
+function c25924653.spcost(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then return c:IsAbleToDeckAsCost() end
+	Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_COST)
+end
+function c25924653.filter(c,e,tp)
+	return not c:IsCode(25924653) and c:IsSetCard(0x19) and c:IsCanBeSpecialSummoned(e,0,tp,false,false)
+end
+function c25924653.sptg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_MZONE)>-1
+		and Duel.IsExistingMatchingCard(c25924653.filter,tp,LOCATION_DECK,0,1,nil,e,tp) end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_DECK)
+end
+function c25924653.spop(e,tp,eg,ep,ev,re,r,rp)
+	if Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local g=Duel.SelectMatchingCard(tp,c25924653.filter,tp,LOCATION_DECK,0,1,1,nil,e,tp)
+	local tc=g:GetFirst()
+	if tc then
+		Duel.SpecialSummon(tc,0,tp,tp,false,false,POS_FACEUP)
+		tc:RegisterFlagEffect(tc:GetOriginalCode(),RESET_EVENT+RESETS_STANDARD+RESET_DISABLE,0,0)
+	end
+end
+)lua";
+  // Gladiator Beast Heraklinos: in Edison its negation resolves even if it is no longer face-up on the field.
+  // Source: https://edisonformat.net/card?name=Gladiator%20Beast%20Heraklinos
+  if(name == "c27346636.lua") return R"lua(
+--剣闘獣ヘラクレイノス
+function c27346636.initial_effect(c)
+	--fusion material
+	c:EnableReviveLimit()
+	aux.AddFusionProcCodeFun(c,78868776,aux.FilterBoolFunction(Card.IsFusionSetCard,0x19),2,true,true)
+	aux.AddContactFusionProcedure(c,c27346636.cfilter,LOCATION_ONFIELD,0,aux.tdcfop(c))
+	--spsummon condition
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE+EFFECT_FLAG_UNCOPYABLE)
+	e1:SetCode(EFFECT_SPSUMMON_CONDITION)
+	e1:SetValue(c27346636.splimit)
+	c:RegisterEffect(e1)
+	--negate
+	local e3=Effect.CreateEffect(c)
+	e3:SetDescription(aux.Stringid(27346636,0))
+	e3:SetCategory(CATEGORY_NEGATE+CATEGORY_DESTROY)
+	e3:SetType(EFFECT_TYPE_QUICK_O)
+	e3:SetRange(LOCATION_MZONE)
+	e3:SetProperty(EFFECT_FLAG_DAMAGE_STEP+EFFECT_FLAG_DAMAGE_CAL)
+	e3:SetCode(EVENT_CHAINING)
+	e3:SetCondition(c27346636.discon)
+	e3:SetCost(c27346636.discost)
+	e3:SetTarget(c27346636.distg)
+	e3:SetOperation(c27346636.disop)
+	c:RegisterEffect(e3)
+end
+function c27346636.splimit(e,se,sp,st)
+	return e:GetHandler():GetLocation()~=LOCATION_EXTRA
+end
+function c27346636.cfilter(c)
+	return (c:IsFusionCode(78868776) or c:IsFusionSetCard(0x19) and c:IsType(TYPE_MONSTER))
+		 and c:IsAbleToDeckOrExtraAsCost()
+end
+function c27346636.discon(e,tp,eg,ep,ev,re,r,rp)
+	return not e:GetHandler():IsStatus(STATUS_BATTLE_DESTROYED)
+		and re:IsHasType(EFFECT_TYPE_ACTIVATE) and Duel.IsChainNegatable(ev)
+end
+function c27346636.discost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(Card.IsDiscardable,tp,LOCATION_HAND,0,1,e:GetHandler()) end
+	Duel.DiscardHand(tp,Card.IsDiscardable,1,1,REASON_COST+REASON_DISCARD)
+end
+function c27346636.distg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetOperationInfo(0,CATEGORY_NEGATE,eg,1,0,0)
+	if re:GetHandler():IsDestructable() and re:GetHandler():IsRelateToEffect(re) then
+		Duel.SetOperationInfo(0,CATEGORY_DESTROY,eg,1,0,0)
+	end
+end
+function c27346636.disop(e,tp,eg,ep,ev,re,r,rp)
+	--Edison: resolves even if this card is no longer face-up on the field
+	if Duel.NegateActivation(ev) and re:GetHandler():IsRelateToEffect(re) then
+		Duel.Destroy(eg,REASON_EFFECT)
+	end
+end
+)lua";
+  // Archlord Kristya: in Edison it is not returned to the Deck while Skill Drain applies, so the redirect is
+  // an ordinary effect that a negation stops. Source: https://edisonformat.net/card?name=Archlord%20Kristya
+  if(name == "c59509952.lua") return R"lua(
+--大天使クリスティア
+function c59509952.initial_effect(c)
+	--special summon
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(59509952,0))
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_SPSUMMON_PROC)
+	e1:SetProperty(EFFECT_FLAG_UNCOPYABLE)
+	e1:SetRange(LOCATION_HAND)
+	e1:SetCondition(c59509952.spcon)
+	e1:SetValue(SUMMON_VALUE_SELF)
+	c:RegisterEffect(e1)
+	--disable spsummon
+	local e2=Effect.CreateEffect(c)
+	e2:SetType(EFFECT_TYPE_FIELD)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCode(EFFECT_CANNOT_SPECIAL_SUMMON)
+	e2:SetProperty(EFFECT_FLAG_PLAYER_TARGET)
+	e2:SetTargetRange(1,1)
+	c:RegisterEffect(e2)
+	--redirect
+	local e3=Effect.CreateEffect(c)
+	e3:SetType(EFFECT_TYPE_SINGLE)
+	e3:SetCode(EFFECT_LEAVE_FIELD_REDIRECT)
+	--Edison: Skill Drain negates the return to the Deck
+	e3:SetCondition(c59509952.recon)
+	e3:SetValue(LOCATION_DECK)
+	c:RegisterEffect(e3)
+	--to hand
+	local e4=Effect.CreateEffect(c)
+	e4:SetDescription(aux.Stringid(59509952,1))
+	e4:SetCategory(CATEGORY_TOHAND)
+	e4:SetProperty(EFFECT_FLAG_CARD_TARGET)
+	e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
+	e4:SetRange(LOCATION_MZONE)
+	e4:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e4:SetCondition(c59509952.condition)
+	e4:SetTarget(c59509952.target)
+	e4:SetOperation(c59509952.operation)
+	c:RegisterEffect(e4)
+end
+function c59509952.spcon(e,c)
+	if c==nil then return true end
+	return Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0 and
+		Duel.GetMatchingGroupCount(Card.IsRace,c:GetControler(),LOCATION_GRAVE,0,nil,RACE_FAIRY)==4
+end
+function c59509952.recon(e)
+	local c=e:GetHandler()
+	return c:IsFaceup() and c:GetDestination()==LOCATION_GRAVE
+end
+function c59509952.condition(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():GetSummonType()==SUMMON_TYPE_SPECIAL+SUMMON_VALUE_SELF
+end
+function c59509952.filter(c)
+	return c:IsRace(RACE_FAIRY) and c:IsAbleToHand()
+end
+function c59509952.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
+	if chkc then return chkc:IsLocation(LOCATION_GRAVE) and chkc:IsControler(tp) and c59509952.filter(chkc) end
+	if chk==0 then return true end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+	local g=Duel.SelectTarget(tp,c59509952.filter,tp,LOCATION_GRAVE,0,1,1,nil)
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,g:GetCount(),0,0)
+end
+function c59509952.operation(e,tp,eg,ep,ev,re,r,rp)
+	local tc=Duel.GetFirstTarget()
+	if tc and tc:IsRelateToEffect(e) and tc:IsRace(RACE_FAIRY) then
+		Duel.SendtoHand(tc,nil,REASON_EFFECT)
+		Duel.ShuffleHand(tp)
+	end
+end
+)lua";
+  // Evil HERO Infernal Prodigy: in Edison the End Phase draw still happens if Prodigy was banished after being
+  // sent to the GY, or banished when Tributed (Macro Cosmos), but not if it was banished and then returned to
+  // the GY. Source: https://edisonformat.net/card?name=Evil%20HERO%20Infernal%20Prodigy
+  if(name == "c50304345.lua") return R"lua(
+--E-HERO ヘル・ブラット
+function c50304345.initial_effect(c)
+	--special summon
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_FIELD)
+	e1:SetCode(EFFECT_SPSUMMON_PROC)
+	e1:SetProperty(EFFECT_FLAG_SPSUM_PARAM)
+	e1:SetTargetRange(POS_FACEUP_ATTACK,0)
+	e1:SetRange(LOCATION_HAND)
+	e1:SetCondition(c50304345.spcon)
+	c:RegisterEffect(e1)
+	--to grave
+	local e2=Effect.CreateEffect(c)
+	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_CONTINUOUS)
+	e2:SetCode(EVENT_BE_MATERIAL)
+	e2:SetOperation(c50304345.regop)
+	c:RegisterEffect(e2)
+end
+function c50304345.spcon(e,c)
+	if c==nil then return true end
+	return Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE)>0
+		and Duel.GetFieldGroupCount(c:GetControler(),LOCATION_MZONE,0)==0
+end
+function c50304345.regop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	local rc=e:GetHandler():GetReasonCard()
+	if r==REASON_SUMMON and rc:IsSetCard(0x8) then
+		local e1=Effect.CreateEffect(c)
+		e1:SetDescription(aux.Stringid(50304345,0))
+		e1:SetCategory(CATEGORY_DRAW)
+		e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
+		e1:SetCode(EVENT_PHASE+PHASE_END)
+		e1:SetCountLimit(1)
+		--Edison: also draws if it is banished, from the GY or because it was banished when Tributed;
+		--it does not draw if it then returns to the GY
+		e1:SetRange(LOCATION_GRAVE+LOCATION_REMOVED)
+		e1:SetTarget(c50304345.drtarget)
+		e1:SetOperation(c50304345.droperation)
+		e1:SetReset(RESET_EVENT+RESETS_STANDARD-RESET_REMOVE+RESET_PHASE+PHASE_END)
+		c:RegisterEffect(e1)
+	end
+end
+function c50304345.drtarget(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetTargetPlayer(tp)
+	Duel.SetTargetParam(1)
+	Duel.SetOperationInfo(0,CATEGORY_DRAW,nil,0,tp,1)
+end
+function c50304345.droperation(e,tp,eg,ep,ev,re,r,rp)
+	local p=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER)
+	Duel.Draw(p,1,REASON_EFFECT)
+end
+)lua";
+  // Beckoning Light: in Edison, if there are now fewer LIGHT monsters in the GY than cards in hand (a chained
+  // Disappear or D.D. Crow), it resolves without effect: nothing is discarded or added.
+  // Source: https://edisonformat.net/card?name=Beckoning%20Light
+  if(name == "c16255442.lua") return R"lua(
+--光の召集
+function c16255442.initial_effect(c)
+	--Activate
+	local e1=Effect.CreateEffect(c)
+	e1:SetCategory(CATEGORY_HANDES+CATEGORY_TOHAND)
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
+	e1:SetTarget(c16255442.target)
+	e1:SetOperation(c16255442.operation)
+	c:RegisterEffect(e1)
+end
+function c16255442.filter(c)
+	return c:IsAttribute(ATTRIBUTE_LIGHT) and c:IsAbleToHand()
+end
+function c16255442.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then
+		local hd=Duel.GetFieldGroupCount(tp,LOCATION_HAND,0)
+		if e:GetHandler():IsLocation(LOCATION_HAND) then hd=hd-1 end
+		return hd>0 and Duel.IsExistingMatchingCard(c16255442.filter,tp,LOCATION_GRAVE,0,hd,nil)
+	end
+	local sg=Duel.GetFieldGroup(tp,LOCATION_HAND,0)
+	Duel.SetOperationInfo(0,CATEGORY_HANDES,sg,sg:GetCount(),0,0)
+	Duel.SetOperationInfo(0,CATEGORY_TOHAND,nil,sg:GetCount(),tp,LOCATION_GRAVE)
+end
+function c16255442.operation(e,tp,eg,ep,ev,re,r,rp)
+	local sg=Duel.GetFieldGroup(tp,LOCATION_HAND,0)
+	--Edison: with fewer LIGHT monsters in the GY than cards in hand it resolves without effect
+	if sg:GetCount()==0 or not Duel.IsExistingMatchingCard(c16255442.filter,tp,LOCATION_GRAVE,0,sg:GetCount(),nil) then return end
+	Duel.SendtoGrave(sg,REASON_EFFECT+REASON_DISCARD)
+	local ct=sg:FilterCount(Card.IsLocation,nil,LOCATION_GRAVE)
+	local tg=Duel.GetMatchingGroup(c16255442.filter,tp,LOCATION_GRAVE,0,nil)
+	if ct>0 and tg:GetCount()>=ct then
+		Duel.BreakEffect()
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATOHAND)
+		local sel=tg:Select(tp,ct,ct,nil)
+		Duel.SendtoHand(sel,nil,REASON_EFFECT)
+		Duel.ConfirmCards(1-tp,sel)
+	end
 end
 )lua";
   if(name != "c26202165.lua") return {};

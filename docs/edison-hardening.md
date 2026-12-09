@@ -227,7 +227,7 @@ lines, and because ids are line numbers, any saved work keyed to that list shift
 | Fingerprints | 105 sources, up from 102 |
 | Binaries | `edison_rules` `d7a6be97...`; production `038e6dd1...`; core `e8978744...` |
 
-Known failures remaining: D1 241, 242; D4 235A; D6 261, 262B; D9 206; D11 216, 218, 219A, 219B, 219E, 223; D12 291.
+Known failures remaining: D1 241, 242; D4 235A; D6 261, 262B; D9 206; D11 216, 218, 219A, 219B, 219E, 223; D12 291; D13 559A; D14 560A; D15 561A.
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
