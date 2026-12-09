@@ -151,7 +151,13 @@ Edison expert.
   (about a day), a league round, then the search as teacher again. The owner's marked positions and a set of waste
   meters are the exam and are never trained on. Read the same day: the value head registers two of the fourth
   game's wasted cards after the fact while the choices play them, and a search of 512 playouts finds the Royal
-  Oppression flip and avoids the Typhoon but cannot tell the Book of Moon. Starting stage 1 is the owner's decision.
+  Oppression flip and avoids the Typhoon but cannot tell the Book of Moon. **Stage 1 was played the same day and
+  reads "Neither":** three exploiters, 61,440 games each by the learner's own training against a frozen round-7
+  network, ended 3.5 points weaker than their start against the target (46.5%, 45.6 to 47.4) and 3.3 weaker
+  against the other networks. So the learner's training on results loses ground from these networks, and stage 2,
+  which uses it, is not earned. It is not evidence that the networks are hard to exploit. Tools:
+  `tools/edison/league/` (`exploit_train.py`, `exploit_eval.py`, `waste_meters.py`, each tested and reviewed
+  independently). The waste meters count the owner's kinds of mistake in any game and are kept as an exam.
 - **Next:** stopping has to be learned from the players' games themselves or judged by the owner, not by
   self-play. Design, before any run, a term fitted to the players' moves in cleanly followed games, read on
   games held out, with the Special Summon lead as a stated second reading. It needs more followed games: 358 of

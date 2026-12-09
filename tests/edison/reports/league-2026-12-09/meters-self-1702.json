@@ -1,0 +1,39 @@
+{
+ "void_games": 0,
+ "net0": {
+  "games": 840,
+  "m2": 107,
+  "m3": 55,
+  "m4_payments": 5,
+  "m4_life_points": 4000,
+  "m4_unsure_payments": 5,
+  "m4_unsure_life_points": 4500,
+  "m5": 9,
+  "m5_triggers_after_last_attack": 256,
+  "m6_turns": 71,
+  "m6_did_not_go": 202,
+  "own_turns": 5661,
+  "wins": 420,
+  "mean_hand_after_own_turn": 2.085,
+  "mean_hand_and_field_after_own_turn": 4.365,
+  "mean_gap": 0.0
+ },
+ "net1": {
+  "games": 840,
+  "m2": 107,
+  "m3": 55,
+  "m4_payments": 5,
+  "m4_life_points": 4000,
+  "m4_unsure_payments": 5,
+  "m4_unsure_life_points": 4500,
+  "m5": 9,
+  "m5_triggers_after_last_attack": 256,
+  "m6_turns": 71,
+  "m6_did_not_go": 202,
+  "own_turns": 5661,
+  "wins": 420,
+  "mean_hand_after_own_turn": 2.085,
+  "mean_hand_and_field_after_own_turn": 4.365,
+  "mean_gap": 0.0
+ }
+}

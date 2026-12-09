@@ -1,7 +1,10 @@
 # Edison: learning from results against an opponent that punishes (design)
 
-**Status: design, written December 9, 2026 at the owner's request. Nothing in it has been trained or played. The
-readings under "What was read first" were taken the same day. Starting stage 1 is the owner's decision.**
+**Status: stage 1 is played (December 9, 2026) and reads "Neither" by the rule written before it. The exploiters
+ended 3.5 points weaker than the networks they were copied from, against their targets and against the other
+networks alike, so stage 2 is not earned. It does not show the networks are hard to exploit: it shows that this
+training loses ground from them ([result](#stage-1-result-december-9)). The design was written the same day at
+the owner's request, and the owner said to start stage 1.**
 
 The owner asked whether to build the networks the way AlphaGo Zero was built. This is the answer as a plan: what we
 already do of that method, what we take from it now, and the one thing it did not need and we do.
@@ -136,6 +139,67 @@ same meters in the target's games against itself. Does the exploiter win the way
 something a person would not count (a quirk of the simulator, the repeat guard's forced moves)? And on Frog
 Monarch: how often does it reach two Dupe Frogs, and how many turns does its target then pass without an attack?
 The meters are first run on the owner's four games, where what they should find is known.
+
+### Stage 1: result (December 9)
+
+**Neither**, by the rule above. Three trainings of 640 rounds, run together, a little under two hours each: 61,440
+games for networks 1702 and 1703, and 61,408 for 1704, where four cells of eight games reached the decision limit
+and were dropped as the trainer does. The reading: 50,400 games for the verdict and 30,240 for the curve, none
+void. Scores are in `tests/edison/reports/league-2026-12-09/`.
+
+| | Pooled | 1702 | 1703 | 1704 |
+| --- | --- | --- | --- | --- |
+| A: against its own target | 46.48% (45.57 to 47.38) | 47.50 (46.01 to 49.02) | 46.90 (45.45 to 48.33) | 45.03 (43.48 to 46.61) |
+| B: against the other two, less its start | -3.30 points (-3.95 to -2.64) | -2.90 (-4.29 to -1.50) | -2.17 (-3.60 to -0.72) | -4.84 (-6.29 to -3.36) |
+| D: A less 50, less B | -0.22 (-1.23 to 0.77) | 0.40 (-1.50 to 2.35) | -0.93 (-2.80 to 0.95) | -0.13 (-2.10 to 1.88) |
+
+The curve, each snapshot against its own target (3,360 games a point):
+
+| Round | 1702 | 1703 | 1704 |
+| ---: | ---: | ---: | ---: |
+| 80 | 47.5 | 47.4 | 45.4 |
+| 160 | 46.2 | 46.3 | 45.6 |
+| 320 | 46.7 | 46.9 | 45.0 |
+| 640 | 47.5 | 46.9 | 45.0 |
+
+- **The exploiters are weaker than what they were copied from,** by 3.5 points against their targets and by 3.3
+  against the networks they never met. D is nothing. There is no sign of anything learned about the target: it is
+  a general loss, the same in all three.
+- **The loss is there by round 80 and does not move.** 560 more rounds neither win it back nor deepen it.
+- **A likely reason, from the trainings' own logs and not tested.** These networks were shaped over seven rounds to
+  play their top choice. The learner trains on moves drawn from the network's probabilities, and drawn that way a
+  round-7 network scores 37 to 39% against its own top-choice play in the first twenty rounds. The training
+  brought that to the mid-forties by round 80, the spread of its choices halving (entropy 0.87 to 0.43), and it
+  stayed there to the end. So the games went into making the drawn play less bad, which moved top choices the
+  copying had set, and nothing was left over for the opponent.
+- **What this answers is narrower than what was asked.** It does not show that the networks are hard to exploit.
+  It shows that the learner's training on results, as it stands, loses ground from these networks at this budget.
+  Stage 2 as designed uses the same training, so its first reading (nothing lost against round 7) would fail
+  before any league could help. Stage 2 is not earned by the rule, and this is the reason behind the rule's word.
+
+**The waste meters** (description; network 1702, the play binary, every ordered pair of the 21 lists on seeds
+108500000 onward; 420 games of the network against itself, 840 against its exploiter). Per 100 games of a player:
+
+| | Round 7 against itself | Round 7 against its exploiter | The exploiter |
+| --- | ---: | ---: | ---: |
+| Own card destroyed by own Spell or Trap | 12.7 | 14.8 | 23.0 |
+| Monster taken for a turn and given back unused | 6.5 | 7.6 | 8.5 |
+| Payments to stop an effect then activated again | 0.6 | 0.7 | 2.3 |
+| Card activated in own Battle Phase, no attack after | 1.1 | 1.0 | 0.2 |
+| Turns in the Battle Phase with no attack on offer | 8.5 | 13.6 | 8.8 |
+| Cards in hand after own turn (mean) | 2.09 | 2.18 | 1.71 |
+| In hand and on the field after own turn (mean) | 4.37 | 4.38 | 4.24 |
+
+The kinds of waste the owner marked are ordinary in the networks' games against themselves: a monster taken and
+given back unused about once in fifteen games a player. The exploiter did not learn to keep cards. It ends its
+turns with fewer in hand and loses more of its own cards to its own Spells and Traps. The first row counts every
+own card lost under Heavy Storm or Torrential Tribute, which is sometimes a fair trade, so it is an upper count.
+No ranges: one network, and a description.
+
+**What follows.** By the rule: the owner's games stay the only punisher, and the next design learns from the
+owner's games and the tournament players' directly. A fair test of exploitability would need a learner that
+trains the way the network is played (holding the choices near the start while the estimate is refitted, or
+training the top choice directly). That is a design of its own and is not started.
 
 ### Stage 2. A league round (about two days)
 
