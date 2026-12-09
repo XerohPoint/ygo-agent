@@ -3,7 +3,8 @@
 **Status: the loader works and passes its acceptance test, and a matcher turns Dueling Book replay logs into loader
 scripts (December 8, 2026). On our own games rendered as logs it follows 185 of 240 cleanly; of the archive's 486
 first games with both lists published, 88 (18%) as typed and 39 more with four logging habits written out
-(December 9; all 486 tried: 128, 26%). Both were reviewed independently and the findings fixed. The
+(December 9; all 486 tried: 128, 26%; with three fixes from the diagnosis of the rest, 174, 36%). Both were
+reviewed independently and the findings fixed. The
 owner graded the ten positions of one game where the networks differ from the player: all ten are the networks'
 mistakes. Over all 88 games the networks' move is the player's in 45% of the player's own moves (28% by chance):
 they agree where the player acts and not where the player stops. Knowing 116 more cards moves that by a tenth of a
@@ -305,6 +306,7 @@ so a player often skips a place the rules send the card through, or types a line
 | `spell_from_hand` | A Spell "sent from hand to GY" in its player's own turn | Activated from the hand, then sent to the Graveyard |
 | `deck_to_graveyard` | A monster "sent from Deck to GY" (Substitoad tributing what it has just Summoned, Lonefire Blossom) | Special Summoned from the Deck, then sent from the field |
 | `hand_effect_in_battle` | Kalut "sent from hand to GY" after a battle of its player's Blackwing, often after the damage is typed | Kalut's effect in that battle's Damage Step, moved back to the attack |
+| `trailing_draw` (added later the same day, below) | The player whose turn it is not "Drew" cards just before conceding | Not a play: the conceding player looking at the next cards. Dropped |
 
 `read_shortcuts` writes each such line out as the steps the engine takes. The log as typed is always searched
 first; only a game it does not follow gets a second search with the habits written out (`search_game`). A game
@@ -379,6 +381,46 @@ A trial with scratch patches for the first, second, fifth and sixth rows and a G
 games at smaller budgets, followed 54 to the last card change, 46 with every end check met, and took 42 further.
 Those figures are a guide: the real fixes are being built with tests and will be counted at the batch's budget.
 
+**Three fixes built, reviewed and counted (December 9, `batch-g1-v5`): 174 clean, 36%.** All 486 games were
+matched again at the batch's budget with the fixes below. 174 follow with Life Points equal throughout and
+replay to the same result: all 128 of before and 46 more. 287 are not followed (278 at the budget, 9 with every
+path tried; a median of 60% of the log's turns followed), 22 follow to the last card change with the log's last
+lines unmet, 3 have a Life Point gap. The 174 games come from 66 tournaments and hold 28,345 decisions: 13,392
+on a typed line, 8,986 otherwise established, 1,149 inferred, 4,818 with no evidence. The counts are the
+batch's own and a separate recount's.
+
+- *"Set" in Returned and Moved lines and in the control note* (the log reader). The prefix is stripped, with a
+  fallback to the whole name for a card whose name begins with the word; a Set monster moved between Monster
+  Zones stays face-down.
+- *A Token's attack* (the matcher). A Token's line names no card code; it now fits an attack option only when
+  that option is a Token's. The zone is not bound, so two Tokens of one kind are not told apart.
+- *The other player's draws just before a concession* (a fifth reading, `trailing_draw`, taken in 19 clean
+  games). Second search only. A change of control stops the walk back through the lines, and nothing is
+  dropped in a turn that names a card whose text draws. In that turn, decisions established by a result become
+  `inferred`; typed lines keep their label and are flagged.
+- *A conceded game the engine ends first.* The review of these fixes found that a game was counted clean when
+  the engine ended the duel before the log's concession, with the winner unchecked and the replay check
+  comparing nothing. Now the engine's winner must be the player who did not concede, and such games are
+  counted apart (`clean_with_the_duel_ended_by_the_engine`): 19 of the 174.
+
+Of the 46 new games, 19 take the trailing-draw reading, 11 are ended by the engine with the right winner, and 21
+take neither and follow through the first two fixes alone (a game may be in two of these). 126 of the earlier
+128 scripts are byte for byte the same; two differ (BEAK10/09, EWCQ12/12) because a take-back's "Set" line is
+now read correctly, and both replay to the same result.
+
+*Review.* A second helper read the first version of the fixes and found six points, the conceded-game gap the
+gravest; the batch then running was stopped, all six were fixed, and each new check was shown to fail under
+eleven deliberate breaks of the code. The unit checks pass (66, no failure), the log reader's own tests pass,
+and our own games rendered as logs follow as before (185 of 240). The second round of fixes was verified by
+those breaks and reruns and not read by a second reviewer.
+
+*Left out.* The attack-line fix (the second row of the table, 50 games) could not be shown safe and is not in.
+Goyo Guardian's move, Super Rejuvenation's miscounts, the Hamster shown face-up and then Set, the six
+take-backs and an activation left unresolved at a concession are not written into the matcher either.
+
+*The engine under this batch is the one before the card-rulings fixes* ([the audit](edison-card-rulings-audit.md)).
+The batch is to be run again on the fixed engine, and the players' rows made from that run.
+
 **The owner's answers (December 9).**
 
 - *Super Rejuvenation* counts Dragons discarded by Card Destruction, and only Dragons. By that, the turn in
@@ -398,7 +440,8 @@ Those figures are a guide: the real fixes are being built with tests and will be
   only the flip, nothing follows, and the monster stays; face-up, the negation is offered to both players and
   works. So the difference is the Summon negation window only. An earlier version of this paragraph said the
   engine never lets a Set copy be flipped and used in one step; that was a reading of the script and of one
-  game's option list, and it was wrong for effects. Not fixed: a card-script change, the owner's decision.
+  game's option list, and it was wrong for effects. Fixed the same day with the other card-rulings fixes
+  ([the audit](edison-card-rulings-audit.md)): a Set copy can now be flipped and used in the Summon window.
 - *Super-Nimble Mega Hamster:* the player shows the monster face-up so the opponent sees what was Summoned, then
   turns it face-down. The "Set" line a turn later is that. A logging habit the matcher can write out.
 - *Late Traps:* all six are take-backs, the owner says after seeing them (BEAK04/12 turn 13, ELCQ23B/01 turn 2,

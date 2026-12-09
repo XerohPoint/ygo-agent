@@ -3,8 +3,10 @@
 **Status: design, written December 9, 2026 at the owner's request, who said to start stage 0 the same day.
 Stage 0's row writer is built, reviewed independently and fixed (`tools/edison/players/`): 11,713 rows from the
 128 clean games, the same probabilities as the engine's own ranking to five parts in a million, no row changed
-by the opponent's hidden cards. The baseline and the value head's description wait for the rule fixes and the
-matcher's fixes to settle the engine and the set of clean games, after which the rows are written again.
+by the opponent's hidden cards. The matcher's fixes have since raised the clean games to 174 (exam 50,
+validation 40, training 84 by the same split; 8,612, 6,997 and 12,736 decisions before the row writer's
+filters), on the engine before the card-rulings fixes. The baseline and the value head's description wait for
+the batch to be run again on the fixed engine, after which the rows are written again.
 Nothing is trained or played.**
 
 ## The problem, and why this is the next thing to try

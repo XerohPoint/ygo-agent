@@ -91,10 +91,13 @@ RULES = [  # (pattern, kind, builder). The first that matches the whole line win
     (rf"Sent (Set )?(.+) from {P} to GY", "move", lambda m: {"card": m[2], "src": place(m[3]), "dst": ("gy", None), "set": bool(m[1])}),
     (rf"Banished (Set )?(.+) from {P} face-down", "move", lambda m: {"card": m[2], "src": place(m[3]), "dst": ("banished", None), "set": bool(m[1]), "facedown": True}),
     (rf"Banished (Set )?(.+) from {P}", "move", lambda m: {"card": m[2], "src": place(m[3]), "dst": ("banished", None), "set": bool(m[1])}),
-    (rf"Returned (.+) from {P} to (hand|top of deck|bottom of deck|Extra Deck)", "move", lambda m: {"card": m[1], "src": place(m[2]), "dst": place(m[6]), "set": False}),
+    # "Set " names a face-down card, as in a send or a banish ("Returned Set C from M-3 to hand": Mind Control's monster, a
+    # Set card bounced); the card is C. (The one card whose own name begins "Set ", Set Rotation, is not Edison's; and
+    # match_log.Game reads the name whole again when C is no card.)
+    (rf"Returned (Set )?(.+) from {P} to (hand|top of deck|bottom of deck|Extra Deck)", "move", lambda m: {"card": m[2], "src": place(m[3]), "dst": place(m[7]), "set": bool(m[1])}),
     (rf"Added (.+) from {P} to hand", "move", lambda m: {"card": m[1], "src": place(m[2]), "dst": ("hand", None), "set": False}),
     (rf"Placed (.+) from {P} to {P}", "move", lambda m: {"card": m[1], "src": place(m[2]), "dst": place(m[6]), "set": False}),
-    (rf"Moved (.+) from {P} to {P}", "move", lambda m: {"card": m[1], "src": place(m[2]), "dst": place(m[6]), "set": False}),
+    (rf"Moved (Set )?(.+) from {P} to {P}", "move", lambda m: {"card": m[2], "src": place(m[3]), "dst": place(m[7]), "set": bool(m[1])}),
     (rf"Attacked directly with (.+) in {P}", "attack", lambda m: {"card": m[1], "src": place(m[2]), "target": None, "at": None}),
     (rf"Attacked (.+) in {P} with (.+) in {P}", "attack", lambda m: {"card": m[6], "src": place(m[7]), "target": m[1], "at": place(m[2])}),
     (r"(Lost|Gained) (\d+) LP", "lp", lambda m: {"change": int(m[2]) * (1 if m[1] == "Gained" else -1)}),

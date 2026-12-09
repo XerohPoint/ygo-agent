@@ -114,7 +114,10 @@ def result(match_meta, out):
                 shortcut_lines_taken=(report.get("shortcut_readings") or {}).get("taken"), shortcut_kinds_taken=(report.get("shortcut_readings") or {}).get("taken_by_kind"),
                 duel_end_reproduced=report.get("duel_end_reproduced"), log_ends_by_damage=report.get("log_ends_by_damage"),
                 # True: the engine's last step paid Kalut's cost and ended the duel where the log's player gives up (the report has the facts)
-                duel_ended_on_reading=report.get("duel_ended_on_reading"))
+                duel_ended_on_reading=report.get("duel_ended_on_reading"),
+                # True: the engine's own step ended the duel where the log does not end by damage (its player gives up,
+                # the engine's winner being the other; or it just stops): an end the log never types
+                duel_ended_by_the_engine=report.get("duel_ended_by_the_engine"))
     if outcome == NOT:
         failure = report.get("failure") or {}
         line.update(cause=report.get("status"), event_reached=failure.get("event") if isinstance(failure, dict) else None)
@@ -134,7 +137,12 @@ def totals(lines, skipped):
             "clean_with_replay_check_equal": sum(1 for l in clean if l.get("replay") in ("OK", "OVER") and l.get("replay_equal")),
             "clean_only_with_shortcut_lines": sum(1 for l in clean if l.get("shortcut_lines_taken")),
             "clean_from_the_second_search_with_no_line_taken": sum(1 for l in clean if l.get("shortcut_lines_taken") == 0),
+            # by kind (deck_to_field, spell_from_hand, deck_to_graveyard, hand_effect_in_battle, trailing_draw): the lines the
+            # clean games took, and how many clean games took at least one of that kind
+            "clean_shortcut_lines_taken_by_kind": dict(sum((collections.Counter(l.get("shortcut_kinds_taken") or {}) for l in clean), collections.Counter())),
+            "clean_games_by_shortcut_kind_taken": dict(collections.Counter(k for l in clean for k in (l.get("shortcut_kinds_taken") or {}))),
             "clean_with_the_duel_ended_on_a_reading": sum(1 for l in clean if l.get("duel_ended_on_reading")),
+            "clean_with_the_duel_ended_by_the_engine": sum(1 for l in clean if l.get("duel_ended_by_the_engine")),
             "decisions_in_clean_games": sum(l.get("decisions") or 0 for l in clean),
             "how_the_clean_games_decisions_are_established": dict(sum((collections.Counter(l.get("evidence") or {}) for l in clean), collections.Counter())),
             "causes_of_not_followed": dict(collections.Counter(str(l.get("cause")) for l in lines if l["outcome"] in (NOT, "no result"))),

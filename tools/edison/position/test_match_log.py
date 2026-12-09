@@ -528,7 +528,7 @@ def play_and_match(job):
     result["reading_decisions_by_evidence"] = dict(Counter(d["evidence"] for d in m.decisions if d.get("shortcut_reading")))
     result["inferred_outside_a_reading"] = sum(1 for d in m.decisions if d["evidence"] == "inferred" and not d.get("shortcut_reading"))
     # Counted from the events and decisions as written (not from the matcher's own mark): established on a written-out event.
-    result["established_on_a_written_out_event"] = established_on_written(m.decisions, g.events)
+    result["established_on_a_written_out_event"] = established_on_written(m.decisions, g.events, {r["turn"] for r in M.readings_taken(m, g) if r["kind"] == "trailing_draw"})
     result["duel_ended_on_reading"] = report.get("duel_ended_on_reading")
     # The three classes: followed with life points equal throughout, followed with a life-point gap, not followed.
     result.update(**{"class": report["outcome"], "life_point_gap": report["life_point_gap"], "second_search": bool(extra),
@@ -691,14 +691,17 @@ UNIT_LOG = """---------(Game 1 - Turn 1)---------
 """
 
 
-def established_on_written(decisions, events):
+def established_on_written(decisions, events, trailing_turns=()):
     """Decisions the log would be said to establish (line, result, only_follows) though they rest on an event written out
-    for a line read as a shortcut: the evidence_event is one, or the step answered one without a typed line of its own.
-    Read from the events and the decisions as written, not from the matcher's own shortcut_reading mark. Must be 0."""
+    for a line read as a shortcut: the evidence_event is one, or the step answered one without a typed line of its own;
+    and a "result" or "only_follows" in a turn whose draws a followed game left out (trailing_turns: the turns of the
+    trailing_draw lines it took), which no event shows. Read from the events and the decisions as written, not from the
+    matcher's own shortcut_reading mark. Must be 0."""
     def written(k):
         return k is not None and "shortcut" in events[k]
     return sum(1 for d in decisions if d["evidence"] in ("line", "result", "only_follows")
-               and (written(d.get("evidence_event")) or (d["evidence"] != "line" and any(written(k) for k in d["events"]))))
+               and (written(d.get("evidence_event")) or (d["evidence"] != "line" and any(written(k) for k in d["events"]))
+                    or (d["evidence"] != "line" and d["turn"] in trailing_turns)))
 
 
 def unit_shortcuts():
@@ -811,6 +814,235 @@ def unit_shortcuts():
     check("a place with no zone is worded without a number", R.where(["M", M.NO_ZONE]) == "a Monster Zone" and R.where(["S", M.NO_ZONE]) == "a Spell & Trap Zone"
           and R.where(["M", 3]) == "M-3")
     print(f"{fails} failures")
+    return (1 if fails else 0) | unit_readers()
+
+
+# A written log (no real one): face-down cards returned and moved, control of a Set monster taken, a Token's attack, and
+# draws of the player who gives up typed after the game is decided.
+READER_LOG = """---------(Game 1 - Turn 1)---------
+[0:01] A: Chose to go first
+[0:02] A: Drew Sangan
+[0:02] A: Drew Mirror Force
+[0:02] A: Drew Set Rotation
+[0:02] A: Drew Card Trooper
+[0:02] A: Drew Pot of Avarice
+[0:03] B: Drew Mind Control
+[0:03] B: Drew Scapegoat
+[0:03] B: Drew Book of Moon
+[0:03] B: Drew Brain Control
+[0:03] B: Drew Treeborn Frog
+[0:04] A: Entered Main Phase 1
+[0:05] A: Set Sangan from hand (1/5) to M-1
+[0:06] A: Moved Set Sangan from M-1 to M-3
+[0:06] A: Set Mirror Force from hand (1/4) to S-2
+[0:07] A: Moved Set Mirror Force from S-2 to S-4
+[0:08] A: Set Set Rotation from hand (1/3) to S-1
+[0:09] A: Activated Set Set Rotation in S-1
+[0:10] A: Returned Set Rotation from S-1 to hand
+[0:11] A: Ended turn
+---------(Game 1 - Turn 2)---------
+[0:12] B: Drew Gorz the Emissary of Darkness
+[0:13] B: Entered Main Phase 1
+[0:14] B: Activated Mind Control from hand (1/6) to S-3
+[0:15] A: Moved Set Sangan from M-3 to M2-2
+[0:16] B: Sent Mind Control from S-3 to GY
+[0:17] B: Returned Set Sangan from M-2 to hand
+[0:18] B: Activated Scapegoat from hand (1/5) to S-3
+[0:19] B: Summoned a token in M-1
+[0:20] B: Sent Scapegoat from S-3 to GY
+[0:21] B: Entered Battle Phase
+[0:22] B: Attacked directly with Token in M-1
+[0:23] B: Ended turn
+---------(Game 1 - Turn 3)---------
+[0:24] A: Drew Card Trooper
+[0:25] B: Drew Treeborn Frog
+[0:26] A: Entered Main Phase 1
+[0:27] A: Normal Summoned Card Trooper from hand (1/6) to M-3
+[0:28] A: Entered Battle Phase
+[0:29] A: Attacked Token in M-1 with Card Trooper in M-3
+[0:30] B: Removed Token from M-1
+[0:31] A: Drew Elemental HERO Stratos
+[0:32] B: Drew Treeborn Frog
+[0:33] B: Pointed at Treeborn Frog
+[0:34] B: Drew Dark Hole
+[0:35] B: Admitted defeat
+"""
+# A Spell sent from the hand with only a control change and the turn's end after it (read: not the turn's last action);
+# without the control change it is (not read). And a Set monster moved into a Spell & Trap Zone.
+LAST_LOG = """---------(Game 1 - Turn 1)---------
+[0:01] A: Chose to go first
+[0:02] A: Drew Sangan
+[0:02] A: Drew Pot of Avarice
+[0:02] A: Drew Card Trooper
+[0:02] A: Drew Mirror Force
+[0:02] A: Drew Set Rotation
+[0:03] A: Entered Main Phase 1
+[0:04] A: Normal Summoned Card Trooper from hand (1/5) to M-1
+[0:05] A: Set Sangan from hand (1/4) to M-2
+[0:06] A: Moved Set Sangan from M-2 to S-4
+[0:07] A: Sent Pot of Avarice from hand (1/3) to GY
+[0:08] A: Moved Card Trooper from M-1 to M2-1
+[0:09] A: Ended turn
+"""
+
+
+def unit_readers():
+    """The reader's "Set " on returned and moved cards and on control taken, a Token's attack, trailing_draws, and the
+    end of a conceded duel the engine reaches by itself."""
+    import types
+    cards = M.CARDS()
+    code = cards.code
+    names = {"A": ["Sangan", "Mirror Force", "Set Rotation", "Card Trooper", "Card Trooper", "Pot of Avarice", "Elemental HERO Stratos"],
+             "B": ["Mind Control", "Scapegoat", "Book of Moon", "Brain Control", "Treeborn Frog", "Treeborn Frog", "Treeborn Frog",
+                   "Gorz the Emissary of Darkness", "Dark Hole"]}
+    lists = {X: {"main": [code(n) for n in v], "extra": [], "side": [], "assumed": False, "added": [], "removed": []} for X, v in names.items()}
+    events, unread = L.read(READER_LOG)
+    typed = M.Game(events, 1, lists, cards)
+    wide = M.Game(events, 1, lists, cards, shortcuts=True)
+    fails = 0
+
+    def check(what, ok, detail=""):
+        nonlocal fails
+        fails += not ok
+        print(f"{'ok  ' if ok else 'FAIL'}  {what}" + (f": {detail}" if detail and not ok else ""))
+
+    def at(text, g=typed):
+        return next(k for k, e in enumerate(g.events) if e["text"] == text)
+
+    sangan, mirror, rotation, sheep, trooper = code("Sangan"), code("Mirror Force"), code("Set Rotation"), code("Sheep Token"), code("Card Trooper")
+    A, B = typed.seat_of["A"], typed.seat_of["B"]
+    # The one name not found is the Token attacked (a target names no card; targets are read as before).
+    check("the reader's log is read whole, every name found but a Token target's, every card placed", not unread and typed.unresolved == ["Token"]
+          and not typed.anomalies and not wide.anomalies,
+          f"{unread} {typed.unresolved} {typed.anomalies} {wide.anomalies}")
+    # 1. "Set " names a face-down card in returned and moved lines and in a control note
+    k = at("Returned Set Sangan from M-2 to hand")
+    e = typed.events[k]
+    check("'Returned Set C': the card is C, face-down", (e["kind"], e["card"], e["code"], e["set"]) == ("move", "Sangan", sangan, True), str(e))
+    check("and it goes to its owner's hand from the zone of the player who controls it", dict(typed.keys[k + 1][0][0]).get(sangan) == 1
+          and not typed.keys[k + 1][1][1], str(typed.keys[k + 1]))
+    k = at("Moved Set Sangan from M-1 to M-3")
+    check("'Moved Set C' from a Monster Zone to another: still face-down, in defense", (sangan, False) in typed.keys[k + 1][0][1]
+          and (sangan, False, "DEF") in typed.pos[k + 1][0], f"{typed.keys[k + 1][0][1]} {typed.pos[k + 1][0]}")
+    k = at("Moved Set Sangan from M-3 to M2-2")
+    e = typed.events[k]
+    check("'Moved Set C from M-k to M2-j' is control taken of C, face-down", (e["kind"], e["card"], e["control"], e["set"]) == ("note", "Sangan", (3, 2), True)
+          and (sangan, False) in typed.keys[k + 1][1][1] and not typed.keys[k + 1][0][1], str(e))
+    k = at("Moved Set Mirror Force from S-2 to S-4")
+    check("'Moved Set C' between Spell & Trap Zones: C, still face-down", (typed.events[k]["card"], typed.events[k]["set"]) == ("Mirror Force", True)
+          and (mirror, False) in typed.keys[k + 1][0][2], str(typed.keys[k + 1][0][2]))
+    k = at("Returned Set Rotation from S-1 to hand")
+    check("not stripped where the whole name is the card's: 'Returned Set Rotation' (face-up) is Set Rotation, not 'Rotation', and not face-down",
+          (typed.events[k]["card"], typed.events[k]["code"], typed.events[k]["set"]) == ("Set Rotation", rotation, False)
+          and dict(typed.keys[k + 1][0][0]).get(rotation) == 1, str(typed.events[k]))
+    plain, _ = L.read("[0:01] A: Returned Mirror Force from S-2 to top of deck\n[0:02] A: Moved Sangan from M-1 to M-4")
+    check("a line with no 'Set ' reads as before: the name whole, not face-down", [(e["card"], e["set"], e["dst"]) for e in plain]
+          == [("Mirror Force", False, ("top", None)), ("Sangan", False, ("M", 4))], str(plain))
+    small = {"A": {**lists["A"]}, "B": {**lists["B"]}}
+    last_events, unread2 = L.read(LAST_LOG)
+    last = M.Game(last_events, 1, small, cards, shortcuts=True)
+    k = at("Moved Set Sangan from M-2 to S-4", last)
+    check("a Set monster moved into a Spell & Trap Zone: kept face-down there as the line says, and noted as an anomaly", not unread2
+          and (sangan, False) in last.keys[k + 1][0][2] and any("moved into a Spell & Trap Zone" in why for _, why in last.anomalies), str(last.anomalies))
+    # 2. a Token's attack
+    k = at("Attacked directly with Token in M-1")
+    check("a Token's attack line: code TOKEN, its attacker no unresolved name", typed.events[k]["code"] == M.TOKEN and typed.unresolved.count("Token") == 1)
+    m = M.Matcher(typed, None, [], [])
+    opt = lambda c: {"code": c, "cid": 0}  # noqa: E731
+    token_line, trooper_line = typed.events[k], typed.events[at("Attacked Token in M-1 with Card Trooper in M-3")]
+    check("a Token's option fits the Token's attack line", m.attacker_fits(opt(sheep), token_line))
+    check("no card's option fits a Token's attack line, an unknown card's none", not m.attacker_fits(opt(trooper), token_line) and not m.attacker_fits(opt(0), token_line))
+    check("a Token's option fits no line naming a card; that card's option fits it", not m.attacker_fits(opt(sheep), trooper_line) and m.attacker_fits(opt(trooper), trooper_line))
+    check("an attack line whose name is not found fits no option", not m.attacker_fits(opt(trooper), {**trooper_line, "code": None})
+          and not m.attacker_fits(opt(0), {**trooper_line, "code": None}))
+    # bound_judge and hint use it: the Token's direct attack passes its line; a card's attack does not
+    direct = M.ACTS.index("direct")
+    calls = []
+    m.judge = lambda st, ptr, exact_only=False, upto=None: (calls.append((ptr, upto)), (0, ptr, 0, True, True))[1]  # noqa: E731
+    m.lp_bound = lambda after, o, ptr, judged, exact_only, upto=None, start=None: judged  # noqa: E731
+    got = m.bound_judge({"status": "OK"}, {"act": direct, "code": sheep, "cid": 0}, k, False, B, None)
+    check("bound_judge: a Token's direct attack is the declaration of the Token's attack line, and takes the log just past it",
+          calls[:1] == [(k + 1, typed.next_attack[k + 1] if k + 1 < typed.n else None)] and got[1] == k + 1, str(calls))
+    calls.clear()
+    m.bound_judge({"status": "OK"}, {"act": direct, "code": trooper, "cid": 0}, k, False, B, None)
+    check("bound_judge: another card's direct attack may not pass the Token's attack line", calls == [(k, k)], str(calls))
+    up = typed.events[k - 2:k + 2]
+    battle = {"seat": B, "msg": "select_battlecmd"}
+    hint = lambda c: m.hint(battle, {"finish": False, "act": direct, "phase": 0, "code": c, "cid": 0}, up)  # noqa: E731
+    check("hint: the Token's direct attack is ranked by the attack line it answers; another card's is not",
+          hint(sheep) == 2 and hint(trooper) == 700, f"{hint(sheep)} {hint(trooper)}")
+    # 3. draws typed after the game is decided
+    texts = [e["text"] for e in wide.events]
+    check("the log as typed keeps every draw and reads none so", typed.shortcut_lines == {} and not typed.trailing and "Drew Dark Hole" in [e["text"] for e in typed.events])
+    check("the second search leaves out the two draws of the player who gives up after the turn's last card change",
+          wide.shortcut_lines == {"trailing_draw": 2} and [r["line"] for r in wide.trailing] == ["Drew Treeborn Frog", "Drew Dark Hole"]
+          and wide.n == typed.n - 2 and "Drew Dark Hole" not in texts, f"{wide.shortcut_lines} {[r['line'] for r in wide.trailing]}")
+    check("each stands before the line that followed it (the pointing, the concession)",
+          [wide.events[r["first"]]["kind"] for r in wide.trailing] == ["point", "concede"] and all(r["actor"] == "B" and r["turn"] == 3 for r in wide.trailing))
+    check("kept: the turn player's draw that ends the walk, the other player's draw before a card change, a draw in an earlier turn",
+          [e["actor"] for e in wide.events if e["kind"] == "draw" and e["turn"] >= 2] == ["B", "A", "B", "A"], str([e["text"] for e in wide.events if e["kind"] == "draw" and e["turn"] >= 2]))
+    check("the tables up to the dropped lines are the log's as typed", wide.keys[:wide.trailing[0]["first"] + 1] == typed.keys[:wide.trailing[0]["first"] + 1])
+    tp = lambda t: "A" if t % 2 else "B"  # noqa: E731
+
+    def ev(*rows):
+        return [{"turn": t, "actor": a, "kind": kd, "text": "", **({"card": c} if c else {}), **extra} for t, a, kd, c, extra in rows]
+    check("none when a card change stands between the draw and the concession",
+          M.trailing_draws(ev((3, "A", "summon", None, {}), (3, "B", "draw", None, {}), (3, "A", "move", None, {}), (3, "B", "concede", None, {})), tp) == [])
+    check("none with no concession", M.trailing_draws(ev((3, "A", "summon", None, {}), (3, "B", "draw", None, {})), tp) == [])
+    check("the walk stops at the turn's start: a draw typed in the turn before is no trailing draw",
+          M.trailing_draws(ev((2, "B", "draw", None, {}), (3, "B", "concede", None, {})), tp) == [])
+    check("a control change ends the walk", M.trailing_draws(ev((3, "B", "draw", None, {}), (3, "A", "note", "Sangan", {"control": (1, 1)}),
+                                                                  (3, "B", "concede", None, {})), tp) == [])
+    trooper_d = ev((3, "B", "move", "Card Trooper", {}), (3, "B", "draw", None, {}), (3, "B", "concede", None, {}))
+    check("a draw of a card of the drawing player's that draws (its Card Trooper sent to the Graveyard) is not left out; without the card texts it would be",
+          M.trailing_draws(trooper_d, tp, cards) == [] and M.trailing_draws(trooper_d, tp) == [1])
+    check("nor after its Reckless Greed, nor after the turn player's Dark Bribe (the opponent draws)",
+          M.trailing_draws(ev((3, "B", "activate", "Reckless Greed", {}), (3, "B", "draw", None, {}), (3, "B", "draw", None, {}), (3, "B", "concede", None, {})), tp, cards) == []
+          and M.trailing_draws(ev((3, "A", "activate", "Dark Bribe", {}), (3, "B", "draw", None, {}), (3, "B", "concede", None, {})), tp, cards) == [])
+    check("still left out after the turn player's own Card Trooper (its draw is that player's)",
+          M.trailing_draws(ev((3, "A", "move", "Card Trooper", {}), (3, "A", "attack", "Sangan", {}), (3, "B", "draw", None, {}), (3, "B", "concede", None, {})), tp, cards) == [2])
+    check("read_shortcuts.last_action sees a control change: a Spell sent from the hand before one is read as activated",
+          last.shortcut_lines.get("spell_from_hand") == 1, str(last.shortcut_lines))
+    no_control = M.Game(L.read(LAST_LOG.replace("[0:08] A: Moved Card Trooper from M-1 to M2-1\n", ""))[0], 1, small, cards, shortcuts=True)
+    check("without the control change the send is the turn's last action, not read", not no_control.shortcut_lines.get("spell_from_hand"), str(no_control.shortcut_lines))
+
+    def decision(index, turn, evidence):
+        return {"script_index": index, "player": "A", "seat": 0, "turn": turn, "phase": "main1", "msg": "select_idlecmd", "options": ["00aa", "00bb"],
+                "chosen": 0, "events": [], "evidence": evidence, "evidence_event": None, "think_seconds": None, "shortcut_reading": False}
+
+    m = M.Matcher(wide, None, [], [])
+    m.used = []
+    for followed, want in ((False, [("result", False), ("only_follows", False), ("line", False), ("none", False)]),
+                           (True, [("result", False), ("inferred", True), ("line", True), ("none", True)])):
+        m.decisions = [decision(1, 2, "result"), decision(3, 3, "only_follows"), decision(5, 3, "line"), decision(7, 3, "none")]
+        m.steps = [(1, "select_idlecmd", 2, False, 0, 1), (3, "select_idlecmd", 3, False, 1, 2), (5, "select_idlecmd", 3, False, 2, 3), (7, "select_card", 3, False, 3, 3)]
+        m.result = {"followed": followed}
+        taken = {r["turn"] for r in M.readings_taken(m, wide) if r["kind"] == "trailing_draw"}
+        before = established_on_written(m.decisions, wide.events, taken)
+        m.mark_inferred()
+        got = [(d["evidence"], d["shortcut_reading"]) for d in m.decisions]
+        if followed:
+            check("followed: the draws left out are taken and listed (readings_taken)", [r["line"] for r in M.readings_taken(m, wide)] == ["Drew Treeborn Frog", "Drew Dark Hole"])
+            check("followed: in the draws' turn result and only_follows become inferred, a line and a none stay, all carry shortcut_reading; an earlier turn's keep theirs",
+                  got == want, str(got))
+            check("established_on_written counts an established result in that turn before mark_inferred, none after",
+                  before == 1 and established_on_written(m.decisions, wide.events, taken) == 0, f"{before}")
+        else:
+            check("not followed: the draws are not taken, no decision changes", got == want and M.readings_taken(m, wide) == [], str(got))
+    # 4. the end of a conceded duel the engine reaches by itself: the winner must be the player who did not give up
+    m = M.Matcher(typed, None, [], [])
+    check("the log's player who gives up is known", typed.gave_up == "B" and typed.winner is None)
+    check("an engine end won by the player who did not give up follows; one won by the player who gives up is refused",
+          m.judge({"status": "OVER", "winner": A}, typed.n)[0] == 0 and m.judge({"status": "OVER", "winner": B}, typed.n)[0] == 9)
+    done = types.SimpleNamespace(result={"followed": True})
+    check("such an end is reported: duel_ended_by_the_engine, with who won and who gave up in the log",
+          M.engine_end(done, typed, {"status": "OVER", "winner": A}, None) == {"duel_ended_by_the_engine": True,
+                                                                              "duel_end_by_the_engine": {"winner": "A", "gives_up_in_the_log": "B"}})
+    check("not when the engine's duel goes on, nor when it ended on a reading, nor when not followed",
+          M.engine_end(done, typed, {"status": "OK"}, None)["duel_ended_by_the_engine"] is False
+          and M.engine_end(done, typed, {"status": "OVER", "winner": A}, {"line": "x"})["duel_ended_by_the_engine"] is False
+          and M.engine_end(types.SimpleNamespace(result={"followed": False}), typed, None, None)["duel_ended_by_the_engine"] is None)
+    print(f"{fails} failures (readers)")
     return 1 if fails else 0
 
 
