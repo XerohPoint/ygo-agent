@@ -151,7 +151,8 @@ def main():
                 check(False, f"game {g}: not over in ten minutes")
             record = out / "games" / game["id"]
             meta = json.loads((record / "meta.json").read_text())
-            done = subprocess.run([sys.executable, str(HERE.parent / "position" / "position.py"), "show", str(record / "game.script"), "--json"], capture_output=True, text=True)
+            done = subprocess.run([sys.executable, str(HERE.parent / "position" / "position.py"), "show", str(record / "game.script"), "--json"], capture_output=True, text=True,
+                                  env={**os.environ, "EDISON_POSITION_BIN": os.environ.get("EDISON_PLAY_BIN") or str(HERE.parents[2] / "build/edison-play/edison_play")})
             if check(done.returncode == 0, f"game {g}: the loader refuses the record"):
                 shown = json.loads(done.stdout)
                 check(shown["status"] == "OVER" and shown.get("winner") == meta["result"].get("winner"), f"game {g}: the replay ends otherwise than the game did")

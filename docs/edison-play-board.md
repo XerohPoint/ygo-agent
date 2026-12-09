@@ -30,6 +30,8 @@ networks' list, who goes first, and whether the networks play alone or with a se
   Battle Phase on the first turn, and with nothing able to attack the engine goes on to Main Phase 2 by itself.
 - The engine asks at every point the rules allow a response, as an automatic simulator does. Dueling Book does not.
 - Point at any card you can see to read it. Graveyards and banished cards open as lists.
+- At the end of your turn with more than six cards you choose which to discard ("End Phase: discard for hand
+  size"). See "The hand-size discard" below: the networks do not choose theirs.
 - "Choose zones for me" (on by default) puts a card in the first free zone. A decision with one legal option is
   made for you.
 - The note box keeps a line with the game at the point it was written: use it to mark a mistake by the networks.
@@ -87,6 +89,14 @@ sight a moment before; the decision is recorded with `passed_again`. With the ch
 5,496 decisions with 283 such passes. This is the board's rule only. The guard in self-play, training and every
 measured game is unchanged, and what it has cost there is not measured.
 
+**The hand-size discard.** In the environment this project inherited, the End Phase discard for hand size is not a
+decision: the environment picks the card at random, for both seats, in every game the networks have played or
+been trained on. The owner met it in their third game, wanting to discard Treeborn Frog to have it ready for the
+next turn, and not being asked. The engine wrapper now has a setting, off by default, that puts the discard to a
+seat as an ordinary choice; the loader's script op `discard_choice SEAT...` turns it on, and the board writes it
+for the person's seat. The networks' seat keeps the random discard: they have never seen the choice. That the
+networks cannot choose a discard at all is a gap in them, not in the board, and stands for a later round.
+
 ## The record
 
 Under `/home/mada/ygo-agent/build/edison-play/games/<start time>/`, outside the repository:
@@ -102,9 +112,11 @@ Seeds: start seeds 98200000 to 98299999; search seeds 106000000 to 106999999; De
 ## How it is built
 
 `edison_play.cpp` includes `edison_position.cpp` whole with its `main` renamed, and adds a loop of its own with
-three ops (`view`, `rank`, `search`) beside the loader's `decks`, `order`, `seed` and `play`. It adds no rule and no
-engine state: the duel is started and stepped by the code the loader's acceptance test covers. The loader's source
-and binary are untouched. `play.py` is the game (deal, the networks' moves, views into words and events, the
+three ops (`view`, `rank`, `search`) beside the loader's `decks`, `order`, `seed`, `discard_choice` and `play`.
+Given a command word (`show`, `serve`, ...) it runs the loader's own `main`, so `EDISON_POSITION_BIN` may name it.
+Until the loader's binary is rebuilt from the present source, that is how a board game with a `discard_choice`
+line is replayed: the older binary refuses the line, it does not misread it. It adds no rule and no
+engine state: the duel is started and stepped by the code the loader's acceptance test covers. The loader's source gained the one op; its binary is not rebuilt yet. `play.py` is the game (deal, the networks' moves, views into words and events, the
 record), `board.py` the server (127.0.0.1 only) and `board.html` the page. One process holds one duel.
 
 ## Tests
@@ -220,6 +232,7 @@ outside the repository.
 
 ## Limits
 
+- The first three games were played before the discard choice: in them the owner's hand-size discards were random.
 - Three finished games by a person so far, one matchup (Frog Monarch against `blackwing`), the networks alone.
 - With a search, the time the networks take can tell that they were asked something (above).
 - The 21 old lists only, with round 7's networks. The wider networks and added lists are not wired in.

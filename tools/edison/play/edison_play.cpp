@@ -3,7 +3,8 @@
 //   edison_play --root R --registry F --net NAME=PATH=PARAMS_SHA ... --codes-sha C --code-list v2 --id-row-sha X
 //
 // One op a line on stdin, one JSON answer a line on stdout:
-//   decks NAME0 NAME1, order SEAT CODE..., seed N, play INDEX [HEXROW]     the loader's script ops, unchanged (Runner::exec)
+//   decks NAME0 NAME1, order SEAT CODE..., seed N, discard_choice SEAT..., play INDEX [HEXROW]
+//                                                                          the loader's script ops, unchanged (Runner::exec)
 //   view SEAT        the table as SEAT may know it, and the options when SEAT is to act
 //   rank NAME        net NAME's logits over the acting seat's options, from that seat's own observation
 //   search NAME BUDGET DEPTH MAX_CANDIDATES SEED    the search from the acting seat's view, as `edison_position rank`
@@ -298,7 +299,7 @@ int command_play() {
         answer(rank_json(r, w[1], search, config));
         continue;
       }
-      if (op != "decks" && op != "order" && op != "seed" && op != "play") {
+      if (op != "decks" && op != "order" && op != "seed" && op != "play" && op != "discard_choice") {
         refuse("unknown operation " + op);
         continue;
       }
@@ -321,6 +322,8 @@ int command_play() {
 
 // The loader's own start-up (edison_position.cpp, main), for one command. Keep the two in step.
 int main(int argc, char **argv) {
+  // With a command word this is the loader itself, built from the same source: `EDISON_POSITION_BIN` may name this binary.
+  if (argc > 1 && std::string(argv[1]).rfind("--", 0) != 0) return edison_position_main(argc, argv);
   std::map<std::string, std::string> args;
   std::vector<std::string> nets;
   for (int i = 1; i < argc; ++i) {

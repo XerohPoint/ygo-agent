@@ -1925,6 +1925,9 @@ protected:
 
   // discard hand cards
   bool discard_hand_ = false;
+  // Seats (one bit a player) that choose their own End Phase hand-size discard. Zero, the default, is the old rule for
+  // both: the discard is random. Set by the Edison position loader's `discard_choice` op and by nothing else.
+  uint8_t choose_end_discard_ = 0;
 
   // replay
   bool record_ = false;
@@ -5135,7 +5138,7 @@ private:
 
       if (discard_hand_) {
         discard_hand_ = false;
-        if (current_phase_ == PHASE_END) {
+        if (current_phase_ == PHASE_END && !((choose_end_discard_ >> player) & 1)) {
           // random discard
           std::vector<int> comb(size);
           std::iota(comb.begin(), comb.end(), 0);

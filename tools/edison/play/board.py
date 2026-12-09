@@ -197,12 +197,22 @@ class Table:
         mine = game.person
         snap = {"id": self.game_id, "you": mine, "lists": {"you": game.decks[mine], "opponent": game.decks[1 - mine]}, "over": game.over, "result": game.result(),
                 "to_act": "person" if waiting else None, "decision": game.own, "view": view, "options": options,
-                "prompt": PROMPT.get(game.view.get("msg"), game.view.get("msg")) if waiting else None,
+                "prompt": self.prompt(game, options) if waiting else None,
                 "log": list(game.log), "search": game.search,
                 "last_choice": next((d["words"][d["chosen"]] for d in reversed(game.decisions) if d["by"] == "person" and not d.get("auto")), None),
                 "cards": {str(c): self.cards.get(c, {"name": str(c), "text": "", "kinds": []}) for c in codes}}
         with self.shown:
             self.snapshot = snap
+
+    @staticmethod
+    def prompt(game, options):
+        v = game.view
+        # The only cards the engine asks a player to pick from their own hand in their own End Phase with nothing on the
+        # chain are the ones over the hand limit.
+        if (v["msg"] == "select_card" and v["phase"] == "end" and v["turn_player"] == game.person and not v["chain"]
+                and options and all(o["at"] and o["at"]["place"] == "hand" and o["at"]["seat"] == game.person for o in options)):
+            return "End Phase: discard for hand size"
+        return PROMPT.get(v.get("msg"), v.get("msg"))
 
     def state(self, log_from=0):
         with self.shown:

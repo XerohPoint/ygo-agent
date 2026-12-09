@@ -220,6 +220,9 @@ class FmEnv : public YGOProEnvImpl {
   int msg() const { return msg_; }
   duel *core() const { return reinterpret_cast<duel *>(pduel_); }
   bool started() const { return duel_started_; }
+  // Which seats choose their End Phase hand-size discard (ygopro.h, choose_end_discard_). A setting of the duel, not state.
+  void set_choose_end_discard(uint8_t seats) { choose_end_discard_ = seats; }
+  uint8_t choose_end_discard() const { return choose_end_discard_; }
   int winner() const { return winner_; }
   int win_reason() const { return win_reason_; }
   bool truncated() const { return ret_truncated_; }

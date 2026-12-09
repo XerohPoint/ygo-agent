@@ -19,6 +19,8 @@
 //                            Each code must be one more copy the list holds. Default: the list's order, unshuffled. The
 //                            opening hands are dealt from it: seat 0 draws 5 then 1 on turn 1, seat 1 draws 5.
 //   seed N                   the duel's seeds, as production's seed_plus_env would make them (98000000-98099999 only).
+//   discard_choice SEAT...   these seats choose their End Phase hand-size discard as an ordinary decision. Without the
+//                            line the discard is random for both seats, as in every game the networks were trained on.
 // Any time:
 //   top SEAT CODE...         the next cards of SEAT's Deck, top first. Each code takes the topmost copy not yet taken; the
 //                            rest keep their relative order. Refused when the Deck's order is held by anything (see
@@ -677,6 +679,8 @@ struct Runner {
   std::vector<uint32_t> order[2];
   uint64_t start_seed = kDefaultSeed;
   Duel duel;
+  uint8_t discard_choice = 0;
+  bool discard_choice_given = false;
   bool started = false, trace = false, share_arena = false;
   RepeatGuard guards[2];
   long own_decisions[2] = {0, 0};
@@ -689,6 +693,7 @@ struct Runner {
     for (int p = 0; p < 2; ++p)
       if (!order_given[p]) order[p] = ygopro::main_decks_.at(deck[p]);
     start_rigged(duel, deck[0], deck[1], start_seed, order, !share_arena);
+    duel.env->set_choose_end_discard(discard_choice);
     started = true;
   }
 
@@ -721,6 +726,12 @@ struct Runner {
       top.insert(top.end(), rest.begin(), rest.end());
       order[seat] = top;
       order_given[seat] = true;
+    } else if (op == "discard_choice") {
+      if (started || discard_choice_given) throw Refused(line, "discard_choice must come once, before the duel starts");
+      if (w.size() < 2 || w.size() > 3) throw Refused(line, "discard_choice wants one or two seats");
+      uint8_t seats = 0;
+      for (size_t i = 1; i < w.size(); ++i) seats |= static_cast<uint8_t>(1 << seat_word(w[i], line));
+      discard_choice = seats, discard_choice_given = true;
     } else if (op == "seed") {
       uint64_t n = 0;
       if (w.size() != 2 || !parse_number(w[1], UINT64_MAX, &n)) throw Refused(line, "seed wants one number below 2^64");

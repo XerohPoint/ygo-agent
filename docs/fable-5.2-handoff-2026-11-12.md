@@ -134,7 +134,9 @@ Edison expert.
   there, and the guard elsewhere is unchanged and its cost unmeasured. After three games (all won by the
   owner, seven marked mistakes, all confirmed) the owner's reading is that the networks lose card advantage: in the
   records the gap opens by about a card a turn, while against each other the networks keep cards at nearly a
-  tournament player's rate. Games between these networks cannot see it. The owner offered to play
+  tournament player's rate. Games between these networks cannot see it. The owner also found that the End Phase hand-size discard is
+  random in this environment, for both seats and in all training: the board now lets the person choose theirs
+  (`discard_choice`, off by default everywhere else); the networks have never made that choice. The owner offered to play
   Frog Monarch against it; their games and notes are the next evidence on the stopping habit.
 - **Next:** stopping has to be learned from the players' games themselves or judged by the owner, not by
   self-play. Design, before any run, a term fitted to the players' moves in cleanly followed games, read on

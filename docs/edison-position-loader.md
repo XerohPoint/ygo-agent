@@ -28,6 +28,7 @@ A transcript cannot supply two things, and those are the loader's only privilege
 | --- | --- |
 | `decks NAME0 NAME1` | The two lists, by registry name or `.ydk` path. Seat 0 takes the first turn and draws on it |
 | `order SEAT CODE...` | The top of that seat's Main Deck at the start, top first: the opening hand and first draws |
+| `discard_choice SEAT...` | Before the duel starts: these seats choose their End Phase hand-size discard as an ordinary decision. Without the line the environment discards at random for both seats, as in every game the networks were trained on. Added December 8 for the [play board](edison-play-board.md); in the source, not yet in the built loader binary, which refuses the line |
 | `top SEAT CODE...` | The next cards of that seat's Deck, top first, from here on. The rest keep their order |
 | `seed N` | Reseeds the random streams, for a shuffle followed by a draw in one step, a coin, a die, a random pick |
 | `play INDEX [ROW]` | Takes option INDEX of the pending decision. With ROW the option must be that one, byte for byte |

@@ -346,6 +346,10 @@ class Game:
             rng.shuffle(main)
             self._do(f"order {seat} " + " ".join(str(c) for c in main))
         self._do(f"seed {self.start_seed}")
+        # The person chooses which card to discard for hand size at the end of their turn. The networks' seat keeps the
+        # rule of every game they were trained on: the environment discards at random.
+        if self.person is not None:
+            self._do(f"discard_choice {self.person}")
         self._look(first=True)
 
     def _do(self, line):

@@ -15,6 +15,7 @@ After the game the script is replayed by `position.py show` in a fresh process a
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import random
 import subprocess
@@ -82,7 +83,7 @@ def check_pair(views, names, where):
 def one_game(g, pair, order_seed, names, by_id):
     engine = G.Engine(nice=True)
     out = Path(tempfile.mkdtemp(prefix="edison-play-test-"))
-    stats = {"decisions": 0, "remembered": 0, "events": 0}
+    stats = {"decisions": 0, "remembered": 0, "events": 0, "discards": 0}
     try:
         game = G.Game(engine, pair, person=0, order_seed=order_seed, names=names, by_id=by_id, out=out)
         all_names = set(names.values())
@@ -111,6 +112,10 @@ def one_game(g, pair, order_seed, names, by_id):
                 # Summon (from its hand, Deck or Extra Deck, or of a card in a Graveyard), or a Token.
                 if o["code"] is None and seen and views[actor]["msg"] != "select_position":
                     check(seen in allowed, f"{where}: an option's row names {seen}, which the view does not show ({views[actor]['msg']}, spec '{o['spec']}')")
+            v = views[actor]
+            if v["msg"] == "select_card" and v["phase"] == "end" and not v["chain"] and all(o["spec"].startswith("h") for o in v["options"]):
+                stats["discards"] += 1
+                check(actor == 0 and v["turn_player"] == 0, f"{where}: the seat that was not given the choice is asked to discard for hand size")
             before, log_from = game.view, len(game.log)
             # Seat 0 is the "person" here, so game.view is seat 0's view; its decisions are made by the networks' rule too.
             if game.to_act() == "person":
@@ -129,7 +134,9 @@ def one_game(g, pair, order_seed, names, by_id):
                         if not any(n != m and n in m and m in line for m in may):
                             check(False, f"{where}: an event names {n}, which neither view shows")
         game.save()
-        done = subprocess.run([sys.executable, str(P.HERE / "position.py"), "show", str(out / "game.script"), "--json"], capture_output=True, text=True)
+        # The play binary is the loader too, built from the same source, and knows every op this driver writes.
+        done = subprocess.run([sys.executable, str(P.HERE / "position.py"), "show", str(out / "game.script"), "--json"], capture_output=True, text=True,
+                              env={**os.environ, "EDISON_POSITION_BIN": str(G.BIN)})
         if check(done.returncode == 0, f"game {g}: the loader refuses the recorded script: {done.stderr.strip()[-300:]}"):
             shown = json.loads(done.stdout)
             if game.result().get("winner") is not None or game.over:
@@ -147,7 +154,7 @@ def main():
     names, by_id = P.names_by_code(), P.names_by_id()
     lists = sorted(P.decks.registry())
     rng = random.Random(args.seed)
-    total = {"decisions": 0, "remembered": 0, "events": 0}
+    total = {"decisions": 0, "remembered": 0, "events": 0, "discards": 0}
     for g in range(args.games):
         pair = [rng.choice(lists), rng.choice(lists)]
         stats, result = one_game(g, pair, args.seed * 1000 + g, names, by_id)
@@ -155,6 +162,7 @@ def main():
             total[k] += stats[k]
         if (g + 1) % 10 == 0 or g + 1 == args.games:
             print(f"{g + 1} of {args.games} games: {total}, {len(FAILS)} failures", flush=True)
+    check(total["discards"] > 0 or args.games < 20, "no End Phase discard was ever put to the seat that chooses it")
     print("PASS" if not FAILS else f"FAIL: {len(FAILS)} checks", f"over {args.games} games, {total['decisions']} decisions, {total['events']} event lines; "
           f"{total['remembered']} card-views named from memory")
     return 1 if FAILS else 0
