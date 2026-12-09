@@ -1,8 +1,9 @@
 # Card rulings audit: every card the networks know
 
-**Status: measured December 9, 2026, at the owner's request. The engine differs from the Edison rulings in 30
-ways: 28 seen in a duel (one with its cause not isolated) and two more by the owner's rulings on what was
-seen. The owner said to fix them; the fixes are in progress and none is merged.**
+**Status: measured December 9, 2026, at the owner's request. The engine differs from the Edison rulings in 29
+ways: 27 seen in a duel (one with its cause not isolated) and two more by the owner's rulings on what was
+seen. One reported at first, the Gladiator Beast tag-out under Skill Drain, was the test's mistake and is not a
+difference. The owner said to fix them; the fixes are in progress and none is merged.**
 
 ## What was checked
 
@@ -40,7 +41,6 @@ Ordered roughly by how often they would matter in play.
 
 | Card | The ruling | The engine |
 | --- | --- | --- |
-| Gladiator Beasts (Bestiari, Laquari; the same code path for the others) | The tag-out at the end of the Battle Phase can be activated and resolves under Skill Drain | Never offered while Skill Drain is face-up |
 | Royal Oppression | A Set copy can be flipped and used against a Summon that starts no chain | Only the flip is offered (Cyber Dragon, a Synchro Summon); the monster stays. Against an effect it works as ruled. |
 | Future Fusion | Royal Oppression can answer its activation and cannot answer the Standby Phase Summon | The reverse on both counts |
 | Machina Gearframe (Unions) | An effect that destroys the Union and its monster together destroys both | The Union goes and the monster stays (Icarus Attack on both, Black Rose Dragon) |
@@ -60,7 +60,7 @@ Ordered roughly by how often they would matter in play.
 | Gladiator Beast Heraklinos | Its negation resolves even if it is no longer face-up | Flipped by Book of Moon in the chain, nothing is negated |
 | Archlord Kristya | Under Skill Drain it does not return to the Deck | It returns to the top of the Deck |
 | Evil HERO Infernal Prodigy | Draws in the End Phase even if banished from the Graveyard before then | No draw |
-| Beckoning Light | If a chained card leaves fewer LIGHT monsters, fewer cards are discarded | The whole hand is discarded and nothing added |
+| Beckoning Light | If a chained card leaves too few LIGHT monsters, it resolves with no effect: nothing discarded, nothing added | The whole hand is discarded and nothing added |
 | Ehren, Lightsworn Monk | A Set Flip monster it shuffles into the Deck activates its Flip Effect | Never activates (Ryko) |
 | Charge of the Light Brigade | Needs four cards in the Deck | Activates with three and searches nothing |
 | Super-Nimble Mega Hamster | The Flip Effect is mandatory | Optional, and not activated with no Beast in the Deck |
@@ -68,6 +68,16 @@ Ordered roughly by how often they would matter in play.
 | Super Rejuvenation | An opponent's Dragon you Tribute counts for you | No card drawn |
 | Ultimate Offering | Can be chained to itself with one monster in hand | Not offered |
 | Chimeratech Overdragon by Future Fusion with Cyber Phoenix face-up | Future Fusion's link is negated | Overdragon is destroyed when Future Fusion goes; whether the negation ever applied was not isolated |
+
+## Reported as seen, then found wrong
+
+**The Gladiator Beast tag-out under Skill Drain is not a difference.** The first version of this report listed
+it at the top as seen in a duel. The fixer wrote tests for seven Gladiator Beasts and all pass on the unfixed
+engine: with Skill Drain face-up the tag-out is offered as a yes or no question, because it is then the only
+optional trigger, and the audit's test answered no without recognising the question. Its control run had Skill
+Drain face-down, where the offer comes as a chain prompt. So the engine follows the ruling, and the count of
+differences is 29, not 30. Every other difference is being checked a second time the same way: a fix is only
+made after a test of the ruling fails on the unfixed engine.
 
 ## Suspected by reading and refuted in the engine
 
@@ -87,7 +97,7 @@ with no free zone; Black Whirlwind with Blizzard as Chain Link 1.
   opponent's through Soul Exchange may not). The engine does that.
 - **Shrink:** every monster whose ATK is set by its own effect goes to 0, as Chimeratech Fortress Dragon does.
 
-With the first two, the differences seen come to 30. The owner said to fix them. The fixes are being made in
+With the first two, the differences come to 29. The owner said to fix them. The fixes are being made in
 two separate worktrees (`rulings-fix-a`, `rulings-fix-b`), as script overrides wherever a script can do it, each
 with a test that fails before and passes after; a difference that only the core can fix is recorded as a known
 failure with the change it needs, and is decided separately.
