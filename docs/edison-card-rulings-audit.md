@@ -164,6 +164,31 @@ package and is the owner's decision.
 | D14 | Koa'ki Meiru Drago destroyed by battle no longer stops Tragoedia | A monster destroyed by battle keeps its continuous effects until it leaves the field | Every such monster in that window: Jinzo, Kristya, ATK boosts |
 | D15 | Ehren shuffles a Set Flip monster into the Deck and its Flip Effect never activates | A Flip Effect whose trigger was raised on the field may activate wherever the card is now | Flip scripts would run with their card off the field |
 
+**One cause for the three: the Damage Step's sub-steps (the owner, December 9).** The owner pointed out that
+Edison's Damage Step has seven sub-steps and the present game does not. The site's compendium lists them
+(paraphrased): 1 start; 2 a face-down target is flipped, its Flip Effect not yet activated; 3 before damage
+calculation; 4 during damage calculation; 5 after damage calculation: damage is dealt, what is destroyed is
+decided, effects on inflicting battle damage activate; 6 monsters destroyed by battle stop applying their
+effects, "after damage calculation" effects and Flip Effects activate on one Chain; 7 the destroyed monsters
+go to the Graveyard and their effects activate. Its card rulings place Tragoedia in sub-step 5, say a battle-
+destroyed Drago or Kristya stops applying in sub-step 6, and have Red Dragon Archfiend's destruction resolve
+before Flip Effects and D.D. Warrior Lady.
+
+The core (`processor.cpp`, the battle's cases 27 to 34) has the present game's shape. Damage is dealt in case
+27 and nothing may respond; case 30 marks the destroyed monsters, from which moment their effects are off
+(`effect.cpp`, `is_available`); cases 31 and 32 then open one window in which damage triggers, "after damage
+calculation" effects and the delayed Flip Effects all share a Chain. Sub-steps 5 and 6 are one step there,
+entered with the destroyed monsters already silent. That is D13 and D14 exactly, and D15 is the same window's
+Flip Effects refusing a card that left the field in sub-step 3.
+
+So the change to put to the owner is one, not three: under the Edison rule, a window of its own after damage
+is dealt and before the destroyed monsters are marked (sub-step 5), then the present window (sub-step 6), with
+a Flip Effect raised in sub-step 2 allowed to activate there though its card has left. Not yet read: the
+compendium's diagram of which effects trigger in which sub-step (it is a picture, and fetching it needs the
+owner's yes). It also changes more than the three cases: a monster Special Summoned in sub-step 5 (Gorz,
+Tragoedia) is on the field when a Flip Effect chooses its target in sub-step 6, and each player gets one more
+moment to respond in a Damage Step.
+
 **What the networks will meet that they were not trained on.** Secutor asks which of two Gladiator Beasts to
 Summon when one zone is free; Samnite's search is offered after a Forbidden Chalice has worn off; Laquari is
 2100 in more positions; Infernal Prodigy draws from the banished pile. From group A: a Royal Oppression option
