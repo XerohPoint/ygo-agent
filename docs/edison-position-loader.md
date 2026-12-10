@@ -469,6 +469,17 @@ controller Special Summons Tragoedia while Drago is still on the field. The ruli
 Drago, destroyed by battle, still stops that Summon; the players made it. It is one game on a manual
 simulator, and the question is with the owner.
 
+**On core revision r9 (December 10, `batch-g1-v8`): that game follows again.** The owner ruled the Summon
+legal and the core marks a battle loser before sub-step 5 again (revision r9, in the card rulings audit). All
+486 games matched once more on a binary built on it: the same four totals, and 485 games whose script,
+decisions and events are byte for byte those of `batch-g1-v7`, the 174 clean games among them. The one that
+moved is DSENQ02 match 02, back to turn 4 with the files it had in `batch-g1-v6`. Against `batch-g1-v6` one
+game differs, and did already in `batch-g1-v7`, where the comparison of the games not followed read their
+reports only and missed it: in EWCQ13 match 03 a monster attacks a Set Flip monster, takes the damage, and its
+controller is asked about Tragoedia with a yes/no prompt where the old core asked in the chain prompt it
+shared with the Flip Effect. Battle damage effects have their own window now. The answer and everything after
+it are the same; the game is not a clean one, so no row comes from it.
+
 **The owner's answers (December 9).**
 
 - *Super Rejuvenation* counts Dragons discarded by Card Destruction, and only Dragons. By that, the turn in

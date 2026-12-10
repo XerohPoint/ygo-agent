@@ -116,7 +116,8 @@ Edison expert.
   forward-model build scripts expect r5. On December 10 the owner ruled that a battle-destroyed Koa'ki
   Meiru Drago does not stop Tragoedia (an archive game plays it so), against the site: D14 is withdrawn and
   the core is revision r9 (`f57cb16e...`), which marks the loser before sub-step 5 as r5 did; certification
-  622 of 622. The owner ruled that Marshmallon destroyed by Red Dragon Archfiend's effect still inflicts 1000.
+  622 of 622. The position binary, the batch and the rows are made again on r9
+  (`batch-g1-v8`, `rows-v5`): the Drago game follows again, everything else is byte-identical. The owner ruled that Marshmallon destroyed by Red Dragon Archfiend's effect still inflicts 1000.
   Open with the owner: Snowman Eater after Ehren, and Wall of Illusion against Archfiend.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are

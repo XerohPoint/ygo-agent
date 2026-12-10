@@ -302,3 +302,9 @@ Done on December 10 for core revision r7 (`batch-g1-v7`, `rows-v4`): the positio
 totals with the 174 clean games byte-identical, the players' rows are byte-identical to the last set, and
 the parity check on every 20th real row passes (881 rows of 172 games, three networks, no failure). One game
 in the archive contradicts the Drago ruling (DSENQ02 match 02, in the loader's write-up): the owner is asked.
+
+Done again on December 10 for core revision r9 (`batch-g1-v8`, `rows-v5`): the position binary is rebuilt on
+it, the batch gives the same totals, 485 of the 486 games are byte-identical to the r7 batch and DSENQ02 match
+02 follows to turn 4 as it did before r7; the players' rows are byte-identical again and the parity check
+passes (881 rows of 172 games, no failure). The loader's write-up names one prompt that is asked differently
+since r7 in a game that is not followed.

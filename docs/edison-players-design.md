@@ -90,6 +90,10 @@ The baseline and the value head's description above therefore stand unchanged. R
 `EDISON_POSITION_BIN` naming the binary under test: without it the rows come from the tool's own older binary
 and `rank` from the loader's, and the parity check fails for that reason alone.
 
+*And on core revision r9 (December 10).* After the owner's ruling on Koa'ki Meiru Drago the core changed once
+more; `rows-v5`, written from `batch-g1-v8`, is again byte for byte the same in every part file, and the
+parity check passes on the same 881 rows with the same worst differences.
+
 *The baseline by part* (`agree_batch.py`, round 7's three networks, on `batch-g1-v6`; all 174 games read, none
 left out; 17,624 decisions, the rows and the 16 choices of several cards). Shares where the networks' top
 move is the player's, with 95% ranges from resampling games.
