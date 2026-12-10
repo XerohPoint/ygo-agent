@@ -4,7 +4,11 @@
 # tools/edison/forward_model/build.sh is pinned by hash (tools/edison/heldout/m3b-search-manifest.json and the files
 # stage_b_search.py checks), so this repeats its package checks instead of adding a target there: the core package is found
 # by its manifest, every configuration but the certified one is refused, and the library's sha256 must be the certified
-# build's. Keep EXPECT_HARDENING and EXPECT_CORE_SHA256 equal to that file's.
+# build's.
+#
+# Since core revision r7 (December 9, 2026: Edison's Damage Step sub-steps) this file names its own core: the forward
+# model's build.sh stays pinned to r5 for the frozen search studies, and the position loader follows xmake.lua, the
+# revision the certification runs on. The search binaries built by that file therefore play r5's rules.
 #
 # It writes build/forward_model/edison_position and nothing else: one translation unit, no object files, no core-pin.txt.
 # Usage: build.sh [OUTPUT]   OUTPUT, if given, is the path written instead (with the same checks), so a second binary can be
@@ -14,13 +18,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HERE="$ROOT/tools/edison/position"
 FM="$ROOT/tools/edison/forward_model"
 PKG="$HOME/.xmake/packages"
-EXPECT_HARDENING=r5
-EXPECT_CORE_SHA256=4fd0ffdc51f4418f05b75108a44a6d3069d36d92c6f159ce82e0bc0bb1e581c2
+EXPECT_HARDENING=r7
+EXPECT_CORE_SHA256=81641cc9f7db04e190888bbd777de598a80bfbacd4482eeea50c33ec8c8a4671
 
 die() { echo "build.sh: REFUSED: $*" >&2; exit 1; }
 
-grep -q "EXPECT_HARDENING=$EXPECT_HARDENING\$" "$FM/build.sh" && grep -q "EXPECT_CORE_SHA256=$EXPECT_CORE_SHA256\$" "$FM/build.sh" \
-  || die "the forward model's build.sh pins another core; update this file to match it"
 grep -q "edison_early_trigger = true, edison_hardening = \"$EXPECT_HARDENING\"" "$ROOT/xmake.lua" \
   || die "xmake.lua no longer requires edison_hardening = \"$EXPECT_HARDENING\""
 
