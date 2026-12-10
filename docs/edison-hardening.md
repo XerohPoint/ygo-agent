@@ -262,7 +262,9 @@ pinned variant. Instead, the new `edison_hardening` string config installs side 
 | `0548bcc8...`, `edison_hardening = "r4"` | `5ac42d87...` | Never merged: it crashed copied Doom Lord returns. See [the Gold Sarcophagus report](edison-gold-sarcophagus.md) |
 | `5334b050...`, `edison_hardening = "r5"` | `4fd0ffdc...` | What every binary built before December 9 links (position, search, board, the certified module `d1f1f701...`). See [the Gold Sarcophagus report](edison-gold-sarcophagus.md) |
 | `b1528471...`, `edison_hardening = "r6"` | `9e309f79...` | Never merged: its new Damage Step window opened by looking at hidden cards. See [the card rulings audit](edison-card-rulings-audit.md) |
-| `46d46886...`, `edison_hardening = "r7"` | `81641cc9...` | Current in `xmake.lua`: Edison's Damage Step sub-steps 5 and 6 apart. See [the card rulings audit](edison-card-rulings-audit.md) |
+| `46d46886...`, `edison_hardening = "r7"` | `81641cc9...` | Edison's Damage Step sub-steps 5 and 6 apart, with a battle loser still applying its effects in sub-step 5. Superseded by r9 on the owner's ruling. See [the card rulings audit](edison-card-rulings-audit.md) |
+| `c0d1adbb...`, `edison_hardening = "r8"` | `2368f5ff...` | Never merged: silenced the battle loser without marking it, which the scripts do not see |
+| `f57cb16e...`, `edison_hardening = "r9"` | `24d09f76...` | Current in `xmake.lua`: sub-step 5 after the battle-destroyed monsters are marked |
 
 Main's `.xmake` and `build/linux` file digest is unchanged. Evidence:
 [before](../tests/edison/reports/hardening-2026-11-04/baseline-before.txt),

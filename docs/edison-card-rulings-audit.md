@@ -193,10 +193,11 @@ moment to respond in a Damage Step.
 read; they agree with the text above (sub-step 5 is labelled "Post Calculation", sub-step 6 "After
 Calculation"). Under the Edison rule only, and not in a damage calculation that a card effect runs:
 
-- **Sub-step 5 is a window of its own** (`processor.cpp`, the battle's new cases 35 to 37, entered from case 27
-  before the destroyed monsters are marked). Battle damage triggers activate there, with a battle-destroyed
-  monster still applying its effects. No Chain can be started there with a Spell Speed 2 effect that answers
-  no event; once a trigger starts a Chain, the usual responses are allowed.
+- **Sub-step 5 is a window of its own** (`processor.cpp`, the battle's new cases 35 to 37). Battle damage
+  triggers activate there. In r7 it was entered from case 27, before the destroyed monsters are marked, so a
+  battle-destroyed monster still applied its effects there as the site rules; revision r9 below moves it
+  after the marking, on the owner's ruling. No Chain can be started there with a Spell Speed 2 effect that
+  answers no event; once a trigger starts a Chain, the usual responses are allowed.
 - **The window is always opened and is silent.** A player with nothing to choose gets no message
   (`playerop.cpp`, `select_chain`), so an ordinary battle sends exactly what it did, and what a player is
   sent depends only on public events and on that player's own options. A first version (r6, never merged)
@@ -240,10 +241,40 @@ builds the tests do not catch: the D.D. Warrior Lady override written with a pla
 tells it from "the monster that battled"), and the Edison gate removed from the event raised in an
 effect-run damage calculation (no Rule 5 script reads that event).
 
-The certified module, the position binary, the search binaries and the board's binary are still built on
-revision r5. `tools/edison/position/build.sh`, `tools/edison/play/build.sh` and the pinned
-`tools/edison/forward_model/build.sh` expect r5 and refuse this tree until changed; `heldout/stage_b.py`
-(frozen) pins the r5 module's hash.
+The certified module, the search binaries and the board's binary are still built on revision r5.
+`tools/edison/play/build.sh` and the pinned `tools/edison/forward_model/build.sh` expect r5 and refuse this
+tree until changed; `heldout/stage_b.py` (frozen) pins the r5 module's hash. The position loader's build
+script names its own core and follows `xmake.lua`.
+
+**The owner's ruling on Drago, and core revision r9 (December 10).** The rematch on r7 stopped one archive
+game earlier than before (DSENQ02 match 02): a Koa'ki Meiru Drago attacks, loses to Honest, and its controller
+Special Summons Tragoedia with Drago still on the field. Asked, the owner ruled that the Summon is legal,
+against the site's ruling that a battle-destroyed Drago or Kristya still applies in sub-step 5. So D14 is
+withdrawn: a monster destroyed by battle stops applying its effects before the effects of sub-step 5
+activate, as the core had it. Kristya is treated as Drago by analogy (the owner ruled on Drago).
+
+- **r8, never merged:** the losers were left unmarked and the core's own availability check silenced them
+  during the window. The gate showed it was not enough: quick effects of a battle-destroyed monster are kept
+  off only by the scripts' own reading of the mark (68 pool scripts read it), and a battle-destroyed Light and
+  Darkness Dragon still negated Tragoedia.
+- **r9:** sub-step 5 is entered from case 30, after cases 28 to 30 have marked the monsters destroyed by
+  battle, and returns to case 31. In sub-step 5 the loser is in exactly the state it had in the old single
+  window. What remains of the change against revision r5: battle damage effects and Red Dragon Archfiend's
+  effect get a Chain of their own before the "after damage calculation" effects, no free Chain start there,
+  the silent window, the flip triggers after the card has left, and the overrides. Archfiend's effect still
+  destroys a marked Defense Position monster by effect: the monster's "destroyed by battle" effect does not
+  activate and a battle-destroy redirect no longer applies to it (read, and run for Giant Rat, the two D.D.
+  monsters and, by the reviewer, Mystic Tomato).
+
+Evidence for r9, on binaries built the usual way: conformance 274 cases, 264 pass, the ten older recorded
+failures, no pinned Rule 5 observation moved; the certification 622 of 622 with the deterministic replay
+check. 560A (Drago) and 564A (Kristya) now expect the Summon and fail on r7; 560C (Light and Darkness Dragon
+chains and negates nothing) fails on r7 and r8. The Archfiend, Marshmallon, Flip and message-stream fixtures
+give what they gave on r7. A third independent review found no defect: r9 equals r5 on every probe of a
+battle loser (Drago, Kristya, Light and Darkness Dragon, Stardust Dragon, Horus LV8, Heraklinos, Thought
+Ruler Archfiend, Jinzo against a Set Trap, King Tiger Wanghu), and its five broken builds are all caught,
+one only by the Rule 5 pins and one only as a timeout. Not run by anyone: a banishing attacker's redirect, a
+destruction replacement, and Gorz against a negating loser.
 
 **What the networks will meet that they were not trained on.** Secutor asks which of two Gladiator Beasts to
 Summon when one zone is free; Samnite's search is offered after a Forbidden Chalice has worn off; Laquari is

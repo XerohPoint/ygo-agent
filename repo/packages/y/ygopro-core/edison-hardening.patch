@@ -223,11 +223,10 @@ diff --git a/processor.cpp b/processor.cpp
  					newchain.flag = 0;
  					newchain.chain_id = infos.field_id++;
  					newchain.evt = e;
-@@ -1809,6 +1824,15 @@
- 						++core.spe_effect[priority];
+@@ -1810,6 +1825,15 @@
  				}
  			}
-+		}
+ 		}
 +		// Edison Rule 11: a Chain started by the end-of-turn discard takes only negating Spell
 +		// Speed 2 effects and Spell Speed 3 effects.
 +		if(core.duel_rule == 1 && core.hand_adjusted && core.current_chain.size()) {
@@ -236,9 +235,10 @@ diff --git a/processor.cpp b/processor.cpp
 +				return ch.triggering_effect->get_speed() < 3 && !(ch.triggering_effect->category & negating);
 +			});
 +			core.select_chains.erase(keep_end, core.select_chains.end());
- 		}
++		}
  		if(core.current_chain.size() || (core.hint_timing[0] & TIMING_ATTACK) || (core.hint_timing[1] & TIMING_ATTACK))
  			core.spe_effect[priority] = (int32)core.select_chains.size();
+ 		add_process(PROCESSOR_SELECT_CHAIN, 0, 0, 0, priority, core.spe_effect[priority]);
 @@ -2067,6 +2091,7 @@
  				newchain.triggering_player = newchain.triggering_controler;
  		}
@@ -247,18 +247,19 @@ diff --git a/processor.cpp b/processor.cpp
  			if (peffect->type & EFFECT_TYPE_TRIGGER_O)
  				core.new_ochain_b.push_back(newchain);
  			else
-@@ -3067,6 +3092,10 @@
- 		}
- 		reset_phase(PHASE_DAMAGE_CAL);
+@@ -3148,6 +3173,11 @@
+ 		core.selfdes_disabled = FALSE;
  		adjust_all();
-+		// Edison: sub-step 5 comes before the destroyed monsters are marked (cases 35 to 37). An
-+		// effect-run damage calculation resolves inside a Chain and keeps the present order.
+ 		//EVENT_BATTLE_END was here, but this timing does not exist in Master Rule 3
++		// Edison: sub-step 5 (cases 35 to 37) comes here, after the monsters destroyed by battle are
++		// marked and before the "after damage calculation" events of case 31. An effect-run damage
++		// calculation resolves inside a Chain and keeps the present order.
 +		if(core.duel_rule == 1 && !core.effect_damage_step)
 +			core.units.begin()->step = 34;
  		return FALSE;
  	}
- 	case 28: {
-@@ -3158,6 +3187,14 @@
+ 	case 31: {
+@@ -3158,6 +3188,14 @@
  		if(core.attack_target)
  			raise_single_event(core.attack_target, 0, EVENT_BATTLED, 0, 0, PLAYER_NONE, 0, 1);
  		raise_event((card*)0, EVENT_BATTLED, 0, 0, PLAYER_NONE, 0, 0);
@@ -273,15 +274,17 @@ diff --git a/processor.cpp b/processor.cpp
  		process_single_event();
  		process_instant_event();
  		if(core.effect_damage_step) {
-@@ -3245,6 +3282,42 @@
+@@ -3245,6 +3283,44 @@
  		core.units.begin()->step = 38;
  		return FALSE;
  	}
 +	case 35: {
-+		// Edison Damage Step sub-step 5, entered from case 27 once the battle damage has been dealt.
-+		// The monsters that lost the battle are decided (STATUS_BATTLE_RESULT) but not marked: they
-+		// still apply their effects, and an effect that destroys one here destroys it by that effect
-+		// (case 28 then drops it). EVENT_BATTLE_END is raised for effects that activate in this
++		// Edison Damage Step sub-step 5, entered from case 30: the battle damage has been dealt and
++		// the monsters destroyed by battle are marked (STATUS_BATTLE_DESTROYED), so they apply no
++		// effect here, as in the one window this core had before (the owner's ruling of December
++		// 10, 2026: a Koa'ki Meiru Drago destroyed by battle does not stop Tragoedia). They are
++		// still on the field: an effect that destroys one here destroys it by that effect, and
++		// case 33 then drops it. EVENT_BATTLE_END is raised for effects that activate in this
 +		// sub-step without battle damage (Red Dragon Archfiend).
 +		raise_single_event(core.attacker, 0, EVENT_BATTLE_END, 0, 0, PLAYER_NONE, 0, 0);
 +		if(core.attack_target)
@@ -310,13 +313,13 @@ diff --git a/processor.cpp b/processor.cpp
 +		core.substep5_window = FALSE;
 +		core.hint_timing[0] = core.substep5_hint_timing[0];
 +		core.hint_timing[1] = core.substep5_hint_timing[1];
-+		core.units.begin()->step = 27;
++		core.units.begin()->step = 30;
 +		return FALSE;
 +	}
  	case 38: {
  		return FALSE;
  	}
-@@ -3406,7 +3479,8 @@
+@@ -3406,7 +3482,8 @@
  				reason_card = core.attack_target;
  				bd[0] = TRUE;
  			} else {
@@ -326,7 +329,7 @@ diff --git a/processor.cpp b/processor.cpp
  					bd[0] = TRUE;
  					bd[1] = TRUE;
  				}
-@@ -3700,6 +3774,21 @@
+@@ -3700,6 +3777,21 @@
  				pduel->delete_group(ev.event_cards);
  		}
  		core.used_event.clear();

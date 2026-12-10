@@ -19,10 +19,14 @@
   ],
   "560A": [
    "Tragoedia offered yes, Summoned yes",
-   "Rule 5 differs: Koa'ki Meiru Drago ruling: destroyed by battle, it still applies until it is sent to the GY, so Tragoedia cannot be Special Summoned"
+   "Rule 5 meets the same expectation."
   ],
   "560B": [
    "Tragoedia offered yes, Summoned yes",
+   "Rule 5 meets the same expectation."
+  ],
+  "560C": [
+   "Tragoedia offered yes, Special Summoned yes; the Dragon chained to it yes; CL1=P0:98777036 CL2=P0:47297616 CL1=P0:47297616",
    "Rule 5 meets the same expectation."
   ],
   "561A": [
@@ -47,7 +51,7 @@
   ],
   "564A": [
    "Tragoedia offered yes, Summoned yes",
-   "Rule 5 differs: Archlord Kristya ruling: destroyed by battle, it still applies in sub-step 5, so Tragoedia cannot be Special Summoned"
+   "Rule 5 meets the same expectation."
   ],
   "564B": [
    "Gorz Summoned yes, token yes, token ATK 3000; CL1=P0:44330098 CL1=P0:44330098",
@@ -74,11 +78,11 @@
    "Rule 5 meets the same expectation."
   ],
   "568A": [
-   "Shrink offered in the Damage Step before damage calculation yes, after it no; negated links 1; battle loser marked when Divine Wrath answers yes; CL1=P0:98777036 CL2=P1:49010598",
-   "Rule 5 differs: Damage Step sub-steps: an effect that activates on battle damage is answered in sub-step 5, before the monster that lost the battle is marked"
+   "Shrink offered in the Damage Step before damage calculation yes, after it no; negated links 1; sub-step 6 had started when Divine Wrath answers yes; CL1=P0:98777036 CL2=P1:49010598",
+   "Rule 5 differs: Damage Step sub-steps: an effect that activates on battle damage is answered in sub-step 5, before sub-step 6 starts"
   ],
   "568B": [
-   "Shrink offered in the Damage Step before damage calculation yes, after it no; negated links 1; battle loser marked when Divine Wrath answers yes; CL1=P0:7572887 CL2=P1:49010598",
+   "Shrink offered in the Damage Step before damage calculation yes, after it no; negated links 1; sub-step 6 had started when Divine Wrath answers yes; CL1=P0:7572887 CL2=P1:49010598",
    "Rule 5 meets the same expectation."
   ],
   "569A": [

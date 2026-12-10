@@ -113,7 +113,10 @@ Edison expert.
   D13 to D15 are fixed, the certification passes 622 of 622. The position binary is rebuilt on r7 and the
   batch and the players' rows made again (`batch-g1-v7`, `rows-v4`): byte-identical clean games and rows. The
   certified module, the search binaries and the board's binary are still revision r5; the play and
-  forward-model build scripts expect r5. The owner ruled that Marshmallon destroyed by Red Dragon Archfiend's effect still inflicts 1000.
+  forward-model build scripts expect r5. On December 10 the owner ruled that a battle-destroyed Koa'ki
+  Meiru Drago does not stop Tragoedia (an archive game plays it so), against the site: D14 is withdrawn and
+  the core is revision r9 (`f57cb16e...`), which marks the loser before sub-step 5 as r5 did; certification
+  622 of 622. The owner ruled that Marshmallon destroyed by Red Dragon Archfiend's effect still inflicts 1000.
   Open with the owner: Snowman Eater after Ehren, and Wall of Illusion against Archfiend.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are

@@ -18,8 +18,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HERE="$ROOT/tools/edison/position"
 FM="$ROOT/tools/edison/forward_model"
 PKG="$HOME/.xmake/packages"
-EXPECT_HARDENING=r7
-EXPECT_CORE_SHA256=81641cc9f7db04e190888bbd777de598a80bfbacd4482eeea50c33ec8c8a4671
+EXPECT_HARDENING=r9
+EXPECT_CORE_SHA256=24d09f764d94dc763a6b8f50ca1686f48518bae10b21cd71ac9676171df36985
 
 die() { echo "build.sh: REFUSED: $*" >&2; exit 1; }
 

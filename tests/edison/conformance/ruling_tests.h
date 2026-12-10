@@ -1880,8 +1880,36 @@ inline void drago_tragoedia(ConfAssets& a, int rule, bool trace, bool drago) {
   setup(!p.battles.empty() && p.zone_has(0, LOCATION_GRAVE, defender) && p.d.lp(0) == 8000 - (drago ? 1100 : 1250),
         "The defender was not destroyed by battle with damage");
   observed("Tragoedia offered " + yn(p.offered(tragoedia, 0)) + ", Summoned " + yn(p.zone_has(0, LOCATION_MZONE, tragoedia)));
-  if (drago) expect_rule(!p.zone_has(0, LOCATION_MZONE, tragoedia), "Koa'ki Meiru Drago ruling: destroyed by battle, it still applies until it is sent to the GY, so Tragoedia cannot be Special Summoned");
+  // The site's ruling has a battle-destroyed Drago still stop the Summon. The owner ruled the other way on
+  // December 10, 2026, and a tournament game in the archive plays it so (DSENQ02 match 02).
+  if (drago) expect_rule(p.zone_has(0, LOCATION_MZONE, tragoedia), "The owner's ruling: a Koa'ki Meiru Drago destroyed by battle no longer stops Tragoedia from being Special Summoned");
   else expect_rule(p.zone_has(0, LOCATION_MZONE, tragoedia), "Tragoedia is Special Summoned on battle damage");
+}
+
+// Blue-Eyes attacks an Attack Position Light and Darkness Dragon in turn 2; Tragoedia is in the defender's hand.
+// The Dragon's negation is a mandatory quick effect and is chained, but a Dragon marked as destroyed by battle
+// negates nothing when it resolves (its script reads the mark). In sub-step 5 the loser must already be marked.
+inline constexpr uint32_t light_and_darkness_dragon = 47297616;
+inline void ladd_tragoedia(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(light_and_darkness_dragon, 0, 0);
+  p.hand(tragoedia, 0);
+  p.hand(jerry_beans, 0);
+  p.monster(blue_eyes, 1);
+  p.accept(tragoedia);
+  p.chain(tragoedia);
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, light_and_darkness_dragon);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && p.d.lp(0) == 7800 && !p.zone_has(0, LOCATION_MZONE, light_and_darkness_dragon),
+        "Light and Darkness Dragon was not destroyed by battle with 200 damage");
+  const bool chained = p.chain_text().find("CL2=P0:47297616") != std::string::npos;
+  observed("Tragoedia offered " + yn(p.offered(tragoedia, 0)) + ", Special Summoned " + yn(p.moved(tragoedia, LOCATION_MZONE, LOCATION_HAND)) +
+           "; the Dragon chained to it " + yn(chained) + ";" + p.chain_text());
+  expect_rule(p.moved(tragoedia, LOCATION_MZONE, LOCATION_HAND),
+              "A monster destroyed by battle is marked before sub-step 5: Light and Darkness Dragon does not negate Tragoedia");
 }
 
 // Ehren (or Blue-Eyes, a control) attacks a Set Ryko in turn 2; Ryko's Flip Effect can destroy Waboku.
@@ -1970,7 +1998,7 @@ inline bool substep6_started(const Play& p) {
   }
   return false;
 }
-// Whether this player's monster of that code is marked as destroyed by battle (sub-step 6 marks it).
+// Whether this player's monster of that code is marked as destroyed by battle (it is from sub-step 5 on).
 inline bool battle_marked(const Play& p, int player, uint32_t code) {
   for (card* c : p.zone(player, LOCATION_MZONE))
     if (c->data.code == code) return c->is_status(STATUS_BATTLE_DESTROYED);
@@ -2104,8 +2132,9 @@ inline void kristya_tragoedia(ConfAssets& a, int rule, bool trace) {
   setup(!p.zone_has(0, LOCATION_MZONE, kristya) && p.zone_has(0, LOCATION_DECK, kristya) && !p.damage.empty(),
         "Kristya was not destroyed by battle with damage and returned to the Deck");
   observed("Tragoedia offered " + yn(p.offered(tragoedia, 0)) + ", Summoned " + yn(p.zone_has(0, LOCATION_MZONE, tragoedia)));
-  expect_rule(!p.zone_has(0, LOCATION_MZONE, tragoedia),
-              "Archlord Kristya ruling: destroyed by battle, it still applies in sub-step 5, so Tragoedia cannot be Special Summoned");
+  // As 560A: the site's ruling names Kristya beside Drago; the owner's ruling on Drago is applied to both.
+  expect_rule(p.zone_has(0, LOCATION_MZONE, tragoedia),
+              "By the owner's ruling on Koa'ki Meiru Drago: an Archlord Kristya destroyed by battle no longer stops Tragoedia from being Special Summoned");
 }
 
 // Blue-Eyes attacks directly in turn 2; the defender controls nothing and has Gorz in hand.
@@ -2210,16 +2239,15 @@ inline void no_atk_modifier_after_calc(ConfAssets& a, int rule, bool trace, bool
   p.accept(answered);
   p.chain(answered);
   p.chain_when(wrath, [&p, answered] { return p.activated(answered); });
-  bool shrink_before = false, shrink_after = false, wrath_seen = false, loser_marked = false;
-  const uint32_t loser = substep5 ? jerry_beans : dd_warrior_lady;
+  bool shrink_before = false, shrink_after = false, wrath_seen = false, in_substep6 = false;
   p.hook = [&](const Event& e) {
     if (e.kind == MSG_SELECT_CHAIN && Play::listed(e.cards, shrink) && p.d.phase() == PHASE_DAMAGE)
       (p.battles.empty() ? shrink_before : shrink_after) = true;
-    // When the Counter Trap can answer, the monster that lost the battle is not yet marked in sub-step 5 and is
-    // marked in sub-step 6. This is what tells the two windows apart.
+    // What tells the two windows apart is the hint that opens sub-step 6 (substep6_started): it has not been
+    // sent when the Counter Trap can answer in sub-step 5. The monster that lost the battle is marked in both.
     if (e.kind == MSG_SELECT_CHAIN && Play::listed(e.cards, wrath) && p.activated(answered) && !wrath_seen) {
       wrath_seen = true;
-      loser_marked = battle_marked(p, 0, loser);
+      in_substep6 = substep6_started(p);
     }
     return false;
   };
@@ -2231,11 +2259,11 @@ inline void no_atk_modifier_after_calc(ConfAssets& a, int rule, bool trace, bool
   setup(!p.battles.empty() && shrink_before && p.activated(answered),
         "No battle, Shrink was never offered before damage calculation, or the answered effect did not activate");
   observed("Shrink offered in the Damage Step before damage calculation " + yn(shrink_before) + ", after it " + yn(shrink_after) +
-           "; negated links " + std::to_string(p.negated.size()) + "; battle loser marked when Divine Wrath answers " + yn(loser_marked) + ";" + p.chain_text());
+           "; negated links " + std::to_string(p.negated.size()) + "; sub-step 6 had started when Divine Wrath answers " + yn(in_substep6) + ";" + p.chain_text());
   expect_rule(!shrink_after, "Damage Step sub-steps: an ATK-modifying card cannot be activated after damage calculation");
-  expect_rule(wrath_seen && loser_marked == !substep5, substep5
-              ? "Damage Step sub-steps: an effect that activates on battle damage is answered in sub-step 5, before the monster that lost the battle is marked"
-              : "Damage Step sub-steps: an after-damage-calculation effect is answered in sub-step 6, once the monster that lost the battle is marked");
+  expect_rule(wrath_seen && in_substep6 == !substep5, substep5
+              ? "Damage Step sub-steps: an effect that activates on battle damage is answered in sub-step 5, before sub-step 6 starts"
+              : "Damage Step sub-steps: an after-damage-calculation effect is answered in sub-step 6");
   expect_rule(links_are(p, {{1, answered}, {2, wrath}}) && p.negated.size() == 1,
               "Damage Step sub-steps: a Counter Trap can answer an effect activated after damage calculation");
 }
@@ -2475,7 +2503,7 @@ inline void condenser_substep5(ConfAssets& a, int rule, bool trace, bool activat
   observed("Damage Condenser offered in sub-step 5 " + std::to_string(in5) + " times, later " + std::to_string(later) + " times; activated " +
            yn(p.activated(condenser)) + "; battle loser marked at an offer " + yn(loser_marked) + "; Mystical Elf Summoned " +
            yn(p.zone_has(0, LOCATION_MZONE, mystical_elf)) + ";" + p.chain_text());
-  expect_rule(in5 == 1 && later == 0 && !loser_marked, "Damage Step sub-step 5: a Trap that answers battle damage is offered in sub-step 5 only");
+  expect_rule(in5 == 1 && later == 0, "Damage Step sub-step 5: a Trap that answers battle damage is offered in sub-step 5 only");
   if (activate) expect_rule(p.activated(condenser) && p.zone_has(0, LOCATION_MZONE, mystical_elf), "Damage Condenser resolves in sub-step 5");
 }
 
@@ -2730,14 +2758,15 @@ inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
   r.both("559B", "BLUE-EYES ATTACKS D.D. WARRIOR LADY", "Both are banished.", [&a, t](int o, bool) { rda_ddwl(a, o, t, false); });
   r.both("559C", "RED DRAGON ARCHFIEND ATTACKS D.D. WARRIOR", "Archfiend's effect resolves first; it is not banished.", [&a, t](int o, bool) { rda_dd_warrior(a, o, t, true); });
   r.both("559D", "BLUE-EYES ATTACKS D.D. WARRIOR", "Both are banished.", [&a, t](int o, bool) { rda_dd_warrior(a, o, t, false); });
-  r.both("560A", "KOA'KI MEIRU DRAGO DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia cannot be Special Summoned.", [&a, t](int o, bool) { drago_tragoedia(a, o, t, true); });
+  r.both("560A", "KOA'KI MEIRU DRAGO DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia is Special Summoned.", [&a, t](int o, bool) { drago_tragoedia(a, o, t, true); });
   r.both("560B", "JERRY BEANS DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia is Special Summoned.", [&a, t](int o, bool) { drago_tragoedia(a, o, t, false); });
+  r.both("560C", "LIGHT AND DARKNESS DRAGON DESTROYED BY BATTLE, TRAGOEDIA", "The Dragon's chained effect negates nothing; Tragoedia is Special Summoned.", [&a, t](int o, bool) { ladd_tragoedia(a, o, t); });
   r.both("561A", "EHREN SHUFFLES A SET RYKO", "Ryko's Flip Effect activates.", [&a, t](int o, bool) { ehren_flip(a, o, t, true); });
   r.both("561B", "BLUE-EYES ATTACKS A SET RYKO", "Ryko's Flip Effect activates.", [&a, t](int o, bool) { ehren_flip(a, o, t, false); });
   r.both("562A", "TRAGOEDIA SUMMONED IN SUB-STEP 5, THEN RYKO'S FLIP EFFECT", "Ryko can target the Tragoedia Summoned on that battle's damage.", [&a, t](int o, bool) { substep5_summon_is_flip_target(a, o, t); });
   r.both("563A", "TRAGOEDIA AND D.D. WARRIOR LADY AFTER ONE BATTLE", "Two Chains, Tragoedia's first.", [&a, t](int o, bool) { damage_trigger_then_ddwl(a, o, t, false); });
   r.both("563B", "AIRKNIGHT PARSHATH ATTACKS D.D. WARRIOR LADY", "Two Chains, Parshath's draw first.", [&a, t](int o, bool) { damage_trigger_then_ddwl(a, o, t, true); });
-  r.both("564A", "ARCHLORD KRISTYA DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia cannot be Special Summoned.", [&a, t](int o, bool) { kristya_tragoedia(a, o, t); });
+  r.both("564A", "ARCHLORD KRISTYA DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia is Special Summoned.", [&a, t](int o, bool) { kristya_tragoedia(a, o, t); });
   r.both("564B", "GORZ ON A DIRECT ATTACK", "Gorz and its token are Summoned.", [&a, t](int o, bool) { gorz_direct(a, o, t); });
   r.both("565A", "RED DRAGON ARCHFIEND ATTACKS A SET RYKO", "Archfiend's effect resolves, then Ryko's Flip Effect activates on a new Chain.", [&a, t](int o, bool) { rda_flip(a, o, t, ryko); });
   r.both("565B", "RED DRAGON ARCHFIEND ATTACKS A SET SNOWMAN EATER", "Archfiend's effect resolves, then Snowman Eater's effect activates on a new Chain.", [&a, t](int o, bool) { rda_flip(a, o, t, snowman_eater); });

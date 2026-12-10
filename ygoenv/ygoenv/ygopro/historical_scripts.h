@@ -3263,7 +3263,7 @@ end
   // Red Dragon Archfiend: in Edison its "destroy all Defense Position monsters your opponent controls" effect
   // activates and resolves in sub-step 5 of the Damage Step, before D.D. Warrior Lady or a Flip Effect can
   // activate in sub-step 6. Under the Edison rule the core raises EVENT_BATTLE_END in sub-step 5
-  // (edison-hardening r7, process_battle_command case 35); the pinned script uses EVENT_BATTLED, sub-step 6.
+  // (edison-hardening r7 and later, process_battle_command case 35); the pinned script uses EVENT_BATTLED, sub-step 6.
   // Source: https://edisonformat.net/card?name=Red%20Dragon%20Archfiend
   if(name == "c70902743.lua") return R"lua(
 --レッド・デーモンズ・ドラゴン
