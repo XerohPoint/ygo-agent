@@ -1,12 +1,12 @@
 # Learning from the players' games: design
 
 **Status: design, written December 9, 2026 at the owner's request, who said to start stage 0 the same day.
-Stage 0's row writer is built, reviewed independently and fixed (`tools/edison/players/`): 11,713 rows from the
-128 clean games, the same probabilities as the engine's own ranking to five parts in a million, no row changed
-by the opponent's hidden cards. The matcher's fixes have since raised the clean games to 174 (exam 50,
-validation 40, training 84 by the same split; 8,612, 6,997 and 12,736 decisions before the row writer's
-filters), on the engine before the card-rulings fixes. The baseline and the value head's description wait for
-the batch to be run again on the fixed engine, after which the rows are written again.
+Stage 0's row writer is built, reviewed independently and fixed (`tools/edison/players/`). On the engine with
+the card-rulings fixes the matcher follows 174 of the 486 games cleanly, and the rows written from them are
+17,608 (exam 5,170 from 50 games, validation 4,036 from 39, training 8,402 from 85), the same probabilities as
+the engine's own ranking to about one part in 100,000, no row changed by the opponent's hidden cards. The value
+head is described below: two or three turns before the end it tells the winner better than counting cards
+does, earlier it does not. The baseline by part is being taken.
 Nothing is trained or played.**
 
 ## The problem, and why this is the next thing to try
@@ -72,6 +72,61 @@ three parts together and stage 0 takes them again by part.
    whether stage 2 adds the game's result as a target; it trains nothing.
 4. **Independent review** of the row writer and its tests before stage 1.
 
+**Stage 0's results on the fixed engine (December 9).**
+
+*Rows.* `player_rows.py` on `batch-g1-v6` with the rebuilt position binary: 174 games taken, none left out,
+28,457 decisions, 17,624 candidates, 17,608 rows. By kind: chain prompts 8,436, main-phase decisions 5,927,
+card choices 1,387, battle-phase decisions 1,357, effect yes/no 465, Tributes 36. By evidence: line 8,618,
+result 8,505, only-follows 485. The writer's five checks pass on that binary, and on every twentieth row
+(881 rows of 172 games, three networks) the probabilities computed from the row differ from the binary's
+`rank` by at most 1.2 parts in 100,000 and the value by 2 in a million. Rows and `rank` come from one binary
+in this run; the earlier run checked one binary's rows against another's ranking.
+
+*The value head on the players' games* (`value_describe.py`; the 124 training and validation games, 12,438
+decisions; the exam part's files not opened). The estimate is the mean of round 7's three value heads at the
+acting player's decision. "Separation" is the chance that a winner's decision scores higher than a loser's;
+0.5 is no knowledge. It is given for the head and for three things the head is handed: the card gap (the
+acting player's hand and field less the opponent's), the Life Point gap, and whether the acting player is the
+turn player. Turns left are counted from the last turn in which anything is decided. Ranges are 95%, from
+resampling games. "Within games" is the head's separation inside each game where both players decide in the
+group, averaged.
+
+| Turns left | Decisions | The head | Card gap | Life Point gap | Turn player | The head within games |
+|---|---|---|---|---|---|---|
+| The last turn | 1,124 | 0.96 (0.91 to 0.98) | 0.82 (0.72 to 0.90) | 0.90 | 0.88 | 0.91 (48 games) |
+| 1 | 1,481 | 0.86 (0.76 to 0.94) | 0.61 (0.49 to 0.71) | 0.80 | 0.26 | 0.85 (63) |
+| 2 or 3 | 2,791 | 0.77 (0.67 to 0.86) | 0.69 (0.61 to 0.77) | 0.64 | 0.55 | 0.78 (115) |
+| 4 to 6 | 3,072 | 0.71 (0.60 to 0.80) | 0.81 (0.73 to 0.87) | 0.48 | 0.68 | 0.68 (89) |
+| 7 or more | 3,970 | 0.57 (0.42 to 0.71) | 0.61 (0.46 to 0.75) | 0.49 | 0.48 | 0.57 (60) |
+| All | 12,438 | 0.73 (0.65 to 0.80) | 0.70 (0.62 to 0.77) | 0.61 | 0.55 | 0.74 (124) |
+
+Read with these in mind:
+
+- *The last two turns are mostly arithmetic.* The winner makes 77% of the last turn's decisions and the Life
+  Point gap alone separates at 0.90 there. The head is above both, but little of that is judgement.
+- *Two or three turns out the head is ahead of every count* (0.77 against 0.69 and 0.64), and it holds inside
+  single games (0.78).
+- *Four to six turns out the card gap separates better than the head* (0.81 against 0.71; inside single games
+  the head is at 0.68). The head is handed the counts the gap is made of, so it is not using them fully.
+- *Seven turns or more out neither tells anything.* With winner and loser swapped in a random half of the games
+  (400 draws) the head's separation over all decisions is 0.49 on average and reaches from 0.41 to 0.57 by
+  chance alone; 0.57 with a range of 0.42 to 0.71 is inside that.
+- *The head is optimistic.* Its mean is +0.17; with seven turns or more left it is above zero for the eventual
+  winner (0.25) and the loser (0.15) alike.
+- By card-gap class the head separates at 0.67 to 0.71, so it does read something the count does not.
+
+So the answer to stage 0's question is partial. The head tells the winner two or three turns before the end
+better than counting does; earlier than that it tells less than the card count, and from seven turns out
+nothing. Under stage 2's rule this leaves the games' results as a target open rather than ruled out, to be
+settled when stage 2's rule is written. Limits: these are the games the matcher could follow, 121 of the 124
+end by a concession, and decisions of different games are pooled (the within-games column guards that).
+
+The tool was read by a second reviewer, who found its arithmetic, the winner, the seats and the card counts
+right, and four ways the first version's figures misled: a share of "signs called right" that followed who
+acts more than what the head knows, the same in a game-by-game table, turns counted from a last turn in which
+nothing was played (25 games), and a control drawn once. All four are changed and the figures above are the
+second run's; the reviewer's own recounts agree with them.
+
 ## Stage 1. The players' moves as a second teacher
 
 For each round-7 network (1702, 1703, 1704), two copies are trained from it with the search loop's settings
@@ -100,6 +155,16 @@ the player rows'.
   matcher's, not the player's. They are not rows.
 - *Unknown cards.* 38% of rows show a card the networks read as the unknown row. They are kept, as said under
   the risks.
+- *Copies in different states (added with the rows of the fixed engine).* In 13 of the 17,608 rows the player's
+  option shares its group with a copy that differs in more than its zone: one of two Swap Frogs, Dupe Frogs,
+  Rykos, Dark Grephers or Armor Masters. There the log's zone tells the copies apart, so the target is the player's own option and not the group. The rows mark them (`chosen_shared` 2).
+- *Yes/no prompts.* 90 decisions are the engine's plain yes/no prompt (Ryko's destruction, and since the rule
+  fixes Mega Hamster's Summon at resolution); about 75 of them are established by the log. The row writer and
+  `agree_batch.py` take `review.py`'s kinds, which do not include that prompt, so they are not rows. Left as
+  it is: under half a percent of the rows, and adding the kind would change what the earlier readings counted.
+
+The figures above are of the first 128 games; on the 174 games of the fixed engine, 44% of rows are prompts let
+pass, 36% show an unknown card, and 16 decisions choosing several cards are dropped.
 
 **Settings.** Four are tried: *s* of 0.5 and 1.0, *w* of 1 and 4. The one with the highest share of the
 player's own moves on the validation part, averaged over the three networks, is kept. If none beats the twin

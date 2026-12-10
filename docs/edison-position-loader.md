@@ -1,9 +1,11 @@
 # Edison position loader
 
 **Status: the loader works and passes its acceptance test, and a matcher turns Dueling Book replay logs into loader
-scripts (December 8, 2026). On our own games rendered as logs it follows 185 of 240 cleanly; of the archive's 486
+scripts (December 8, 2026). On our own games rendered as logs it follows 185 of 240 cleanly (184 on the engine
+with the card-rulings fixes); of the archive's 486
 first games with both lists published, 88 (18%) as typed and 39 more with four logging habits written out
-(December 9; all 486 tried: 128, 26%; with three fixes from the diagnosis of the rest, 174, 36%). Both were
+(December 9; all 486 tried: 128, 26%; with three fixes from the diagnosis of the rest, 174, 36%, and 174 again
+on the engine with the card-rulings fixes). Both were
 reviewed independently and the findings fixed. The
 owner graded the ten positions of one game where the networks differ from the player: all ten are the networks'
 mistakes. Over all 88 games the networks' move is the player's in 45% of the player's own moves (28% by chance):
@@ -419,7 +421,43 @@ Goyo Guardian's move, Super Rejuvenation's miscounts, the Hamster shown face-up 
 take-backs and an activation left unresolved at a concession are not written into the matcher either.
 
 *The engine under this batch is the one before the card-rulings fixes* ([the audit](edison-card-rulings-audit.md)).
-The batch is to be run again on the fixed engine, and the players' rows made from that run.
+
+**The same batch on the engine with the card-rulings fixes (December 9, `batch-g1-v6`): 174 clean again.** The
+position binary was rebuilt on the fixed engine (the old one is kept beside it as
+`edison_position-before-rulings-fixes`); the loader's acceptance test, the log reader's test, the matcher's
+unit checks and the review tool's test pass on it, and our own games rendered as logs follow cleanly in 184
+of 240 (185 before; the floor is 180). All 486 games were then matched again with the same matcher and budget.
+
+| | before the fixes (`v5`) | after (`v6`) |
+|---|---|---|
+| Followed, Life Points equal throughout, replay equal | 174 | 174 |
+| Followed to the last card change, last lines unmet | 22 | 23 |
+| Followed with a Life Point gap | 3 | 2 |
+| Not followed (budget; options exhausted) | 287 (278; 9) | 287 (278; 9) |
+| Decisions in the clean games | 28,345 | 28,457 |
+| Clean games ended by the engine with the log's winner | 19 | 19 |
+
+The 174 hold 13,459 decisions established by a line, 8,602 by a result, 540 that only follow, 1,089 inferred
+and 4,767 with nothing; they come from 66 tournaments, and by the split of the players design 50 are exam
+games, 39 validation and 85 training. Four games changed class, and each was looked at:
+
+- Two follow that did not, both through Royal Oppression as the fixes now have it: one against Archlord
+  Kristya's Special Summon from the hand (EWCQ08 match 13, now clean, in 17 seconds where the search had run
+  out), one chained to Future Fusion's activation (EGWCQ23 match 07, now to the last card change).
+- One clean game ran out of budget in a loop of Ultimate Offering and Swap Frog (SESB14 match 14): the fixed
+  Offering is offered again in every chain and the search has more to try. Run alone at five times the budget
+  it follows cleanly with an equal replay, so this one is cost.
+- One game with a Life Point gap is now not followed (PBR47 match 02). The gap was Royal Oppression's 800
+  against a Special Summon from the hand, which the fixed engine plays. Two turns later the search answers
+  Treeborn Frog's prompt in the Standby Phase, Royal Oppression negates it for 800, and it does so again and
+  again, each 800 fitting a line the log has further on; the log's player declined the Frog there. At five
+  times the budget it still stops in that place. It reads as the search's order and not as a rule, but it was
+  not followed to the end.
+
+Of the 173 games clean in both runs, 151 have the same script byte for byte and 22 differ, by the prompts the
+fixes add or move: Mega Hamster's question is now the plain yes/no at resolution (13 games), a chain window
+that was not there (5), a card choice that now ends with "finish" (2), Ultimate Offering taken in a chain (1),
+and one game whose decisions are the same and only the script's lines differ.
 
 **The owner's answers (December 9).**
 

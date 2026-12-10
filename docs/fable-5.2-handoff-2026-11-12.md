@@ -96,10 +96,16 @@ Edison expert.
   tag-out under Skill Drain, was the audit test's mistake). The owner said to fix them: 22
   script overrides in `historical_scripts.h` (conformance tests 500 to 561) are reviewed and merged on the local
   branch; the merged engine passes the certification, 619 of 619, built in worktree `rulings-fix-b`. Three need
-  the core and are known failures D13 to D15, the owner's decision. Still to do: rebuild every binary in use
-  (position binary, board, search), then rerun the matcher's batch and the players' rows on the fixed engine; the
-  board server needs a restart to play with the fixes, the owner's call. The owner ruled Shrink on a 2100 Laquari gives 900.
-  The stage 0 row writer of the players design is built and reviewed (`tools/edison/players/`).
+  the core and are known failures D13 to D15, the owner's decision. The position binary
+  (`build/forward_model/edison_position`) is rebuilt on the fixed engine and the matcher's batch run again on it
+  (`batch-g1-v6`: 174 of 486 clean, as before the fixes). Still on the old rules: the search binaries and the
+  board's binary; the board server needs a rebuild and a restart to play with the fixes, the owner's call. The
+  owner ruled Shrink on a 2100 Laquari gives 900.
+  Stage 0 of the players design (`tools/edison/players/`, `docs/edison-players-design.md`): the row writer is
+  built and reviewed, 17,608 rows are written from the 174 games (`build/edison-players/rows-v3`, outside the
+  repository), and the value head is described (`value_describe.py`): it tells the winner two or three turns
+  before the end better than counting cards, earlier not. The baseline by part (`agree_batch.py`, output
+  `build/edison-position/agree-g1-v6/round7`) was running when this was written.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

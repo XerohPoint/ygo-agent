@@ -179,3 +179,8 @@ A fix needs a conformance fixture that fails before and passes after, the certif
 independent review, as the November defects had. The networks were trained on the present behaviour, and the
 board server must be restarted to play with a changed script. After the fixes are merged every binary is
 rebuilt, and the matcher's batch and the players' rows are made again on the fixed engine.
+
+Done on December 9 for the position binary, the matcher's batch and the players' rows
+([the loader's write-up](edison-position-loader.md), `batch-g1-v6`): 174 of 486 games follow cleanly as before,
+two more through Royal Oppression as fixed, two fewer for the search's cost. The search binaries and the
+board's binary are not rebuilt.
