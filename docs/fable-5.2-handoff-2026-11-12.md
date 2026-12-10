@@ -105,7 +105,10 @@ Edison expert.
   built and reviewed, 17,608 rows are written from the 174 games (`build/edison-players/rows-v3`, outside the
   repository), and the value head is described (`value_describe.py`): it tells the winner two or three turns
   before the end better than counting cards, earlier not. The baseline by part (`agree_batch.py`, output
-  `build/edison-position/agree-g1-v6/round7`) was running when this was written.
+  `build/edison-position/agree-g1-v6/round7`): round 7's top move is the player's own move in 45.8% of the exam
+  part, 43.2% of validation and 45.0% of training. Stage 0 is done; stage 1 (training) is not started.
+  The three core-only differences were traced, on the owner's pointer, to Edison's seven Damage Step sub-steps:
+  the core merges sub-steps 5 and 6 (`docs/edison-card-rulings-audit.md`); the change waits for the owner's yes.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

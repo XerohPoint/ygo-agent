@@ -6,7 +6,8 @@ the card-rulings fixes the matcher follows 174 of the 486 games cleanly, and the
 17,608 (exam 5,170 from 50 games, validation 4,036 from 39, training 8,402 from 85), the same probabilities as
 the engine's own ranking to about one part in 100,000, no row changed by the opponent's hidden cards. The value
 head is described below: two or three turns before the end it tells the winner better than counting cards
-does, earlier it does not. The baseline by part is being taken.
+does, earlier it does not. The baseline by part is taken: round 7 plays the player's own move 45% of the time
+on each part, as on the first 88 games.
 Nothing is trained or played.**
 
 ## The problem, and why this is the next thing to try
@@ -81,6 +82,29 @@ result 8,505, only-follows 485. The writer's five checks pass on that binary, an
 (881 rows of 172 games, three networks) the probabilities computed from the row differ from the binary's
 `rank` by at most 1.2 parts in 100,000 and the value by 2 in a million. Rows and `rank` come from one binary
 in this run; the earlier run checked one binary's rows against another's ranking.
+
+*The baseline by part* (`agree_batch.py`, round 7's three networks, on `batch-g1-v6`; all 174 games read, none
+left out; 17,624 decisions, the rows and the 16 choices of several cards). Shares where the networks' top
+move is the player's, with 95% ranges from resampling games.
+
+| | Exam (50 games) | Validation (39) | Training (85) | All (174) |
+|---|---|---|---|---|
+| Every established decision | 57.8 | 56.3 | 59.0 | 58.0 (55.9 to 60.0) |
+| **The player's own moves (reading A's ground)** | **45.8** (42.7 to 49.0) | **43.2** (40.4 to 46.3) | **45.0** (42.9 to 47.2) | 44.8 (43.4 to 46.5) |
+| The same by a search of 64 | 46.6 | 45.6 | 46.3 | 46.2 |
+| The same choosing at random | 27.9 | 27.6 | 28.6 | 28.2 |
+| Prompts the player let pass | 68.3 | 68.0 | 71.9 | 70.0 |
+| Prompts the player answered by acting | 75.6 | 77.4 | 78.3 | 77.2 |
+| Leaves the Main Phase where the player leaves | 25.8 | 24.0 | 25.8 | 25.4 |
+| Leaves where the player goes on | 5.9 | 4.3 | 6.6 | 5.9 |
+| **Reading B's ground (the two lines above, the first less the second)** | **19.9** | **19.7** | **19.2** | 19.5 |
+
+The three parts stand alike, and where the first 88 games stood before the rule fixes (57.9, 45.4, and 26.4
+less 6.0). By kind over all games: main-phase decisions 36.5, battle-phase 68.3, chain prompts 69.6, effect
+yes/no 95.1, card choices 56.0, Tributes 86.1. The commonest differences are as before: the networks answer
+a prompt the player let pass (2,290 decisions), choose another card (617), and act where the player ends the
+turn (314) or goes to the Battle Phase (310). The split by part is computed from the tool's own per-game rows
+with its own sums; the tool's summary does not carry it.
 
 *The value head on the players' games* (`value_describe.py`; the 124 training and validation games, 12,438
 decisions; the exam part's files not opened). The estimate is the mean of round 7's three value heads at the
