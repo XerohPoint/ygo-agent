@@ -265,3 +265,9 @@ Done on December 9 for the position binary, the matcher's batch and the players'
 ([the loader's write-up](edison-position-loader.md), `batch-g1-v6`): 174 of 486 games follow cleanly as before,
 two more through Royal Oppression as fixed, two fewer for the search's cost. The search binaries and the
 board's binary are not rebuilt.
+
+Done on December 10 for core revision r7 (`batch-g1-v7`, `rows-v4`): the position binary is rebuilt on it
+(its build script names its own core now; the forward model's stays pinned to r5), the batch gives the same
+totals with the 174 clean games byte-identical, the players' rows are byte-identical to the last set, and
+the parity check on every 20th real row passes (881 rows of 172 games, three networks, no failure). One game
+in the archive contradicts the Drago ruling (DSENQ02 match 02, in the loader's write-up): the owner is asked.

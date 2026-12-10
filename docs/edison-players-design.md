@@ -83,6 +83,13 @@ result 8,505, only-follows 485. The writer's five checks pass on that binary, an
 `rank` by at most 1.2 parts in 100,000 and the value by 2 in a million. Rows and `rank` come from one binary
 in this run; the earlier run checked one binary's rows against another's ranking.
 
+*The same rows on core revision r7 (December 10).* Written again from `batch-g1-v7` with the position binary
+built on the core with the Damage Step sub-steps (`rows-v4`, beside `rows-v3` outside the repository): every
+part file is byte for byte the last set's, and the same parity check passes with the same worst differences.
+The baseline and the value head's description above therefore stand unchanged. Run the writer's tests with
+`EDISON_POSITION_BIN` naming the binary under test: without it the rows come from the tool's own older binary
+and `rank` from the loader's, and the parity check fails for that reason alone.
+
 *The baseline by part* (`agree_batch.py`, round 7's three networks, on `batch-g1-v6`; all 174 games read, none
 left out; 17,624 decisions, the rows and the 16 choices of several cards). Shares where the networks' top
 move is the player's, with 95% ranges from resampling games.

@@ -459,6 +459,16 @@ fixes add or move: Mega Hamster's question is now the plain yes/no at resolution
 that was not there (5), a card choice that now ends with "finish" (2), Ultimate Offering taken in a chain (1),
 and one game whose decisions are the same and only the script's lines differ.
 
+**The same batch on core revision r7 (December 10, `batch-g1-v7`): nothing moves.** The loader's binary was
+rebuilt on the core with Edison's Damage Step sub-steps ([the card rulings audit](edison-card-rulings-audit.md))
+and all 486 games matched again: the same four totals, and for each of the 174 clean games the script, the
+decisions and the events are byte for byte those of `batch-g1-v6`. The new window is silent where nothing can
+be chosen, and no clean game holds a play it changes. One game that was not followed before stops earlier now
+(DSENQ02 match 02, turn 2 where it was turn 4): a Koa'ki Meiru Drago attacks, loses to Honest, and its
+controller Special Summons Tragoedia while Drago is still on the field. The ruling the new core enforces says
+Drago, destroyed by battle, still stops that Summon; the players made it. It is one game on a manual
+simulator, and the question is with the owner.
+
 **The owner's answers (December 9).**
 
 - *Super Rejuvenation* counts Dragons discarded by Card Destruction, and only Dragons. By that, the turn in
