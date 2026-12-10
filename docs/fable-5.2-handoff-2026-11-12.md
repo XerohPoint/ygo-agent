@@ -108,7 +108,12 @@ Edison expert.
   `build/edison-position/agree-g1-v6/round7`): round 7's top move is the player's own move in 45.8% of the exam
   part, 43.2% of validation and 45.0% of training. Stage 0 is done; stage 1 (training) is not started.
   The three core-only differences were traced, on the owner's pointer, to Edison's seven Damage Step sub-steps:
-  the core merges sub-steps 5 and 6 (`docs/edison-card-rulings-audit.md`); the change waits for the owner's yes.
+  the core merged sub-steps 5 and 6 (`docs/edison-card-rulings-audit.md`). On the owner's yes the core has a new
+  revision, r7 (`edison_hardening = "r7"`, package `46d46886...`): sub-step 5 is a silent window of its own,
+  D13 to D15 are fixed, the certification passes 622 of 622. Every built binary and the certified module are
+  still revision r5; the position, play and forward-model build scripts expect r5 and must be changed to
+  rebuild. The owner ruled that Marshmallon destroyed by Red Dragon Archfiend's effect still inflicts 1000.
+  Open with the owner: Snowman Eater after Ehren, and Wall of Illusion against Archfiend.
   `review.py` makes "what's the play?" positions from a clean game. `agree_batch.py` asks, over those clean games
   and with search seeds 105000000 to 105999999, how often the networks' move is the player's; its outputs are
   under `agree-g1-v2/` beside the batch. **Result:** over 8,446 established decisions the round-7 networks' move

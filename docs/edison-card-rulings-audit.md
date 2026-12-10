@@ -155,8 +155,8 @@ through a negation that has ended, lost when flipped face-down; Laquari's by ana
 own); Heraklinos; Archlord Kristya; Evil HERO Infernal Prodigy; Beckoning Light; Unions destroyed together with
 their monster.
 
-**Need the core, recorded as known failures with a failing test each.** A core change is a new certified
-package and is the owner's decision.
+**Needed the core; fixed in core revision r7 (below).** A core change is a new certified package and was the
+owner's decision. The table is the state before it.
 
 | Defect | Difference | What the core would need | What else it touches |
 |---|---|---|---|
@@ -188,6 +188,62 @@ compendium's diagram of which effects trigger in which sub-step (it is a picture
 owner's yes). It also changes more than the three cases: a monster Special Summoned in sub-step 5 (Gorz,
 Tragoedia) is on the field when a Flip Effect chooses its target in sub-step 6, and each player gets one more
 moment to respond in a Damage Step.
+
+**The core change (core revision r7, December 9, on the owner's yes).** The compendium's three diagrams were
+read; they agree with the text above (sub-step 5 is labelled "Post Calculation", sub-step 6 "After
+Calculation"). Under the Edison rule only, and not in a damage calculation that a card effect runs:
+
+- **Sub-step 5 is a window of its own** (`processor.cpp`, the battle's new cases 35 to 37, entered from case 27
+  before the destroyed monsters are marked). Battle damage triggers activate there, with a battle-destroyed
+  monster still applying its effects. No Chain can be started there with a Spell Speed 2 effect that answers
+  no event; once a trigger starts a Chain, the usual responses are allowed.
+- **The window is always opened and is silent.** A player with nothing to choose gets no message
+  (`playerop.cpp`, `select_chain`), so an ordinary battle sends exactly what it did, and what a player is
+  sent depends only on public events and on that player's own options. A first version (r6, never merged)
+  opened the window only when something might respond, and decided that by looking at hands and Set cards:
+  the review found that a Gorz, Tragoedia or Damage Condenser that could not even be activated changed both
+  players' messages. The environment never showed those prompts to a network, but the raw messages did.
+- **Red Dragon Archfiend's destruction is in sub-step 5** (an override on a new event, `EVENT_BATTLE_END`,
+  raised there). In a damage calculation run by a card effect (Magical Arm Shield) it stays where it was.
+- **D.D. Warrior and D.D. Warrior Lady need to be on the field** as the monster that battled (overrides): the
+  Archfiend ruling names them. Destroyed by Archfiend's effect, neither activates.
+- **Marshmallon still inflicts its 1000** when Archfiend's effect destroys it after it was attacked face-down
+  (the owner's ruling, December 9; an override removes the script's Monster Zone check). By the same ruling,
+  and with no ruling of their own, the other "after damage calculation" effects of an attacked monster are
+  left to activate after it has left in sub-step 5: Wall of Illusion and Kelbek return Archfiend, Electric
+  Lizard and Steel Scorpion activate from the Graveyard. No test pins those four. Red Dragon Archfiend/Assault
+  Mode is not changed (its destruction stays in sub-step 6).
+- **A trigger on the card's own flip, raised while the attack's flip is delayed, may activate after the card
+  has left the field** (a chain flag, `CHAIN_FLIP_DELAYED`). The scripts do not tell a Flip Effect from an
+  "if flipped face-up" trigger, so Snowman Eater, Royal Keeper and Cobraman Sakuzy activate from the Deck
+  after Ehren as Ryko does. The owner was asked about Snowman Eater and has not answered.
+
+What it changes besides the three cases: an effect on battle damage now resolves before the "after damage
+calculation" effects instead of sharing their Chain, a Trap that answers battle damage is offered in sub-step
+5 and not again in sub-step 6, and hint 43 comes after a sub-step 5 Chain. After Ehren, an optional Flip
+Effect puts a yes-or-no prompt on a card in its owner's Deck: the environment shows the card without its
+position, and the game goes on (certification 089A and 089B). **A new way for a game to be voided:** when the
+flipped monster was controlled by its owner's opponent (Creature Swap), the prompt names a card in the other
+player's Deck and the environment aborts the game, as it does for every such prompt (089C pins this; it is
+not fixed). Not covered by any pool card and so not run: a forced quick effect on battle damage, and a card
+effect running a damage calculation inside sub-step 5.
+
+Evidence, on binaries built the usual way from the tree as committed: conformance tests 559 to 577 (D13 to
+D15 are no longer recorded failures; 273 cases, 263 pass, the ten failures are the older recorded ones, no
+pinned Rule 5 observation moved), the certification 622 of 622 with the deterministic replay check, and the
+native part's 539-case trace byte-identical to revision r5's. The Rule 5 side of these fixtures is now
+pinned (`tests/edison/conformance/control_observations.json`), because a control case passes whatever it
+observes. Two independent reviews with deliberately broken builds: the first found the hidden-card leak and
+that the first version's rule for monsters that left in sub-step 5 was wider than the one ruling behind it;
+the second found D.D. Warrior uncovered and a dead clause in the Marshmallon override, both fixed. Broken
+builds the tests do not catch: the D.D. Warrior Lady override written with a plain location check (no test
+tells it from "the monster that battled"), and the Edison gate removed from the event raised in an
+effect-run damage calculation (no Rule 5 script reads that event).
+
+The certified module, the position binary, the search binaries and the board's binary are still built on
+revision r5. `tools/edison/position/build.sh`, `tools/edison/play/build.sh` and the pinned
+`tools/edison/forward_model/build.sh` expect r5 and refuse this tree until changed; `heldout/stage_b.py`
+(frozen) pins the r5 module's hash.
 
 **What the networks will meet that they were not trained on.** Secutor asks which of two Gladiator Beasts to
 Summon when one zone is free; Samnite's search is offered after a Forbidden Chalice has worn off; Laquari is

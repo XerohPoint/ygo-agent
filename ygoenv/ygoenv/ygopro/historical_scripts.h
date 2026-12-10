@@ -3136,6 +3136,197 @@ function c16255442.operation(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 )lua";
+  // D.D. Warrior Lady: in Edison, once an effect in sub-step 5 of the Damage Step (Red Dragon Archfiend's) has
+  // taken it off the field, its "after damage calculation" effect cannot be activated. The core still raises
+  // EVENT_BATTLED for a battler that left (Marshmallon's damage is still inflicted), so the limit is here: the
+  // effect needs the card to be the battling monster still on the field (Card.IsRelateToBattle). Attacking,
+  // with the target gone and this card still on the field, it behaves as the pinned script does.
+  // Source: https://edisonformat.net/card?name=Red%20Dragon%20Archfiend
+  if(name == "c7572887.lua") return R"lua(
+--異次元の女戦士
+function c7572887.initial_effect(c)
+	--remove
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(7572887,0))
+	e1:SetCategory(CATEGORY_REMOVE)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e1:SetCode(EVENT_BATTLED)
+	--Edison: only while this card is still on the field as the monster that battled
+	e1:SetCondition(c7572887.condition)
+	e1:SetTarget(c7572887.target)
+	e1:SetOperation(c7572887.operation)
+	c:RegisterEffect(e1)
+end
+function c7572887.condition(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():IsRelateToBattle()
+end
+function c7572887.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	local a=Duel.GetAttacker()
+	local t=Duel.GetAttackTarget()
+	if chk==0 then
+		return (t==c and a:IsAbleToRemove())
+			or (a==c and t~=nil and t:IsAbleToRemove())
+	end
+	local g=Group.CreateGroup()
+	if a:IsRelateToBattle() then g:AddCard(a) end
+	if t~=nil and t:IsRelateToBattle() then g:AddCard(t) end
+	Duel.SetOperationInfo(0,CATEGORY_REMOVE,g,g:GetCount(),0,0)
+end
+function c7572887.operation(e,tp,eg,ep,ev,re,r,rp)
+	local a=Duel.GetAttacker()
+	local d=Duel.GetAttackTarget()
+	local g=Group.FromCards(a,d)
+	local rg=g:Filter(Card.IsRelateToBattle,nil)
+	Duel.Remove(rg,POS_FACEUP,REASON_EFFECT)
+end
+)lua";
+  // D.D. Warrior: the card the Red Dragon Archfiend ruling names ("effects like D.D. Warrior" cannot activate
+  // once Archfiend's effect has resolved in sub-step 5). Same limit as D.D. Warrior Lady above: the effect
+  // needs this card to be the battling monster still on the field. Otherwise the pinned script.
+  // Source: https://edisonformat.net/card?name=Red%20Dragon%20Archfiend
+  if(name == "c37043180.lua") return R"lua(
+--異次元の戦士
+function c37043180.initial_effect(c)
+	--remove
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(37043180,0))
+	e1:SetCategory(CATEGORY_REMOVE)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
+	e1:SetCode(EVENT_BATTLED)
+	--Edison: only while this card is still on the field as the monster that battled
+	e1:SetCondition(c37043180.condition)
+	e1:SetTarget(c37043180.target)
+	e1:SetOperation(c37043180.operation)
+	c:RegisterEffect(e1)
+end
+function c37043180.condition(e,tp,eg,ep,ev,re,r,rp)
+	return e:GetHandler():IsRelateToBattle()
+end
+function c37043180.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.GetAttackTarget()~=nil end
+	local a=Duel.GetAttacker()
+	local d=Duel.GetAttackTarget()
+	local g=Group.FromCards(a,d)
+	local rg=g:Filter(Card.IsRelateToBattle,nil)
+	Duel.SetOperationInfo(0,CATEGORY_REMOVE,rg,rg:GetCount(),0,0)
+end
+function c37043180.operation(e,tp,eg,ep,ev,re,r,rp)
+	local a=Duel.GetAttacker()
+	local d=Duel.GetAttackTarget()
+	local g=Group.FromCards(a,d)
+	local rg=g:Filter(Card.IsRelateToBattle,nil)
+	Duel.Remove(rg,POS_FACEUP,REASON_EFFECT)
+end
+)lua";
+  // Marshmallon: in Edison, attacked face-down and then destroyed by Red Dragon Archfiend's effect in sub-step 5
+  // of the Damage Step, it still inflicts its 1000 after damage calculation (the owner's ruling, December 9,
+  // 2026). The pinned script requires the card to be in the Monster Zone; that check is all this override
+  // removes. The core raises EVENT_BATTLED only after a damage calculation: an attack whose target left before
+  // it (Ehren, Lightsworn Monk) is cancelled and never reaches that event, so nothing is inflicted then.
+  if(name == "c31305911.lua") return R"lua(
+--マシュマロン
+function c31305911.initial_effect(c)
+	--damage
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(31305911,0))
+	e1:SetCategory(CATEGORY_DAMAGE)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
+	e1:SetCode(EVENT_BATTLED)
+	e1:SetCondition(c31305911.condition)
+	e1:SetTarget(c31305911.target)
+	e1:SetOperation(c31305911.operation)
+	c:RegisterEffect(e1)
+	--battle indestructable
+	local e2=Effect.CreateEffect(c)
+	e2:SetType(EFFECT_TYPE_SINGLE)
+	e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
+	e2:SetValue(1)
+	c:RegisterEffect(e2)
+end
+function c31305911.condition(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	--Edison: no Monster Zone check; it still inflicts the damage after leaving the field in sub-step 5
+	return c==Duel.GetAttackTarget() and bit.band(c:GetBattlePosition(),POS_FACEDOWN)~=0
+end
+function c31305911.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	Duel.SetTargetPlayer(1-tp)
+	Duel.SetTargetParam(1000)
+	Duel.SetOperationInfo(0,CATEGORY_DAMAGE,0,0,1-tp,1000)
+end
+function c31305911.operation(e,tp,eg,ep,ev,re,r,rp)
+	local p,d=Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM)
+	Duel.Damage(p,d,REASON_EFFECT)
+end
+)lua";
+  // Red Dragon Archfiend: in Edison its "destroy all Defense Position monsters your opponent controls" effect
+  // activates and resolves in sub-step 5 of the Damage Step, before D.D. Warrior Lady or a Flip Effect can
+  // activate in sub-step 6. Under the Edison rule the core raises EVENT_BATTLE_END in sub-step 5
+  // (edison-hardening r7, process_battle_command case 35); the pinned script uses EVENT_BATTLED, sub-step 6.
+  // Source: https://edisonformat.net/card?name=Red%20Dragon%20Archfiend
+  if(name == "c70902743.lua") return R"lua(
+--レッド・デーモンズ・ドラゴン
+function c70902743.initial_effect(c)
+	--synchro summon
+	aux.AddSynchroProcedure(c,nil,aux.NonTuner(nil),1)
+	c:EnableReviveLimit()
+	--destroy1
+	local e1=Effect.CreateEffect(c)
+	e1:SetDescription(aux.Stringid(70902743,0))
+	e1:SetCategory(CATEGORY_DESTROY)
+	e1:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_F)
+	--Edison: sub-step 5 of the Damage Step, before "after damage calculation" effects and Flip Effects
+	e1:SetCode(EVENT_BATTLE_END)
+	e1:SetCondition(c70902743.condition1)
+	e1:SetTarget(c70902743.target1)
+	e1:SetOperation(c70902743.operation1)
+	c:RegisterEffect(e1)
+	--destroy2
+	local e2=Effect.CreateEffect(c)
+	e2:SetDescription(aux.Stringid(70902743,1))
+	e2:SetCategory(CATEGORY_DESTROY)
+	e2:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_F)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCountLimit(1)
+	e2:SetCode(EVENT_PHASE+PHASE_END)
+	e2:SetCondition(c70902743.condition2)
+	e2:SetTarget(c70902743.target2)
+	e2:SetOperation(c70902743.operation2)
+	c:RegisterEffect(e2)
+end
+function c70902743.condition1(e,tp,eg,ep,ev,re,r,rp)
+	return Duel.GetAttacker()==e:GetHandler() and Duel.GetAttackTarget() and not Duel.GetAttackTarget():IsAttackPos()
+end
+function c70902743.filter1(c)
+	return not c:IsAttackPos()
+end
+function c70902743.target1(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	local g=Duel.GetMatchingGroup(c70902743.filter1,tp,0,LOCATION_MZONE,nil)
+	Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,g:GetCount(),0,0)
+end
+function c70902743.operation1(e,tp,eg,ep,ev,re,r,rp)
+	local g=Duel.GetMatchingGroup(c70902743.filter1,tp,0,LOCATION_MZONE,nil)
+	Duel.Destroy(g,REASON_EFFECT)
+end
+function c70902743.filter2(c)
+	return c:GetAttackAnnouncedCount()==0
+end
+function c70902743.condition2(e,tp,eg,ep,ev,re,r,rp)
+	return tp==Duel.GetTurnPlayer()
+end
+function c70902743.target2(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return true end
+	local g=Duel.GetMatchingGroup(c70902743.filter2,tp,LOCATION_MZONE,0,e:GetHandler())
+	Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,g:GetCount(),0,0)
+end
+function c70902743.operation2(e,tp,eg,ep,ev,re,r,rp)
+	if not e:GetHandler():IsRelateToEffect(e) or e:GetHandler():IsFacedown() then return end
+	local g=Duel.GetMatchingGroup(c70902743.filter2,tp,LOCATION_MZONE,0,aux.ExceptThisCard(e))
+	Duel.Destroy(g,REASON_EFFECT)
+end
+)lua";
   if(name != "c26202165.lua") return {};
   // Edison Sangan has neither the modern once-per-name limit nor the
   // restriction on activating the searched name during the same turn.

@@ -1,0 +1,189 @@
+{
+ "purpose": "Observations of the Rule 5 control of the Damage Step fixtures (559 to 577). A control passes whatever it observes, so a change of Rule 5 behaviour would otherwise be silent; run_conformance.py fails the run when a control listed here observes anything else. Update an entry only after reviewing why the control changed.",
+ "controls": {
+  "559A": [
+   "D.D. Warrior Lady activated yes; attacker banished yes, on the field no; CL1=P1:70902743 CL2=P0:7572887",
+   "Rule 5 differs: Red Dragon Archfiend ruling: its effect resolves before D.D. Warrior Lady can activate, so it is not banished"
+  ],
+  "559B": [
+   "D.D. Warrior Lady activated yes; attacker banished yes, on the field no; CL1=P0:7572887",
+   "Rule 5 meets the same expectation."
+  ],
+  "559C": [
+   "D.D. Warrior activated yes; attacker banished yes, on the field no; CL1=P1:70902743 CL2=P0:37043180",
+   "Rule 5 differs: Red Dragon Archfiend ruling: its effect resolves before D.D. Warrior can activate, so it is not banished"
+  ],
+  "559D": [
+   "D.D. Warrior activated yes; attacker banished yes, on the field no; CL1=P0:37043180",
+   "Rule 5 meets the same expectation."
+  ],
+  "560A": [
+   "Tragoedia offered yes, Summoned yes",
+   "Rule 5 differs: Koa'ki Meiru Drago ruling: destroyed by battle, it still applies until it is sent to the GY, so Tragoedia cannot be Special Summoned"
+  ],
+  "560B": [
+   "Tragoedia offered yes, Summoned yes",
+   "Rule 5 meets the same expectation."
+  ],
+  "561A": [
+   "Ryko's Flip Effect offered no, activated no; CL1=P1:44178886",
+   "Rule 5 differs: Ehren ruling: a Set Flip monster shuffled into the Deck still activates its Flip Effect after damage calculation"
+  ],
+  "561B": [
+   "Ryko's Flip Effect offered no, activated yes; CL1=P0:21502796",
+   "Rule 5 meets the same expectation."
+  ],
+  "562A": [
+   "Tragoedia among Ryko's targets yes, destroyed yes; CL1=P0:21502796 CL2=P1:98777036",
+   "Rule 5 meets the same expectation."
+  ],
+  "563A": [
+   "Chains: CL1=P0:7572887 CL2=P0:98777036",
+   "Rule 5 differs: Damage Step sub-steps: effects that activate on battle damage form their own Chain in sub-step 5, before D.D. Warrior Lady in sub-step 6"
+  ],
+  "563B": [
+   "Chains: CL1=P1:18036057 CL2=P0:7572887",
+   "Rule 5 differs: Damage Step sub-steps: effects that activate on battle damage form their own Chain in sub-step 5, before D.D. Warrior Lady in sub-step 6"
+  ],
+  "564A": [
+   "Tragoedia offered yes, Summoned yes",
+   "Rule 5 differs: Archlord Kristya ruling: destroyed by battle, it still applies in sub-step 5, so Tragoedia cannot be Special Summoned"
+  ],
+  "564B": [
+   "Gorz Summoned yes, token yes, token ATK 3000; CL1=P0:44330098 CL1=P0:44330098",
+   "Rule 5 meets the same expectation."
+  ],
+  "565A": [
+   "Chains: CL1=P1:70902743 CL2=P0:21502796; the Flip Effect activated from location 4; Archfiend destroyed yes",
+   "Rule 5 differs: Red Dragon Archfiend ruling: its destruction resolves first; the Flip Effect activates afterwards on a new Chain"
+  ],
+  "565B": [
+   "Chains: CL1=P1:70902743 CL2=P0:91133740; the Flip Effect activated from location 4; Archfiend destroyed yes",
+   "Rule 5 differs: Red Dragon Archfiend ruling: its destruction resolves first; the Flip Effect activates afterwards on a new Chain"
+  ],
+  "566A": [
+   "Giant Rat destroyed by battle no, by an effect yes; its effect offered no, activated no; CL1=P1:70902743",
+   "Rule 5 meets the same expectation."
+  ],
+  "566B": [
+   "Giant Rat destroyed by battle yes, by an effect no; its effect offered yes, activated yes; CL1=P0:97017120",
+   "Rule 5 meets the same expectation."
+  ],
+  "567A": [
+   "Chains: CL1=P0:21502796 CL2=P1:7572887; both banished yes",
+   "Rule 5 meets the same expectation."
+  ],
+  "568A": [
+   "Shrink offered in the Damage Step before damage calculation yes, after it no; negated links 1; battle loser marked when Divine Wrath answers yes; CL1=P0:98777036 CL2=P1:49010598",
+   "Rule 5 differs: Damage Step sub-steps: an effect that activates on battle damage is answered in sub-step 5, before the monster that lost the battle is marked"
+  ],
+  "568B": [
+   "Shrink offered in the Damage Step before damage calculation yes, after it no; negated links 1; battle loser marked when Divine Wrath answers yes; CL1=P0:7572887 CL2=P1:49010598",
+   "Rule 5 meets the same expectation."
+  ],
+  "569A": [
+   "Messages from damage calculation to the end of the Damage Step: 111 91 2 2 16(0) 16(0) 50 2 2 16(0) 16(0) 114",
+   "Prompts with something to choose in that span: 0",
+   "Rule 5 meets the same expectation."
+  ],
+  "569B": [
+   "Messages from damage calculation to the end of the Damage Step: 111 91 2 2 16(0) 16(0) 50 2 2 16(0) 16(0) 114",
+   "Prompts with something to choose in that span: 0",
+   "Rule 5 meets the same expectation."
+  ],
+  "569C": [
+   "Messages from damage calculation to the end of the Damage Step: 111 91 2 2 16(0) 16(0) 50 2 2 16(0) 16(0) 114",
+   "Prompts with something to choose in that span: 0; Gorz Summoned no",
+   "Rule 5 meets the same expectation."
+  ],
+  "569D": [
+   "Defender's messages the same with and without the card yes, attacker's yes; the card offered no; defender's messages without the card: | 6f 01 04 00 01 b8 0b 00 00 c4 09 00 00 00 00 04 00 01 d6 06 00 00 00 00 00 00 01 | 5b 00 e2 04 00 00 | 02 01 00 2b 00 00 00 | 10 00 00 00 00 00 00 02 08 00 00 00 08 | 32 67 a7 68 01 00 04 00 01 00 10 00 05 21 00 00 00 | 02 01 00 2c 00 00 00 | 10 00 00 00 00 00 00 88 00 00 00 00 00 | 72",
+   "Rule 5 meets the same expectation."
+  ],
+  "570A": [
+   "Tragoedia Summoned yes; CL1=P0:96008713 CL1=P0:98777036",
+   "Messages from damage calculation to the end of that Damage Step: 111 91 73 50 74 2 2 16(0) 16(1) 70 71 16(0) 16(0) 72 2 18 19 50 62 63 73 74 16(0) 16(0) 50 2 2 16(0) 16(0) 114",
+   "Rule 5 differs: An effect-run damage calculation sends exactly the messages it sent before the sub-step 5 window existed"
+  ],
+  "570B": [
+   "Archfiend's effect activated yes, Mystical Elf destroyed yes; CL1=P0:96008713 CL1=P1:70902743",
+   "Rule 5 meets the same expectation."
+  ],
+  "571A": [
+   "Flip Effect offered no, activated no; hands 1 and 1; CL1=P1:44178886",
+   "Rule 5 differs: Ehren ruling: the Flip Effect of a Set monster shuffled into the Deck activates and resolves as it would on the field"
+  ],
+  "571B": [
+   "Flip Effect offered no, activated no; Ehren destroyed no; CL1=P1:44178886",
+   "Rule 5 differs: Ehren ruling: the Flip Effect of a Set monster shuffled into the Deck activates and resolves as it would on the field"
+  ],
+  "571C": [
+   "Flip Effect offered no, activated no; Nimble Momonga Summoned no; CL1=P1:44178886",
+   "Rule 5 differs: Ehren ruling: the Flip Effect of a Set monster shuffled into the Deck activates and resolves as it would on the field"
+  ],
+  "571D": [
+   "Flip Effect offered no, activated no; Ehren destroyed no; CL1=P1:44178886",
+   "Rule 5 differs: Ehren ruling: the Flip Effect of a Set monster shuffled into the Deck activates and resolves as it would on the field"
+  ],
+  "571E": [
+   "Flip Effect offered no, activated no; Ehren returned to the hand no; CL1=P1:44178886",
+   "Rule 5 differs: Ehren ruling: the Flip Effect of a Set monster shuffled into the Deck activates and resolves as it would on the field"
+  ],
+  "571F": [
+   "Flip Effect offered to player -1 on a card of player -1 in location 0; activated by player -1; CL1=P0:31036355 CL1=P1:44178886",
+   "Rule 5 differs: Ehren ruling: the Flip Effect of a monster shuffled into its owner's Deck is activated by the player who controlled the monster"
+  ],
+  "572A": [
+   "Defender's messages the same with and without the card yes, attacker's yes; the card offered no",
+   "Rule 5 meets the same expectation."
+  ],
+  "572B": [
+   "Defender's messages the same with and without the card yes, attacker's yes; the card offered no",
+   "Rule 5 meets the same expectation."
+  ],
+  "572C": [
+   "Defender's messages the same with and without the card yes, attacker's yes; the card offered no",
+   "Rule 5 meets the same expectation."
+  ],
+  "572D": [
+   "Defender's messages the same with and without the card yes, attacker's yes; the card offered no",
+   "Rule 5 meets the same expectation."
+  ],
+  "572E": [
+   "Defender's messages the same with and without the card yes, attacker's yes; the card offered no",
+   "Rule 5 meets the same expectation."
+  ],
+  "573A": [
+   "Attacker's messages the same with and without the card yes; prompts with something to choose: holder 1, attacker 0",
+   "Rule 5 meets the same expectation."
+  ],
+  "573B": [
+   "Attacker's messages the same with and without the card yes; prompts with something to choose: holder 1, attacker 0",
+   "Rule 5 meets the same expectation."
+  ],
+  "574A": [
+   "Damage Condenser offered in sub-step 5 0 times, later 1 times; activated yes; battle loser marked at an offer yes; Mystical Elf Summoned yes; CL1=P0:28378427",
+   "Rule 5 differs: Damage Step sub-step 5: a Trap that answers battle damage is offered in sub-step 5 only"
+  ],
+  "574B": [
+   "Damage Condenser offered in sub-step 5 0 times, later 1 times; activated no; battle loser marked at an offer yes; Mystical Elf Summoned no;",
+   "Rule 5 differs: Damage Step sub-step 5: a Trap that answers battle damage is offered in sub-step 5 only"
+  ],
+  "575A": [
+   "Planted free-chain Trap offered in sub-step 5 0 times, from sub-step 6 on 2 times",
+   "Rule 5 meets the same expectation."
+  ],
+  "576A": [
+   "Watapon offered no, activated no, in the Deck yes; CL1=P0:64697231 CL2=P1:37576645",
+   "Rule 5 meets the same expectation."
+  ],
+  "577A": [
+   "Chains: CL1=P1:70902743 CL2=P0:31305911; attacker's LP 7000; Marshmallon in the GY yes",
+   "Rule 5 differs: Marshmallon ruling: destroyed by Red Dragon Archfiend's effect in sub-step 5, it still inflicts 1000 after damage calculation"
+  ],
+  "577B": [
+   "Marshmallon activated no; attacker's LP 8000; CL1=P1:44178886",
+   "Rule 5 meets the same expectation."
+  ]
+ }
+}

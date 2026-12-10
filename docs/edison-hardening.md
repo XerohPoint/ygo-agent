@@ -260,7 +260,9 @@ pinned variant. Instead, the new `edison_hardening` string config installs side 
 | `5fe29f6a...`, `edison_hardening = "r2"` | `e3adf73d...` | See [the trigger-order report](edison-trigger-order.md) |
 | `792b98d4...`, `edison_hardening = "r3"` | `984301c4...` | See [the Dark Panther report](edison-dark-panther.md) |
 | `0548bcc8...`, `edison_hardening = "r4"` | `5ac42d87...` | Never merged: it crashed copied Doom Lord returns. See [the Gold Sarcophagus report](edison-gold-sarcophagus.md) |
-| `5334b050...`, `edison_hardening = "r5"` | `4fd0ffdc...` | Current. See [the Gold Sarcophagus report](edison-gold-sarcophagus.md) |
+| `5334b050...`, `edison_hardening = "r5"` | `4fd0ffdc...` | What every binary built before December 9 links (position, search, board, the certified module `d1f1f701...`). See [the Gold Sarcophagus report](edison-gold-sarcophagus.md) |
+| `b1528471...`, `edison_hardening = "r6"` | `9e309f79...` | Never merged: its new Damage Step window opened by looking at hidden cards. See [the card rulings audit](edison-card-rulings-audit.md) |
+| `46d46886...`, `edison_hardening = "r7"` | `81641cc9...` | Current in `xmake.lua`: Edison's Damage Step sub-steps 5 and 6 apart. See [the card rulings audit](edison-card-rulings-audit.md) |
 
 Main's `.xmake` and `build/linux` file digest is unchanged. Evidence:
 [before](../tests/edison/reports/hardening-2026-11-04/baseline-before.txt),

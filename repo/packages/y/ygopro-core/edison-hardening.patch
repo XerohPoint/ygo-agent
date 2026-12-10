@@ -47,7 +47,7 @@ diff --git a/processor.cpp b/processor.cpp
  		add_process(PROCESSOR_POINT_EVENT, 0, 0, 0, 0, 0);
  		core.units.begin()->step = -1;
  		core.units.begin()->arg2 = 0;
-@@ -1287,20 +1293,18 @@
+@@ -1287,20 +1293,28 @@
  	return TRUE;
  }
  int32 field::process_point_event(int16 step, int32 skip_trigger, int32 skip_freechain, int32 skip_new) {
@@ -61,10 +61,10 @@ diff --git a/processor.cpp b/processor.cpp
 +			return;
  		uint64_t first = UINT64_MAX;
 -		for(const auto& ch : core.new_fchain_s)
+-			first = std::min(first, ch.evt.trigger_group);
+-		for(const auto& ch : core.new_ochain_s)
 +		for(const auto& ch : core.select_chains)
  			first = std::min(first, ch.evt.trigger_group);
--		for(const auto& ch : core.new_ochain_s)
--			first = std::min(first, ch.evt.trigger_group);
 -		return first;
 -	};
 -	auto has_group = [this](const chain_list& chains) {
@@ -74,10 +74,20 @@ diff --git a/processor.cpp b/processor.cpp
 +			return ch.evt.trigger_group != first;
  		});
 +		core.select_chains.erase(keep_end, core.select_chains.end());
++	};
++	// Edison Damage Step: a single-card trigger on the card's own EVENT_FLIP that was raised while the
++	// attack's flip was held back (CHAIN_FLIP_DELAYED: a Flip Effect, and equally any other "when this
++	// card is flipped" trigger such as Royal Keeper's) still activates after damage calculation when
++	// the card has left the field since (Ehren shuffled it into the Deck, Red Dragon Archfiend's
++	// effect destroyed it). It keeps the player and state recorded on the field. Triggers on other
++	// events, and EVENT_FLIP triggers raised outside an attack's flip, do not pass this way.
++	auto flip_left_field = [this](const chain& ch) {
++		return core.duel_rule == 1 && (ch.flag & CHAIN_FLIP_DELAYED)
++			&& !(ch.triggering_effect->get_handler()->current.location & LOCATION_ONFIELD);
  	};
  	switch(step) {
  	case 0: {
-@@ -1312,8 +1316,6 @@
+@@ -1312,8 +1326,6 @@
  		}
  		core.new_fchain_s.splice(core.new_fchain_s.begin(), core.new_fchain);
  		core.new_ochain_s.splice(core.new_ochain_s.begin(), core.new_ochain);
@@ -86,7 +96,7 @@ diff --git a/processor.cpp b/processor.cpp
  		core.full_event.splice(core.full_event.end(), core.delayed_activate_event);
  		core.delayed_quick.clear();
  		core.delayed_quick_tmp.swap(core.delayed_quick);
-@@ -1328,10 +1330,6 @@
+@@ -1328,21 +1340,18 @@
  		//forced trigger
  		core.select_chains.clear();
  		for (auto clit = core.new_fchain_s.begin(); clit != core.new_fchain_s.end(); ) {
@@ -96,8 +106,24 @@ diff --git a/processor.cpp b/processor.cpp
 -			}
  			effect* peffect = clit->triggering_effect;
  			card* phandler = peffect->get_handler();
- 			if(phandler->is_has_relation(*clit)) //work around: position and control should be refreshed before raising event
-@@ -1352,6 +1350,7 @@
+-			if(phandler->is_has_relation(*clit)) //work around: position and control should be refreshed before raising event
++			const bool left = flip_left_field(*clit);
++			if(!left && phandler->is_has_relation(*clit)) //work around: position and control should be refreshed before raising event
+ 				clit->set_triggering_state(phandler);
+-			if(clit->triggering_player != phandler->current.controler && !peffect->is_flag(EFFECT_FLAG_EVENT_PLAYER)) {
++			if(!left && clit->triggering_player != phandler->current.controler && !peffect->is_flag(EFFECT_FLAG_EVENT_PLAYER)) {
+ 				clit->triggering_player = phandler->current.controler;
+ 				clit->set_triggering_state(phandler);
+ 			}
+ 			uint8 tp = clit->triggering_player;
+-			if(check_trigger_effect(*clit) && peffect->is_chainable(tp)
+-				&& peffect->is_activateable(tp, clit->evt, !peffect->is_flag(EFFECT_FLAG_ACTIVATE_CONDITION))) {
++			if((left || check_trigger_effect(*clit)) && peffect->is_chainable(tp)
++				&& peffect->is_activateable(tp, clit->evt, !peffect->is_flag(EFFECT_FLAG_ACTIVATE_CONDITION), FALSE, FALSE, FALSE, FALSE, left)) {
+ 				if(tp == core.current_player)
+ 					core.select_chains.push_back(*clit);
+ 			} else {
+@@ -1352,6 +1361,7 @@
  			}
  			++clit;
  		}
@@ -105,7 +131,7 @@ diff --git a/processor.cpp b/processor.cpp
  		if(core.select_chains.size() == 0) {
  			returns.ivalue[0] = -1;
  		} else if(core.select_chains.size() == 1) {
-@@ -1363,7 +1362,7 @@
+@@ -1363,7 +1373,7 @@
  	}
  	case 3: {
  		if(returns.ivalue[0] == -1) {
@@ -114,7 +140,7 @@ diff --git a/processor.cpp b/processor.cpp
  				core.current_player = 1 - infos.turn_player;
  				core.units.begin()->step = 1;
  			} else {
-@@ -1386,10 +1385,6 @@
+@@ -1386,10 +1396,6 @@
  		//optional trigger
  		core.select_chains.clear();
  		for (auto clit = core.new_ochain_s.begin(); clit != core.new_ochain_s.end(); ) {
@@ -125,7 +151,25 @@ diff --git a/processor.cpp b/processor.cpp
  			effect* peffect = clit->triggering_effect;
  			card* phandler = peffect->get_handler();
  			if(phandler->is_has_relation(*clit)) //work around: position and control should be refreshed before raising event
-@@ -1419,6 +1414,7 @@
+@@ -1402,13 +1408,14 @@
+ 				clit->triggering_player = phandler->current.controler;
+ 				clit->set_triggering_state(phandler);
+ 			}
+-			if(clit->triggering_player != phandler->current.controler && !peffect->is_flag(EFFECT_FLAG_EVENT_PLAYER)) {
++			const bool left = flip_left_field(*clit);
++			if(!left && clit->triggering_player != phandler->current.controler && !peffect->is_flag(EFFECT_FLAG_EVENT_PLAYER)) {
+ 				clit->triggering_player = phandler->current.controler;
+ 				clit->set_triggering_state(phandler);
+ 			}
+ 			uint8 tp = clit->triggering_player;
+-			if(check_nonpublic_trigger(*clit) && check_trigger_effect(*clit) && peffect->is_chainable(tp)
+-				&& peffect->is_activateable(tp, clit->evt, !peffect->is_flag(EFFECT_FLAG_ACTIVATE_CONDITION))
++			if(check_nonpublic_trigger(*clit) && (left || check_trigger_effect(*clit)) && peffect->is_chainable(tp)
++				&& peffect->is_activateable(tp, clit->evt, !peffect->is_flag(EFFECT_FLAG_ACTIVATE_CONDITION), FALSE, FALSE, FALSE, FALSE, left)
+ 				&& check_spself_from_hand_trigger(*clit)) {
+ 				if(tp == core.current_player)
+ 					core.select_chains.push_back(*clit);
+@@ -1419,6 +1426,7 @@
  			}
  			++clit;
  		}
@@ -133,7 +177,7 @@ diff --git a/processor.cpp b/processor.cpp
  		if(core.select_chains.size() == 0) {
  			returns.ivalue[0] = -1;
  			core.units.begin()->step = 5;
-@@ -1443,7 +1439,12 @@
+@@ -1443,7 +1451,12 @@
  				ch.triggering_effect->active_type = 0;
  				core.new_ochain_s.remove_if([chain_id = ch.chain_id](chain ch) { return ch.chain_id == chain_id; });
  			}
@@ -147,7 +191,7 @@ diff --git a/processor.cpp b/processor.cpp
  				core.current_player = 1 - infos.turn_player;
  				core.units.begin()->step = 3;
  			} else {
-@@ -1465,12 +1466,6 @@
+@@ -1465,12 +1478,6 @@
  		return FALSE;
  	}
  	case 7: {
@@ -160,7 +204,7 @@ diff --git a/processor.cpp b/processor.cpp
  		core.select_chains.clear();
  		return FALSE;
  	}
-@@ -1495,8 +1490,16 @@
+@@ -1495,8 +1502,16 @@
  				++eit;
  				card* phandler = peffect->get_handler();
  				e.event_code = peffect->code;
@@ -179,7 +223,7 @@ diff --git a/processor.cpp b/processor.cpp
  					newchain.flag = 0;
  					newchain.chain_id = infos.field_id++;
  					newchain.evt = e;
-@@ -1809,6 +1812,15 @@
+@@ -1809,6 +1824,15 @@
  						++core.spe_effect[priority];
  				}
  			}
@@ -195,7 +239,84 @@ diff --git a/processor.cpp b/processor.cpp
  		}
  		if(core.current_chain.size() || (core.hint_timing[0] & TIMING_ATTACK) || (core.hint_timing[1] & TIMING_ATTACK))
  			core.spe_effect[priority] = (int32)core.select_chains.size();
-@@ -3406,7 +3418,8 @@
+@@ -2067,6 +2091,7 @@
+ 				newchain.triggering_player = newchain.triggering_controler;
+ 		}
+ 		if(core.flip_delayed && e.event_code == EVENT_FLIP) {
++			newchain.flag |= CHAIN_FLIP_DELAYED;
+ 			if (peffect->type & EFFECT_TYPE_TRIGGER_O)
+ 				core.new_ochain_b.push_back(newchain);
+ 			else
+@@ -3067,6 +3092,10 @@
+ 		}
+ 		reset_phase(PHASE_DAMAGE_CAL);
+ 		adjust_all();
++		// Edison: sub-step 5 comes before the destroyed monsters are marked (cases 35 to 37). An
++		// effect-run damage calculation resolves inside a Chain and keeps the present order.
++		if(core.duel_rule == 1 && !core.effect_damage_step)
++			core.units.begin()->step = 34;
+ 		return FALSE;
+ 	}
+ 	case 28: {
+@@ -3158,6 +3187,14 @@
+ 		if(core.attack_target)
+ 			raise_single_event(core.attack_target, 0, EVENT_BATTLED, 0, 0, PLAYER_NONE, 0, 1);
+ 		raise_event((card*)0, EVENT_BATTLED, 0, 0, PLAYER_NONE, 0, 0);
++		if(core.duel_rule == 1 && core.effect_damage_step) {
++			// An effect-run damage calculation has no sub-step 5 window: its event joins this one,
++			// so an effect moved to EVENT_BATTLE_END activates where it did on EVENT_BATTLED.
++			raise_single_event(core.attacker, 0, EVENT_BATTLE_END, 0, 0, PLAYER_NONE, 0, 0);
++			if(core.attack_target)
++				raise_single_event(core.attack_target, 0, EVENT_BATTLE_END, 0, 0, PLAYER_NONE, 0, 1);
++			raise_event((card*)0, EVENT_BATTLE_END, 0, 0, PLAYER_NONE, 0, 0);
++		}
+ 		process_single_event();
+ 		process_instant_event();
+ 		if(core.effect_damage_step) {
+@@ -3245,6 +3282,42 @@
+ 		core.units.begin()->step = 38;
+ 		return FALSE;
+ 	}
++	case 35: {
++		// Edison Damage Step sub-step 5, entered from case 27 once the battle damage has been dealt.
++		// The monsters that lost the battle are decided (STATUS_BATTLE_RESULT) but not marked: they
++		// still apply their effects, and an effect that destroys one here destroys it by that effect
++		// (case 28 then drops it). EVENT_BATTLE_END is raised for effects that activate in this
++		// sub-step without battle damage (Red Dragon Archfiend).
++		raise_single_event(core.attacker, 0, EVENT_BATTLE_END, 0, 0, PLAYER_NONE, 0, 0);
++		if(core.attack_target)
++			raise_single_event(core.attack_target, 0, EVENT_BATTLE_END, 0, 0, PLAYER_NONE, 0, 1);
++		raise_event((card*)0, EVENT_BATTLE_END, 0, 0, PLAYER_NONE, 0, 0);
++		process_single_event();
++		process_instant_event();
++		return FALSE;
++	}
++	case 36: {
++		// The sub-step 5 window is always opened: every trigger and event pending here (battle
++		// damage, EVENT_BATTLE_END) is offered now and is gone before sub-step 6. No Chain can be
++		// started by a free-chain effect here; such effects can only be chained.
++		// While it runs, a player with nothing to choose is not sent a chain prompt (select_chain),
++		// so a battle in which nobody can answer sends the messages it sent without this window,
++		// and a card that cannot answer shows in neither player's messages. The flag is cleared only
++		// in case 37, so an effect-run damage calculation inside the window cannot clear it.
++		// The hint timing is kept for the window of sub-step 6, which showed it before.
++		core.substep5_window = TRUE;
++		core.substep5_hint_timing[0] = core.hint_timing[0];
++		core.substep5_hint_timing[1] = core.hint_timing[1];
++		add_process(PROCESSOR_POINT_EVENT, 0, 0, 0, 0x100, TRUE);
++		return FALSE;
++	}
++	case 37: {
++		core.substep5_window = FALSE;
++		core.hint_timing[0] = core.substep5_hint_timing[0];
++		core.hint_timing[1] = core.substep5_hint_timing[1];
++		core.units.begin()->step = 27;
++		return FALSE;
++	}
+ 	case 38: {
+ 		return FALSE;
+ 	}
+@@ -3406,7 +3479,8 @@
  				reason_card = core.attack_target;
  				bd[0] = TRUE;
  			} else {
@@ -205,7 +326,7 @@ diff --git a/processor.cpp b/processor.cpp
  					bd[0] = TRUE;
  					bd[1] = TRUE;
  				}
-@@ -3700,6 +3713,21 @@
+@@ -3700,6 +3774,21 @@
  				pduel->delete_group(ev.event_cards);
  		}
  		core.used_event.clear();
@@ -238,6 +359,27 @@ diff --git a/field.h b/field.h
  	uint32 copy_reset{ 0 };
  	int32 copy_reset_count{ 0 };
  	uint32 last_control_changed_id{ 0 };
+@@ -341,6 +340,10 @@
+ 	uint8 deck_reversed{ FALSE };
+ 	uint8 remove_brainwashing{ FALSE };
+ 	uint8 flip_delayed{ FALSE };
++	// Edison: set while the sub-step 5 window of the Damage Step runs (process_battle_command cases
++	// 36 and 37). select_chain then answers a prompt with nothing to choose without a message.
++	uint8 substep5_window{ FALSE };
++	uint32 substep5_hint_timing[2]{};
+ 	uint8 damage_calculated{ FALSE };
+ 	uint8 hand_adjusted{ FALSE };
+ 	uint8 summon_state_count[2]{};
+@@ -666,6 +669,9 @@
+ #define CHAIN_CONTINUOUS_CARD	0x08
+ #define CHAIN_ACTIVATING		0x10
+ #define CHAIN_HAND_TRIGGER		0x20
++// Edison: a single-card trigger on the card's own EVENT_FLIP, raised while the flip made by an attack is
++// held back (core.flip_delayed): a Flip Effect, or any other "when this card is flipped" trigger.
++#define CHAIN_FLIP_DELAYED		0x80
+ //#define CHAIN_DECK_EFFECT		0x40
+ #define CHAININFO_CHAIN_COUNT			0x01
+ #define CHAININFO_TRIGGERING_EFFECT		0x02
 diff --git a/card.cpp b/card.cpp
 --- a/card.cpp
 +++ b/card.cpp
@@ -292,3 +434,62 @@ diff --git a/operations.cpp b/operations.cpp
  			return TRUE;
  		if(location == LOCATION_SZONE && zone == 0x1 << 5 && (target->data.type & TYPE_FIELD) && (target->data.type & TYPE_SPELL)) {
  			card* pcard = get_field_card(playerid, LOCATION_SZONE, 5);
+diff --git a/effect.cpp b/effect.cpp
+--- a/effect.cpp
++++ b/effect.cpp
+@@ -239,7 +239,7 @@
+ }
+ // check if an EFFECT_TYPE_ACTIONS effect can be activated
+ // for triggering effects, it checks EFFECT_FLAG_DAMAGE_STEP, EFFECT_FLAG_SET_AVAILABLE
+-int32 effect::is_activateable(uint8 playerid, const tevent& e, int32 neglect_cond, int32 neglect_cost, int32 neglect_target, int32 neglect_loc, int32 neglect_faceup) {
++int32 effect::is_activateable(uint8 playerid, const tevent& e, int32 neglect_cond, int32 neglect_cost, int32 neglect_target, int32 neglect_loc, int32 neglect_faceup, int32 neglect_deck) {
+ 	if(!(type & EFFECT_TYPE_ACTIONS))
+ 		return FALSE;
+ 	if(!check_count_limit(playerid))
+@@ -317,8 +317,9 @@
+ 			}
+ 			if(phandler->current.location == LOCATION_OVERLAY)
+ 				return FALSE;
+-			if(phandler->current.location == LOCATION_DECK
+-				|| pduel->game_field->core.duel_rule >= MASTER_RULE_2020 && phandler->current.location == LOCATION_EXTRA && (phandler->current.position & POS_FACEDOWN)) {
++			// Edison: neglect_deck is set only for a Flip trigger of the current battle (process_point_event).
++			if(!neglect_deck && (phandler->current.location == LOCATION_DECK
++				|| pduel->game_field->core.duel_rule >= MASTER_RULE_2020 && phandler->current.location == LOCATION_EXTRA && (phandler->current.position & POS_FACEDOWN))) {
+ 				if((type & EFFECT_TYPE_SINGLE) && code != EVENT_TO_DECK)
+ 					return FALSE;
+ 				if((type & EFFECT_TYPE_FIELD) && !(range & (LOCATION_DECK | LOCATION_EXTRA)))
+diff --git a/effect.h b/effect.h
+--- a/effect.h
++++ b/effect.h
+@@ -75,7 +75,7 @@
+ 	int32 is_single_ready();
+ 	int32 check_count_limit(uint8 playerid);
+ 	int32 get_required_handorset_effects(effect_set* eset, uint8 playerid, const tevent& e, int32 neglect_loc = FALSE);
+-	int32 is_activateable(uint8 playerid, const tevent &e, int32 neglect_cond = FALSE, int32 neglect_cost = FALSE, int32 neglect_target = FALSE, int32 neglect_loc = FALSE, int32 neglect_faceup = FALSE);
++	int32 is_activateable(uint8 playerid, const tevent &e, int32 neglect_cond = FALSE, int32 neglect_cost = FALSE, int32 neglect_target = FALSE, int32 neglect_loc = FALSE, int32 neglect_faceup = FALSE, int32 neglect_deck = FALSE);
+ 	int32 is_action_check(uint8 playerid);
+ 	int32 is_activate_ready(effect* reason_effect, uint8 playerid, const tevent& e, int32 neglect_cond = FALSE, int32 neglect_cost = FALSE, int32 neglect_target = FALSE);
+ 	int32 is_activate_ready(uint8 playerid, const tevent& e, int32 neglect_cond = FALSE, int32 neglect_cost = FALSE, int32 neglect_target = FALSE);
+@@ -531,7 +531,7 @@
+ #define EVENT_PRE_DAMAGE_CALCULATE	1134
+ //#define EVENT_DAMAGE_CALCULATING	1135
+ #define EVENT_PRE_BATTLE_DAMAGE		1136
+-//#define EVENT_BATTLE_END			1137
++#define EVENT_BATTLE_END			1137	// Edison: Damage Step sub-step 5 (process_battle_command case 35)
+ #define EVENT_BATTLED				1138
+ #define EVENT_BATTLE_DESTROYING		1139
+ #define EVENT_BATTLE_DESTROYED		1140
+diff --git a/playerop.cpp b/playerop.cpp
+--- a/playerop.cpp
++++ b/playerop.cpp
+@@ -333,6 +333,10 @@
+ int32 field::select_chain(uint16 step, uint8 playerid, uint8 spe_count, uint8 forced) {
+ 	if(step == 0) {
+ 		returns.ivalue[0] = -1;
++		// Edison Damage Step sub-step 5: a player with nothing to choose passes without a message, so
++		// neither player's messages show whether a card that could not answer is held or Set.
++		if(core.substep5_window && core.select_chains.empty())
++			return TRUE;
+ 		if((playerid == 1) && (core.duel_options & DUEL_SIMPLE_AI)) {
+ 			if(core.select_chains.size() == 0)
+ 				returns.ivalue[0] = -1;

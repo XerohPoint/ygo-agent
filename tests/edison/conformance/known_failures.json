@@ -10,9 +10,6 @@
     "219B": {"defect": "D11", "summary": "My Body available against Heavy Storm on a Trap Monster"},
     "219E": {"defect": "D11", "summary": "Fake Trap not available against Raigeki Break on a Trap Monster"},
     "223": {"defect": "D11", "summary": "Major Riot available when a Trap Monster returns to hand"},
-    "291": {"defect": "D12", "summary": "Summon that would create a voluntary infinite loop is legal"},
-    "559A": {"defect": "D13", "summary": "Red Dragon Archfiend's after-damage-calculation effect shares a Chain with D.D. Warrior Lady instead of resolving first"},
-    "560A": {"defect": "D14", "summary": "A monster destroyed by battle stops applying its continuous effects before battle damage triggers (Koa'ki Meiru Drago, Tragoedia)"},
-    "561A": {"defect": "D15", "summary": "Set Flip monster shuffled into the Deck by Ehren does not activate its Flip Effect"}
+    "291": {"defect": "D12", "summary": "Summon that would create a voluntary infinite loop is legal"}
   }
 }

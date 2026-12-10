@@ -1816,9 +1816,30 @@ inline void union_both_destroyed(ConfAssets& a, int rule, bool trace, bool both)
   else expect_rule(p.zone_has(0, LOCATION_MZONE, cyber_dragon), "Union: destroyed instead of the equipped monster");
 }
 
-inline constexpr uint32_t dd_warrior_lady = 7572887, koaki_drago = 12435193, ehren = 44178886;
+inline constexpr uint32_t dd_warrior_lady = 7572887, koaki_drago = 12435193, ehren = 44178886, iron_core = 36623431;
 
 // Red Dragon Archfiend (or Blue-Eyes, a control) attacks a face-up Defense Position D.D. Warrior Lady in turn 2.
+// D.D. Warrior, the card the Archfiend ruling names. Its effect is mandatory, so nothing is accepted.
+inline constexpr uint32_t dd_warrior = 37043180;
+inline void rda_dd_warrior(ConfAssets& a, int rule, bool trace, bool rda) {
+  Play p(a, rule, trace);
+  const uint32_t attacker = rda ? red_dragon_archfiend : blue_eyes;
+  p.monster(dd_warrior, 0, 0, POS_FACEUP_DEFENSE);
+  p.monster(attacker, 1);
+  p.end();
+  p.battle();
+  p.attack(attacker, dd_warrior);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty(), "No battle");
+  observed("D.D. Warrior activated " + yn(p.activated(dd_warrior)) + "; attacker banished " + yn(p.zone_has(1, LOCATION_REMOVED, attacker)) +
+           ", on the field " + yn(p.zone_has(1, LOCATION_MZONE, attacker)) + ";" + p.chain_text());
+  if (!rda) { expect_rule(p.zone_has(1, LOCATION_REMOVED, attacker), "D.D. Warrior banishes the monster it battled"); return; }
+  setup(p.activated(red_dragon_archfiend), "Red Dragon Archfiend's effect did not activate");
+  expect_rule(!p.activated(dd_warrior) && p.zone_has(1, LOCATION_MZONE, red_dragon_archfiend) && p.zone_has(0, LOCATION_GRAVE, dd_warrior),
+              "Red Dragon Archfiend ruling: its effect resolves before D.D. Warrior can activate, so it is not banished");
+}
+
 inline void rda_ddwl(ConfAssets& a, int rule, bool trace, bool rda) {
   Play p(a, rule, trace);
   const uint32_t attacker = rda ? red_dragon_archfiend : blue_eyes;
@@ -1841,11 +1862,13 @@ inline void rda_ddwl(ConfAssets& a, int rule, bool trace, bool rda) {
 }
 
 // Blue-Eyes attacks Koa'ki Meiru Drago (or Jerry Beans Man, a control) in Attack Position in turn 2; Tragoedia is in hand.
+// Drago's controller sends an Iron Core from the hand in the End Phase of turn 1, so Drago is still there to be attacked.
 inline void drago_tragoedia(ConfAssets& a, int rule, bool trace, bool drago) {
   Play p(a, rule, trace);
   const uint32_t defender = drago ? koaki_drago : jerry_beans;
   p.monster(defender, 0, 0);
   p.hand(tragoedia, 0);
+  if (drago) p.hand(iron_core, 0);
   p.monster(blue_eyes, 1);
   p.accept(tragoedia);
   p.chain(tragoedia);
@@ -1854,7 +1877,8 @@ inline void drago_tragoedia(ConfAssets& a, int rule, bool trace, bool drago) {
   p.attack(blue_eyes, defender);
   p.check(noop);
   p.start();
-  setup(p.zone_has(0, LOCATION_GRAVE, defender) && !p.damage.empty(), "The defender was not destroyed by battle with damage");
+  setup(!p.battles.empty() && p.zone_has(0, LOCATION_GRAVE, defender) && p.d.lp(0) == 8000 - (drago ? 1100 : 1250),
+        "The defender was not destroyed by battle with damage");
   observed("Tragoedia offered " + yn(p.offered(tragoedia, 0)) + ", Summoned " + yn(p.zone_has(0, LOCATION_MZONE, tragoedia)));
   if (drago) expect_rule(!p.zone_has(0, LOCATION_MZONE, tragoedia), "Koa'ki Meiru Drago ruling: destroyed by battle, it still applies until it is sent to the GY, so Tragoedia cannot be Special Summoned");
   else expect_rule(p.zone_has(0, LOCATION_MZONE, tragoedia), "Tragoedia is Special Summoned on battle damage");
@@ -1876,10 +1900,677 @@ inline void ehren_flip(ConfAssets& a, int rule, bool trace, bool use_ehren) {
   p.check(noop);
   p.start();
   // Ehren shuffles Ryko away before damage calculation, so only the control has a battle message.
-  if (use_ehren) setup(p.activated(ehren) && p.zone_has(0, LOCATION_DECK, ryko), "Ehren did not shuffle Ryko into the Deck");
+  // Ryko's own Flip Effect can then send it from the Deck to the GY, so the move is checked, not where Ryko ends.
+  if (use_ehren) setup(p.activated(ehren) && p.moved(ryko, LOCATION_DECK, LOCATION_MZONE), "Ehren did not shuffle Ryko into the Deck");
   else setup(!p.battles.empty(), "No battle");
   observed("Ryko's Flip Effect offered " + yn(p.offered(ryko, 0)) + ", activated " + yn(p.activated(ryko)) + ";" + p.chain_text());
   expect_rule(p.activated(ryko), "Ehren ruling: a Set Flip monster shuffled into the Deck still activates its Flip Effect after damage calculation");
+}
+
+// ---------------------------------------------------------------- Damage Step sub-steps 5 and 6 (562-570)
+// Edison's Damage Step: sub-step 5 deals the damage and resolves the effects that activate on battle damage (and
+// Red Dragon Archfiend's destruction) on a Chain of their own, with the monsters that lost the battle still
+// applying their effects; sub-step 6 has the "after damage calculation" effects and the Flip Effects.
+inline constexpr uint32_t snowman_eater = 91133740, parshath = 18036057, arm_shield = 96008713, condenser = 28378427,
+  reckless_greed = 37576645, marshmallon = 31305911;
+// Recorded on the engine before the sub-step 5 window (hardening r5); see kinds_between.
+inline const std::string ORDINARY_BATTLE_KINDS = " 111 91 2 2 16(0) 16(0) 50 2 2 16(0) 16(0) 114";
+// What the defender (player 0) and the attacker are sent in that ordinary battle, byte for byte (player_stream).
+inline const std::string ORDINARY_BATTLE_STREAM[2] = {
+  " | 6f 01 04 00 01 b8 0b 00 00 c4 09 00 00 00 00 04 00 01 d6 06 00 00 00 00 00 00 01 | 5b 00 e2 04 00 00 | 02 01 00 2b 00 00 00"
+  " | 10 00 00 00 00 00 00 02 08 00 00 00 08 | 32 67 a7 68 01 00 04 00 01 00 10 00 05 21 00 00 00 | 02 01 00 2c 00 00 00"
+  " | 10 00 00 00 00 00 00 88 00 00 00 00 00 | 72",
+  " | 6f 01 04 00 01 b8 0b 00 00 c4 09 00 00 00 00 04 00 01 d6 06 00 00 00 00 00 00 01 | 5b 00 e2 04 00 00 | 02 01 01 2b 00 00 00"
+  " | 10 01 00 00 00 00 00 00 08 00 00 02 08 | 32 67 a7 68 01 00 04 00 01 00 10 00 05 21 00 00 00 | 02 01 01 2c 00 00 00"
+  " | 10 01 00 00 00 00 00 00 00 00 00 88 00 | 72"};
+inline const std::string EFFECT_DAMAGE_CALC_KINDS =
+  " 111 91 73 50 74 2 2 12 70 71 16(0) 16(0) 72 2 18 19 50 62 63 73 74 16(0) 16(0) 50 2 2 16(0) 16(0) 114";
+
+// The whole chain log is exactly these (Chain Link number, card) pairs, in order.
+inline bool links_are(const Play& p, std::initializer_list<std::pair<int, uint32_t>> want) {
+  if (p.links.size() != want.size()) return false;
+  size_t i = 0;
+  for (const auto& w : want) { if (p.links[i].chain != w.first || p.links[i].code != w.second) return false; ++i; }
+  return true;
+}
+// Message kinds from the first `from` to the next `to`, inclusive. A chain prompt shows how many cards it offers,
+// so a prompt nobody could answer (0) is told apart from a real one.
+inline std::string kinds_between(const Play& p, int from, int to) {
+  std::ostringstream s;
+  bool on = false;
+  for (const auto& e : p.log) {
+    if (!on && e.kind == from) on = true;
+    if (!on) continue;
+    s << ' ' << e.kind;
+    if (e.kind == MSG_SELECT_CHAIN) s << '(' << e.cards.size() << ')';
+    if (e.kind == to && e.kind != from) break;
+  }
+  return s.str();
+}
+// Prompts with something to choose, from the first `from` message on.
+inline int real_prompts_after(const Play& p, int from) {
+  int n = 0;
+  bool on = false;
+  for (const auto& e : p.log) {
+    if (!on && e.kind == from) on = true;
+    if (!on) continue;
+    if (e.kind == MSG_SELECT_CHAIN && !e.cards.empty()) ++n;
+    if (e.kind == MSG_SELECT_EFFECTYN || e.kind == MSG_SELECT_YESNO || e.kind == MSG_SELECT_CARD || e.kind == MSG_SELECT_OPTION) ++n;
+    if (e.kind == MSG_DAMAGE_STEP_END) break;
+  }
+  return n;
+}
+
+// True once the core has announced sub-step 6 ("after damage calculation", hint 43) after a damage calculation.
+inline bool substep6_started(const Play& p) {
+  bool battle = false;
+  for (const auto& m : p.raw) {
+    if (m[0] == MSG_BATTLE) battle = true;
+    if (battle && m.size() == 7 && m[0] == MSG_HINT && m[1] == 1 && m[3] == 43) return true;
+  }
+  return false;
+}
+// Whether this player's monster of that code is marked as destroyed by battle (sub-step 6 marks it).
+inline bool battle_marked(const Play& p, int player, uint32_t code) {
+  for (card* c : p.zone(player, LOCATION_MZONE))
+    if (c->data.code == code) return c->is_status(STATUS_BATTLE_DESTROYED);
+  return false;
+}
+// What one player is sent from the first damage calculation to the end of that Damage Step, byte for byte: every
+// message that is not addressed to a player, and the prompts and hints addressed to this one.
+inline std::string player_stream(const Play& p, int player) {
+  std::ostringstream s;
+  bool on = false;
+  for (const auto& m : p.raw) {
+    if (!on && m[0] == MSG_BATTLE) on = true;
+    if (!on) continue;
+    const bool prompt = m[0] >= MSG_SELECT_BATTLECMD && m[0] <= MSG_SELECT_UNSELECT_CARD;
+    const int to = m[0] == MSG_HINT ? m[2] : prompt ? m[1] : player;
+    if (to == player) {
+      s << " |" << std::hex;
+      for (byte b : m) s << ' ' << std::setw(2) << std::setfill('0') << int(b);
+      s << std::dec;
+    }
+    if (m[0] == MSG_DAMAGE_STEP_END) break;
+  }
+  return s.str();
+}
+// Prompts with something to choose that this player is sent in that span.
+inline int player_prompts(const Play& p, int player) {
+  int n = 0;
+  bool on = false;
+  for (const auto& m : p.raw) {
+    if (!on && m[0] == MSG_BATTLE) on = true;
+    if (!on) continue;
+    if (m[0] >= MSG_SELECT_BATTLECMD && m[0] <= MSG_SELECT_UNSELECT_CARD && m[1] == player && !(m[0] == MSG_SELECT_CHAIN && m[2] == 0)) ++n;
+    if (m[0] == MSG_DAMAGE_STEP_END) break;
+  }
+  return n;
+}
+struct BattleStreams {
+  std::string to[2];
+  int prompts[2] = {0, 0};
+  bool battle = false, offered = false, activated = false;
+};
+// Blue-Eyes attacks Jerry Beans Man in turn 2, or attacks directly. `extra` adds the cards of the case and
+// `watch` is the card whose offers are reported.
+inline BattleStreams battle_streams(ConfAssets& a, int rule, bool trace, bool direct, uint32_t watch, const std::function<void(Play&)>& extra) {
+  Play p(a, rule, trace);
+  if (!direct) p.monster(jerry_beans, 0, 0);
+  p.monster(blue_eyes, 1);
+  if (extra) extra(p);
+  p.end();
+  p.battle();
+  if (direct) p.attack(blue_eyes); else p.attack(blue_eyes, jerry_beans);
+  p.check(noop);
+  p.start();
+  BattleStreams out;
+  out.battle = !p.battles.empty() && p.d.lp(0) == 8000 - (direct ? 3000 : 1250);
+  for (int player = 0; player < 2; ++player) { out.to[player] = player_stream(p, player); out.prompts[player] = player_prompts(p, player); }
+  out.offered = watch && p.offered(watch);
+  out.activated = watch && p.activated(watch);
+  return out;
+}
+
+// Effect Veiler (0 ATK) attacks a Set Ryko (100 DEF) in turn 2. Its controller takes 100 and Special Summons
+// Tragoedia. Ryko's controller answers yes to "destroy a card" and takes Tragoedia if it is among the targets.
+inline void substep5_summon_is_flip_target(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.set_monster(ryko, 0, 0);
+  p.monster(effect_veiler, 1);
+  p.hand(tragoedia, 1);
+  p.hand(blue_eyes, 1);
+  p.accept(tragoedia);
+  p.chain(tragoedia);
+  p.yesno_answers = {1};
+  p.pick(tragoedia);
+  bool asked = false, listed = false;
+  p.hook = [&](const Event& e) {
+    if (e.kind == MSG_SELECT_YESNO && e.player == 0 && p.activated(ryko)) asked = true;
+    if (e.kind == MSG_SELECT_CARD && e.player == 0 && asked) listed = listed || Play::listed(e.cards, tragoedia);
+    return false;
+  };
+  p.end();
+  p.battle();
+  p.attack(effect_veiler, ryko);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && !p.damage.empty() && p.activated(ryko) && asked && p.activated(tragoedia),
+        "No battle damage, Ryko did not ask for a target, or Tragoedia did not activate");
+  observed("Tragoedia among Ryko's targets " + yn(listed) + ", destroyed " + yn(p.zone_has(1, LOCATION_GRAVE, tragoedia)) + ";" + p.chain_text());
+  expect_rule(listed && p.zone_has(1, LOCATION_GRAVE, tragoedia),
+              "Damage Step sub-steps: Tragoedia is Special Summoned in sub-step 5, so a Flip Effect activated in sub-step 6 can target it");
+}
+
+// Blue-Eyes (with Tragoedia in the defender's hand) or Airknight Parshath attacks an Attack Position D.D. Warrior Lady.
+inline void damage_trigger_then_ddwl(ConfAssets& a, int rule, bool trace, bool use_parshath) {
+  Play p(a, rule, trace);
+  const uint32_t attacker = use_parshath ? parshath : blue_eyes;
+  const uint32_t first = use_parshath ? parshath : tragoedia;
+  p.monster(dd_warrior_lady, 0, 0);
+  if (use_parshath) p.deck(blue_eyes, 1);
+  else { p.hand(tragoedia, 0); p.hand(jerry_beans, 0); }
+  p.monster(attacker, 1);
+  p.accept(tragoedia);
+  p.accept(dd_warrior_lady);
+  p.chain(tragoedia);
+  p.chain(dd_warrior_lady);
+  p.end();
+  p.battle();
+  p.attack(attacker, dd_warrior_lady);
+  p.check(noop);
+  p.start();
+  setup(!p.damage.empty() && p.activated(first) && p.activated(dd_warrior_lady) && p.zone_has(1, LOCATION_REMOVED, attacker),
+        "No battle damage, or the damage effect or D.D. Warrior Lady did not activate and resolve");
+  observed("Chains:" + p.chain_text());
+  expect_rule(links_are(p, {{1, first}, {1, dd_warrior_lady}}),
+              "Damage Step sub-steps: effects that activate on battle damage form their own Chain in sub-step 5, before D.D. Warrior Lady in sub-step 6");
+}
+
+// Blue-Eyes attacks an Attack Position Archlord Kristya in turn 2; Tragoedia is in the defender's hand.
+inline void kristya_tragoedia(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(kristya, 0, 0);
+  p.hand(tragoedia, 0);
+  p.hand(jerry_beans, 0);
+  p.monster(blue_eyes, 1);
+  p.accept(tragoedia);
+  p.chain(tragoedia);
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, kristya);
+  p.check(noop);
+  p.start();
+  setup(!p.zone_has(0, LOCATION_MZONE, kristya) && p.zone_has(0, LOCATION_DECK, kristya) && !p.damage.empty(),
+        "Kristya was not destroyed by battle with damage and returned to the Deck");
+  observed("Tragoedia offered " + yn(p.offered(tragoedia, 0)) + ", Summoned " + yn(p.zone_has(0, LOCATION_MZONE, tragoedia)));
+  expect_rule(!p.zone_has(0, LOCATION_MZONE, tragoedia),
+              "Archlord Kristya ruling: destroyed by battle, it still applies in sub-step 5, so Tragoedia cannot be Special Summoned");
+}
+
+// Blue-Eyes attacks directly in turn 2; the defender controls nothing and has Gorz in hand.
+inline void gorz_direct(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.hand(gorz, 0);
+  p.monster(blue_eyes, 1);
+  p.accept(gorz);
+  p.chain(gorz);
+  p.end();
+  p.battle();
+  p.attack(blue_eyes);
+  p.check(noop);
+  p.start();
+  setup(!p.damage.empty(), "No direct attack damage");
+  const bool token = p.zone_has(0, LOCATION_MZONE, 44330099);
+  observed("Gorz Summoned " + yn(p.zone_has(0, LOCATION_MZONE, gorz)) + ", token " + yn(token) + (token ? ", token ATK " + atk_text(p, 0, 1) : "") + ";" + p.chain_text());
+  expect_rule(p.zone_has(0, LOCATION_MZONE, gorz) && token && atk_text(p, 0, 1) == "3000",
+              "Gorz is Special Summoned on the direct attack's damage and its token has ATK equal to that damage");
+}
+
+// Red Dragon Archfiend attacks a Set Ryko or Snowman Eater in turn 2. The flipped monster's controller destroys Archfiend.
+inline void rda_flip(ConfAssets& a, int rule, bool trace, uint32_t flip) {
+  Play p(a, rule, trace);
+  p.set_monster(flip, 0, 0);
+  p.monster(red_dragon_archfiend, 1);
+  if (flip == ryko) p.yesno_answers = {1};
+  p.pick(red_dragon_archfiend);
+  p.end();
+  p.battle();
+  p.attack(red_dragon_archfiend, flip);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && p.activated(red_dragon_archfiend), "No battle, or Red Dragon Archfiend's effect did not activate");
+  int flip_at = p.link_index(flip);
+  observed("Chains:" + p.chain_text() + "; the Flip Effect activated from location " + (flip_at < 0 ? std::string("none") : std::to_string(p.links[flip_at].location)) +
+           "; Archfiend destroyed " + yn(p.zone_has(1, LOCATION_GRAVE, red_dragon_archfiend)));
+  expect_rule(p.activated(flip), "Red Dragon Archfiend ruling: a Flip Effect still activates after Archfiend's effect destroyed the Flip monster");
+  expect_rule(links_are(p, {{1, red_dragon_archfiend}, {1, flip}}),
+              "Red Dragon Archfiend ruling: its destruction resolves first; the Flip Effect activates afterwards on a new Chain");
+  expect_rule(p.links[flip_at].location == LOCATION_GRAVE && p.zone_has(1, LOCATION_GRAVE, red_dragon_archfiend),
+              "The Flip monster was already destroyed by Archfiend's effect when its Flip Effect activated, and that effect resolved");
+}
+
+// Red Dragon Archfiend (or Blue-Eyes, a control) attacks a face-up Defense Position Giant Rat in turn 2.
+inline void rda_recruiter(ConfAssets& a, int rule, bool trace, bool rda) {
+  Play p(a, rule, trace);
+  const uint32_t attacker = rda ? red_dragon_archfiend : blue_eyes;
+  p.monster(giant_rat, 0, 0, POS_FACEUP_DEFENSE);
+  p.deck(giant_rat, 0);
+  p.monster(attacker, 1);
+  p.accept(giant_rat);
+  p.chain(giant_rat);
+  p.end();
+  p.battle();
+  p.attack(attacker, giant_rat);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && p.zone_has(0, LOCATION_GRAVE, giant_rat), "No battle, or Giant Rat was not destroyed");
+  uint32_t reason = 0;
+  for (const auto& m : p.moves) if (m.from.code == giant_rat && m.from.location == LOCATION_MZONE && m.to.location == LOCATION_GRAVE) reason = m.reason;
+  observed("Giant Rat destroyed by battle " + yn(reason & REASON_BATTLE) + ", by an effect " + yn(reason & REASON_EFFECT) + "; its effect offered " +
+           yn(p.offered(giant_rat, 0)) + ", activated " + yn(p.activated(giant_rat)) + ";" + p.chain_text());
+  if (!rda) { expect_rule(p.activated(giant_rat) && (reason & REASON_BATTLE), "Giant Rat activates when destroyed by battle"); return; }
+  setup(p.activated(red_dragon_archfiend), "Red Dragon Archfiend's effect did not activate");
+  expect_rule(!p.activated(giant_rat) && !p.offered(giant_rat, 0) && (reason & REASON_EFFECT) && !(reason & REASON_BATTLE),
+              "Red Dragon Archfiend ruling: a monster its effect destroys was destroyed by that effect, so a \"destroyed by battle\" effect does not activate");
+}
+
+// D.D. Warrior Lady attacks a Set Ryko in turn 2. Ryko's controller answers no to "destroy a card".
+inline void ddwl_vs_flip(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.set_monster(ryko, 0, 0);
+  p.monster(dd_warrior_lady, 1);
+  p.accept(dd_warrior_lady);
+  p.chain(dd_warrior_lady);
+  p.yesno_answers = {0};
+  p.end();
+  p.battle();
+  p.attack(dd_warrior_lady, ryko);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && p.activated(ryko) && p.activated(dd_warrior_lady), "No battle, or one of the two effects did not activate");
+  observed("Chains:" + p.chain_text() + "; both banished " + yn(p.zone_has(0, LOCATION_REMOVED, ryko) && p.zone_has(1, LOCATION_REMOVED, dd_warrior_lady)));
+  expect_rule(links_are(p, {{1, ryko}, {2, dd_warrior_lady}}),
+              "D.D. Warrior Lady ruling: against a Flip monster both activate on one Chain, the Flip Effect as Chain Link 1");
+}
+
+// Blue-Eyes attacks in turn 2; both players have a Set Shrink, and the attacker's controller a Set Divine Wrath.
+// sub-step 5: the defender is Jerry Beans Man and Tragoedia activates on the damage. sub-step 6: the defender is
+// D.D. Warrior Lady and its effect activates. Divine Wrath answers that activation.
+inline void no_atk_modifier_after_calc(ConfAssets& a, int rule, bool trace, bool substep5) {
+  Play p(a, rule, trace);
+  const uint32_t answered = substep5 ? tragoedia : dd_warrior_lady;
+  p.monster(substep5 ? jerry_beans : dd_warrior_lady, 0, 0);
+  if (substep5) { p.hand(tragoedia, 0); p.hand(jerry_beans, 0); }
+  p.backrow(shrink, 0, 0);
+  p.monster(blue_eyes, 1);
+  p.backrow(shrink, 1, 0);
+  p.backrow(wrath, 1, 1);
+  p.hand(jerry_beans, 1);
+  p.accept(answered);
+  p.chain(answered);
+  p.chain_when(wrath, [&p, answered] { return p.activated(answered); });
+  bool shrink_before = false, shrink_after = false, wrath_seen = false, loser_marked = false;
+  const uint32_t loser = substep5 ? jerry_beans : dd_warrior_lady;
+  p.hook = [&](const Event& e) {
+    if (e.kind == MSG_SELECT_CHAIN && Play::listed(e.cards, shrink) && p.d.phase() == PHASE_DAMAGE)
+      (p.battles.empty() ? shrink_before : shrink_after) = true;
+    // When the Counter Trap can answer, the monster that lost the battle is not yet marked in sub-step 5 and is
+    // marked in sub-step 6. This is what tells the two windows apart.
+    if (e.kind == MSG_SELECT_CHAIN && Play::listed(e.cards, wrath) && p.activated(answered) && !wrath_seen) {
+      wrath_seen = true;
+      loser_marked = battle_marked(p, 0, loser);
+    }
+    return false;
+  };
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, substep5 ? jerry_beans : dd_warrior_lady);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && shrink_before && p.activated(answered),
+        "No battle, Shrink was never offered before damage calculation, or the answered effect did not activate");
+  observed("Shrink offered in the Damage Step before damage calculation " + yn(shrink_before) + ", after it " + yn(shrink_after) +
+           "; negated links " + std::to_string(p.negated.size()) + "; battle loser marked when Divine Wrath answers " + yn(loser_marked) + ";" + p.chain_text());
+  expect_rule(!shrink_after, "Damage Step sub-steps: an ATK-modifying card cannot be activated after damage calculation");
+  expect_rule(wrath_seen && loser_marked == !substep5, substep5
+              ? "Damage Step sub-steps: an effect that activates on battle damage is answered in sub-step 5, before the monster that lost the battle is marked"
+              : "Damage Step sub-steps: an after-damage-calculation effect is answered in sub-step 6, once the monster that lost the battle is marked");
+  expect_rule(links_are(p, {{1, answered}, {2, wrath}}) && p.negated.size() == 1,
+              "Damage Step sub-steps: a Counter Trap can answer an effect activated after damage calculation");
+}
+
+// Blue-Eyes attacks an Attack Position Jerry Beans Man in turn 2, with nothing that triggers on the battle.
+// extra 1: the defender has a Tragoedia in the Deck, which the core queues on every damage and always drops.
+// extra 2: the defender has Gorz in hand, which cannot be Summoned while Jerry Beans Man is on the field.
+inline void ordinary_battle(ConfAssets& a, int rule, bool trace, int extra) {
+  Play p(a, rule, trace);
+  p.monster(jerry_beans, 0, 0);
+  if (extra == 1) p.deck(tragoedia, 0);
+  if (extra == 2) { p.hand(gorz, 0); p.accept(gorz); p.chain(gorz); }
+  p.monster(blue_eyes, 1);
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && p.zone_has(0, LOCATION_GRAVE, jerry_beans) && p.d.lp(0) == 8000 - 1250, "The battle did not destroy Jerry Beans Man for 1250");
+  const std::string kinds = kinds_between(p, MSG_BATTLE, MSG_DAMAGE_STEP_END);
+  observed("Messages from damage calculation to the end of the Damage Step:" + kinds);
+  observed("Prompts with something to choose in that span: " + std::to_string(real_prompts_after(p, MSG_BATTLE)) +
+           (extra == 2 ? "; Gorz Summoned " + yn(p.zone_has(0, LOCATION_MZONE, gorz)) : ""));
+  expect_rule(real_prompts_after(p, MSG_BATTLE) == 0, "An ordinary battle asks neither player anything after damage calculation");
+  if (extra == 2) expect_rule(!p.zone_has(0, LOCATION_MZONE, gorz), "Gorz cannot be Special Summoned while its controller's monster is still on the field");
+  else expect_rule(kinds == ORDINARY_BATTLE_KINDS, "An ordinary battle sends exactly the messages it sent before the sub-step 5 window existed");
+}
+
+// Blue-Eyes attacks Jerry Beans Man in turn 2. The defender's Magical Arm Shield takes Gene-Warped Warwolf and
+// makes Blue-Eyes battle it (an effect-run damage calculation); the defender takes 1000 with Tragoedia in hand.
+inline void effect_damage_calculation(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(jerry_beans, 0, 0);
+  p.backrow(arm_shield, 0, 0);
+  p.hand(tragoedia, 0);
+  p.hand(jerry_beans, 0);
+  p.monster(blue_eyes, 1, 0);
+  p.monster(warwolf, 1, 1);
+  p.chain_when(arm_shield, [&p] { return p.seen(MSG_ATTACK); });
+  p.pick(warwolf);
+  p.accept(tragoedia);
+  p.chain(tragoedia);
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(p.activated(arm_shield) && !p.battles.empty() && p.zone_has(1, LOCATION_GRAVE, warwolf) && p.d.lp(0) == 7000,
+        "Magical Arm Shield did not make Blue-Eyes destroy Gene-Warped Warwolf for 1000");
+  const std::string kinds = kinds_between(p, MSG_BATTLE, MSG_DAMAGE_STEP_END);
+  observed("Tragoedia Summoned " + yn(p.zone_has(0, LOCATION_MZONE, tragoedia)) + ";" + p.chain_text());
+  observed("Messages from damage calculation to the end of that Damage Step:" + kinds);
+  expect_rule(p.zone_has(0, LOCATION_MZONE, tragoedia), "Tragoedia is Special Summoned on damage from an effect-run damage calculation");
+  expect_rule(kinds == EFFECT_DAMAGE_CALC_KINDS, "An effect-run damage calculation sends exactly the messages it sent before the sub-step 5 window existed");
+}
+
+// Red Dragon Archfiend attacks Jerry Beans Man in turn 2. The defender's Magical Arm Shield takes a Defense Position
+// Gene-Warped Warwolf and makes Archfiend battle it: an effect-run damage calculation, which has no sub-steps.
+inline void rda_effect_damage_calculation(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(jerry_beans, 0, 0);
+  p.monster(mystical_elf, 0, 1, POS_FACEUP_DEFENSE);
+  p.backrow(arm_shield, 0, 0);
+  p.monster(red_dragon_archfiend, 1, 0);
+  p.monster(warwolf, 1, 1, POS_FACEUP_DEFENSE);
+  p.chain_when(arm_shield, [&p] { return p.seen(MSG_ATTACK); });
+  p.pick(warwolf);
+  p.end();
+  p.battle();
+  p.attack(red_dragon_archfiend, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(p.activated(arm_shield) && !p.battles.empty() && p.zone_has(1, LOCATION_GRAVE, warwolf),
+        "Magical Arm Shield did not make Red Dragon Archfiend destroy Gene-Warped Warwolf");
+  observed("Archfiend's effect activated " + yn(p.activated(red_dragon_archfiend)) + ", Mystical Elf destroyed " + yn(p.zone_has(0, LOCATION_GRAVE, mystical_elf)) + ";" + p.chain_text());
+  expect_rule(p.activated(red_dragon_archfiend) && p.zone_has(0, LOCATION_GRAVE, mystical_elf),
+              "Red Dragon Archfiend still destroys Defense Position monsters after an effect-run damage calculation");
+}
+
+// Ehren attacks a Set Flip monster in turn 2 and shuffles it into the Deck; its Flip Effect then activates and
+// resolves with the card in the Deck. kind: 0 Morphing Jar, 1 Night Assailant, 2 Super-Nimble Mega Hamster,
+// 3 Snowman Eater, 4 Penguin Soldier (an optional Flip Effect, so its controller is asked about a card in the Deck).
+inline void ehren_flip_from_deck(ConfAssets& a, int rule, bool trace, int kind) {
+  Play p(a, rule, trace);
+  const uint32_t flips[] = {morphing_jar, night_assailant, mega_hamster, snowman_eater, penguin_soldier};
+  const uint32_t flip = flips[kind];
+  p.set_monster(flip, 0, 0);
+  p.monster(ehren, 1);
+  if (kind == 0)
+    for (int player = 0; player < 2; ++player) {
+      p.hand(jerry_beans, player);
+      for (int i = 0; i < 6; ++i) p.deck(warwolf, player);
+    }
+  if (kind == 2) { p.deck(nimble_momonga, 0); p.yesno_answers.push_back(1); }
+  p.accept(flip);
+  p.chain(flip);
+  if (kind == 1 || kind == 3 || kind == 4) p.pick(ehren);
+  p.end();
+  p.battle();
+  p.attack(ehren, flip);
+  p.check(noop);
+  p.start();
+  setup(p.activated(ehren) && p.moved(flip, LOCATION_DECK, LOCATION_MZONE), "Ehren did not shuffle the Set monster into the Deck");
+  const bool activated = p.activated(flip);
+  bool resolved = false;
+  std::string text;
+  if (kind == 0) {
+    resolved = p.zone_count(0, LOCATION_HAND) == 5 && p.zone_count(1, LOCATION_HAND) == 5;
+    text = "hands " + std::to_string(p.zone_count(0, LOCATION_HAND)) + " and " + std::to_string(p.zone_count(1, LOCATION_HAND));
+  } else if (kind == 2) {
+    resolved = p.zone_has(0, LOCATION_MZONE, nimble_momonga);
+    text = "Nimble Momonga Summoned " + yn(resolved);
+  } else if (kind == 4) {
+    resolved = p.zone_has(1, LOCATION_HAND, ehren);
+    text = "Ehren returned to the hand " + yn(resolved);
+  } else {
+    resolved = p.zone_has(1, LOCATION_GRAVE, ehren);
+    text = "Ehren destroyed " + yn(resolved);
+  }
+  observed("Flip Effect offered " + yn(p.offered(flip, 0)) + ", activated " + yn(activated) + "; " + text + ";" + p.chain_text());
+  expect_rule(activated && resolved, "Ehren ruling: the Flip Effect of a Set monster shuffled into the Deck activates and resolves as it would on the field");
+}
+
+// Turn 1: player 0 gives Warwolf for player 1's Set Penguin Soldier with Creature Swap. Turn 2: player 1 Summons
+// Ehren, attacks the Set Penguin Soldier and shuffles it into its owner's Deck, which is player 1's. The Flip
+// Effect is still the effect of the player who controlled the monster when it was flipped.
+inline void ehren_flip_swapped(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.monster(warwolf, 0, 0);
+  p.hand(creature_swap, 0);
+  p.set_monster(penguin_soldier, 1, 0);
+  p.hand(ehren, 1);
+  p.accept(penguin_soldier);
+  int asked = -1, card_controller = -1, card_location = 0;
+  p.hook = [&](const Event& e) {
+    if (e.kind == MSG_SELECT_EFFECTYN && e.cards.at(0).code == penguin_soldier) {
+      asked = e.player; card_controller = e.cards[0].controller; card_location = e.cards[0].location;
+    }
+    return false;
+  };
+  p.activate(creature_swap);
+  p.end();
+  p.summon(ehren);
+  p.battle();
+  p.attack(ehren, penguin_soldier);
+  p.check(noop);
+  p.start();
+  setup(p.activated(creature_swap) && p.activated(ehren) && p.moved(penguin_soldier, LOCATION_DECK, LOCATION_MZONE) && p.zone_has(1, LOCATION_DECK, penguin_soldier),
+        "Ehren did not shuffle the Set Penguin Soldier into its owner's Deck");
+  int activator = -1;
+  for (const auto& l : p.links) if (l.code == penguin_soldier) activator = l.player;
+  observed("Flip Effect offered to player " + std::to_string(asked) + " on a card of player " + std::to_string(card_controller) + " in location " +
+           std::to_string(card_location) + "; activated by player " + std::to_string(activator) + ";" + p.chain_text());
+  expect_rule(asked == 0 && activator == 0 && card_controller == 1 && card_location == LOCATION_DECK,
+              "Ehren ruling: the Flip Effect of a monster shuffled into its owner's Deck is activated by the player who controlled the monster");
+}
+
+// A card that cannot answer the battle must not show in either player's messages. Each case plays the battle
+// without the card and with it, and compares what each player is sent.
+// kind 0 Gorz in the defender's hand while its monster is on the field; 1 Tragoedia in the attacker's hand;
+// 2 Tragoedia in the defender's hand with no free Monster Zone; 3 Damage Condenser in the defender's hand;
+// 4 the defender's Set Damage Condenser with no card to discard; 5 the attacker's Set Damage Condenser.
+inline void silent_substep5(ConfAssets& a, int rule, bool trace, int kind) {
+  const uint32_t cards[] = {gorz, tragoedia, tragoedia, condenser, condenser, condenser};
+  auto common = [kind](Play& p) {
+    if (kind == 2) for (int zone = 1; zone < 5; ++zone) p.monster(warwolf, 0, zone);
+    if (kind == 4) p.deck(mystical_elf, 0);
+    if (kind == 5) { p.hand(warwolf, 1); p.deck(mystical_elf, 1); }
+  };
+  auto with_card = [kind, &common, &cards](Play& p) {
+    common(p);
+    if (kind == 0) p.hand(gorz, 0);
+    if (kind == 1) p.hand(tragoedia, 1);
+    if (kind == 2) p.hand(tragoedia, 0);
+    if (kind == 3) p.hand(condenser, 0);
+    if (kind == 4) p.backrow(condenser, 0, 0);
+    if (kind == 5) p.backrow(condenser, 1, 0);
+    p.accept(cards[kind]);
+    p.chain(cards[kind]);
+  };
+  const BattleStreams without = battle_streams(a, rule, trace, false, 0, common);
+  const BattleStreams with = battle_streams(a, rule, trace, false, cards[kind], with_card);
+  setup(without.battle && with.battle, "The battle did not destroy Jerry Beans Man for 1250");
+  const bool same0 = with.to[0] == without.to[0], same1 = with.to[1] == without.to[1];
+  observed("Defender's messages the same with and without the card " + yn(same0) + ", attacker's " + yn(same1) +
+           "; the card offered " + yn(with.offered) + (kind == 0 ? "; defender's messages without the card:" + without.to[0] : ""));
+  expect_rule(same0 && same1 && !with.offered, "Damage Step sub-step 5: a card that cannot answer the battle changes neither player's messages");
+  if (kind == 0)
+    expect_rule(without.to[0] == ORDINARY_BATTLE_STREAM[0] && without.to[1] == ORDINARY_BATTLE_STREAM[1],
+                "An ordinary battle sends each player exactly the bytes it sent before the sub-step 5 window existed");
+}
+
+// The holder of a card that can answer is asked once and declines; the opponent is sent what it is sent without it.
+// kind 0 Gorz on a direct attack; 1 the defender's Set Damage Condenser with a card to discard and a monster to Summon.
+inline void declined_substep5(ConfAssets& a, int rule, bool trace, int kind) {
+  const uint32_t watched = kind == 0 ? gorz : condenser;
+  auto common = [kind](Play& p) { if (kind == 1) { p.hand(warwolf, 0); p.deck(mystical_elf, 0); } };
+  auto with_card = [kind, &common](Play& p) {
+    common(p);
+    if (kind == 0) p.hand(gorz, 0); else p.backrow(condenser, 0, 0);
+  };
+  const BattleStreams without = battle_streams(a, rule, trace, kind == 0, 0, common);
+  const BattleStreams with = battle_streams(a, rule, trace, kind == 0, watched, with_card);
+  setup(without.battle && with.battle && with.offered && !with.activated, "No battle, or the card was not offered and declined");
+  const bool same = with.to[1] == without.to[1];
+  observed("Attacker's messages the same with and without the card " + yn(same) + "; prompts with something to choose: holder " +
+           std::to_string(with.prompts[0]) + ", attacker " + std::to_string(with.prompts[1]));
+  expect_rule(same && with.prompts[0] == 1 && with.prompts[1] == 0,
+              "Damage Step sub-step 5: only the holder of a card that can answer is asked, and declining leaves the opponent's messages unchanged");
+}
+
+// Blue-Eyes attacks Jerry Beans Man in turn 2. The defender has a Set Damage Condenser, a card to discard and
+// Mystical Elf in the Deck. Damage Condenser answers the battle damage in sub-step 5 and not later.
+inline void condenser_substep5(ConfAssets& a, int rule, bool trace, bool activate) {
+  Play p(a, rule, trace);
+  p.monster(jerry_beans, 0, 0);
+  p.backrow(condenser, 0, 0);
+  p.hand(warwolf, 0);
+  p.deck(mystical_elf, 0);
+  p.monster(blue_eyes, 1);
+  if (activate) p.chain(condenser);
+  int in5 = 0, later = 0;
+  bool loser_marked = false;
+  p.hook = [&](const Event& e) {
+    if (e.kind == MSG_SELECT_CHAIN && Play::listed(e.cards, condenser) && !p.battles.empty()) {
+      ++(substep6_started(p) ? later : in5);
+      loser_marked = loser_marked || battle_marked(p, 0, jerry_beans);
+    }
+    return false;
+  };
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && p.d.lp(0) == 8000 - 1250, "The battle did not deal 1250");
+  observed("Damage Condenser offered in sub-step 5 " + std::to_string(in5) + " times, later " + std::to_string(later) + " times; activated " +
+           yn(p.activated(condenser)) + "; battle loser marked at an offer " + yn(loser_marked) + "; Mystical Elf Summoned " +
+           yn(p.zone_has(0, LOCATION_MZONE, mystical_elf)) + ";" + p.chain_text());
+  expect_rule(in5 == 1 && later == 0 && !loser_marked, "Damage Step sub-step 5: a Trap that answers battle damage is offered in sub-step 5 only");
+  if (activate) expect_rule(p.activated(condenser) && p.zone_has(0, LOCATION_MZONE, mystical_elf), "Damage Condenser resolves in sub-step 5");
+}
+
+// Blue-Eyes attacks Jerry Beans Man in turn 2. The defender has a Set Trap with a planted script: a free-chain
+// effect that may be activated at any point of the Damage Step, which no pool card has. It cannot start a Chain in
+// sub-step 5, and it can in sub-step 6 as before.
+inline void free_chain_substep5(ConfAssets& a, int rule, bool trace) {
+  struct Planted {
+    ConfAssets& assets;
+    explicit Planted(ConfAssets& x) : assets(x) {
+      assets.plant("c96008713.lua",
+        "function c96008713.initial_effect(c)\n"
+        "\tlocal e1=Effect.CreateEffect(c)\n"
+        "\te1:SetType(EFFECT_TYPE_ACTIVATE)\n"
+        "\te1:SetProperty(EFFECT_FLAG_DAMAGE_STEP)\n"
+        "\te1:SetCode(EVENT_FREE_CHAIN)\n"
+        "\tc:RegisterEffect(e1)\n"
+        "end\n");
+    }
+    ~Planted() { assets.unplant("c96008713.lua"); }
+  } planted(a);
+  Play p(a, rule, trace);
+  p.monster(jerry_beans, 0, 0);
+  p.backrow(arm_shield, 0, 0);
+  p.monster(blue_eyes, 1);
+  int in5 = 0, in6 = 0;
+  p.hook = [&](const Event& e) {
+    if (e.kind == MSG_SELECT_CHAIN && Play::listed(e.cards, arm_shield) && !p.battles.empty() && p.d.phase() == PHASE_DAMAGE)
+      ++(substep6_started(p) ? in6 : in5);
+    return false;
+  };
+  p.end();
+  p.battle();
+  p.attack(blue_eyes, jerry_beans);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && in6 > 0, "No battle, or the planted Trap was never offered after damage calculation");
+  observed("Planted free-chain Trap offered in sub-step 5 " + std::to_string(in5) + " times, from sub-step 6 on " + std::to_string(in6) + " times");
+  expect_rule(in5 == 0, "Damage Step sub-step 5: a free-chain effect cannot start a Chain");
+}
+
+// Turn 1. Player 0 activates Trap Dustshoot; player 1 chains Reckless Greed and draws Watapon, whose effect is
+// triggered in the hand. Trap Dustshoot then shuffles Watapon into the Deck, and its effect must not activate there.
+inline void watapon_shuffled_back(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.backrow(dustshoot, 0, 0);
+  for (int i = 0; i < 4; ++i) p.hand(shrink, 1);
+  p.backrow(reckless_greed, 1, 0);
+  p.deck(watapon, 1);
+  p.deck(shrink, 1);
+  p.accept(watapon);
+  p.chain(watapon);
+  p.chain_when(reckless_greed, [&p] { return p.activated(dustshoot); });
+  p.activate(dustshoot);
+  p.check(noop);
+  p.start();
+  setup(p.activated(dustshoot) && p.activated(reckless_greed) && !p.draws.empty() && p.moved(watapon, LOCATION_DECK, LOCATION_HAND),
+        "Watapon was not drawn by Reckless Greed and shuffled back by Trap Dustshoot");
+  observed("Watapon offered " + yn(p.offered(watapon)) + ", activated " + yn(p.activated(watapon)) + ", in the Deck " + yn(p.zone_has(1, LOCATION_DECK, watapon)) + ";" + p.chain_text());
+  expect_rule(!p.offered(watapon) && !p.activated(watapon) && p.zone_has(1, LOCATION_DECK, watapon),
+              "A card shuffled into the Deck does not activate an effect that was triggered in the hand");
+}
+
+// Red Dragon Archfiend attacks a Set Marshmallon in turn 2. Archfiend's effect destroys it in sub-step 5; its
+// damage after damage calculation is still inflicted.
+inline void rda_marshmallon(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.set_monster(marshmallon, 0, 0);
+  p.monster(red_dragon_archfiend, 1);
+  p.end();
+  p.battle();
+  p.attack(red_dragon_archfiend, marshmallon);
+  p.check(noop);
+  p.start();
+  setup(!p.battles.empty() && p.activated(red_dragon_archfiend), "No battle, or Red Dragon Archfiend's effect did not activate");
+  observed("Chains:" + p.chain_text() + "; attacker's LP " + std::to_string(p.d.lp(1)) + "; Marshmallon in the GY " + yn(p.zone_has(0, LOCATION_GRAVE, marshmallon)));
+  expect_rule(links_are(p, {{1, red_dragon_archfiend}, {1, marshmallon}}) && p.d.lp(1) == 7000 && p.zone_has(0, LOCATION_GRAVE, marshmallon),
+              "Marshmallon ruling: destroyed by Red Dragon Archfiend's effect in sub-step 5, it still inflicts 1000 after damage calculation");
+}
+
+// Marshmallon taken off the field before damage calculation inflicts nothing: the attack is cancelled, so the
+// "after damage calculation" event is never raised. This holds with or without the override's condition.
+inline void ehren_marshmallon(ConfAssets& a, int rule, bool trace) {
+  Play p(a, rule, trace);
+  p.set_monster(marshmallon, 0, 0);
+  p.monster(ehren, 1);
+  p.end();
+  p.battle();
+  p.attack(ehren, marshmallon);
+  p.check(noop);
+  p.start();
+  setup(p.activated(ehren) && p.moved(marshmallon, LOCATION_DECK, LOCATION_MZONE), "Ehren did not shuffle Marshmallon into the Deck");
+  observed("Marshmallon activated " + yn(p.activated(marshmallon)) + "; attacker's LP " + std::to_string(p.d.lp(1)) + ";" + p.chain_text());
+  expect_rule(!p.activated(marshmallon) && p.d.lp(1) == 8000,
+              "Marshmallon shuffled into the Deck before damage calculation inflicts no damage: there was no damage calculation");
 }
 
 inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
@@ -2037,9 +2728,48 @@ inline void register_ruling_tests(Registry& r, ConfAssets& a, bool t) {
   r.both("558B", "DARK HOLE ON A MONSTER EQUIPPED WITH GEARFRAME", "Gearframe is destroyed instead.", [&a, t](int o, bool) { union_both_destroyed(a, o, t, false); });
   r.both("559A", "RED DRAGON ARCHFIEND ATTACKS D.D. WARRIOR LADY", "Archfiend's effect resolves first; it is not banished.", [&a, t](int o, bool) { rda_ddwl(a, o, t, true); });
   r.both("559B", "BLUE-EYES ATTACKS D.D. WARRIOR LADY", "Both are banished.", [&a, t](int o, bool) { rda_ddwl(a, o, t, false); });
+  r.both("559C", "RED DRAGON ARCHFIEND ATTACKS D.D. WARRIOR", "Archfiend's effect resolves first; it is not banished.", [&a, t](int o, bool) { rda_dd_warrior(a, o, t, true); });
+  r.both("559D", "BLUE-EYES ATTACKS D.D. WARRIOR", "Both are banished.", [&a, t](int o, bool) { rda_dd_warrior(a, o, t, false); });
   r.both("560A", "KOA'KI MEIRU DRAGO DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia cannot be Special Summoned.", [&a, t](int o, bool) { drago_tragoedia(a, o, t, true); });
   r.both("560B", "JERRY BEANS DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia is Special Summoned.", [&a, t](int o, bool) { drago_tragoedia(a, o, t, false); });
   r.both("561A", "EHREN SHUFFLES A SET RYKO", "Ryko's Flip Effect activates.", [&a, t](int o, bool) { ehren_flip(a, o, t, true); });
   r.both("561B", "BLUE-EYES ATTACKS A SET RYKO", "Ryko's Flip Effect activates.", [&a, t](int o, bool) { ehren_flip(a, o, t, false); });
+  r.both("562A", "TRAGOEDIA SUMMONED IN SUB-STEP 5, THEN RYKO'S FLIP EFFECT", "Ryko can target the Tragoedia Summoned on that battle's damage.", [&a, t](int o, bool) { substep5_summon_is_flip_target(a, o, t); });
+  r.both("563A", "TRAGOEDIA AND D.D. WARRIOR LADY AFTER ONE BATTLE", "Two Chains, Tragoedia's first.", [&a, t](int o, bool) { damage_trigger_then_ddwl(a, o, t, false); });
+  r.both("563B", "AIRKNIGHT PARSHATH ATTACKS D.D. WARRIOR LADY", "Two Chains, Parshath's draw first.", [&a, t](int o, bool) { damage_trigger_then_ddwl(a, o, t, true); });
+  r.both("564A", "ARCHLORD KRISTYA DESTROYED BY BATTLE, TRAGOEDIA", "Tragoedia cannot be Special Summoned.", [&a, t](int o, bool) { kristya_tragoedia(a, o, t); });
+  r.both("564B", "GORZ ON A DIRECT ATTACK", "Gorz and its token are Summoned.", [&a, t](int o, bool) { gorz_direct(a, o, t); });
+  r.both("565A", "RED DRAGON ARCHFIEND ATTACKS A SET RYKO", "Archfiend's effect resolves, then Ryko's Flip Effect activates on a new Chain.", [&a, t](int o, bool) { rda_flip(a, o, t, ryko); });
+  r.both("565B", "RED DRAGON ARCHFIEND ATTACKS A SET SNOWMAN EATER", "Archfiend's effect resolves, then Snowman Eater's effect activates on a new Chain.", [&a, t](int o, bool) { rda_flip(a, o, t, snowman_eater); });
+  r.both("566A", "RED DRAGON ARCHFIEND ATTACKS A DEFENSE POSITION GIANT RAT", "Giant Rat does not activate.", [&a, t](int o, bool) { rda_recruiter(a, o, t, true); });
+  r.both("566B", "BLUE-EYES ATTACKS A DEFENSE POSITION GIANT RAT", "Giant Rat activates.", [&a, t](int o, bool) { rda_recruiter(a, o, t, false); });
+  r.both("567A", "D.D. WARRIOR LADY ATTACKS A SET RYKO", "One Chain; the Flip Effect is Chain Link 1.", [&a, t](int o, bool) { ddwl_vs_flip(a, o, t); });
+  r.both("568A", "SHRINK AND DIVINE WRATH IN SUB-STEP 5", "Shrink is not offered; Divine Wrath negates Tragoedia.", [&a, t](int o, bool) { no_atk_modifier_after_calc(a, o, t, true); });
+  r.both("568B", "SHRINK AND DIVINE WRATH IN SUB-STEP 6", "Shrink is not offered; Divine Wrath negates D.D. Warrior Lady.", [&a, t](int o, bool) { no_atk_modifier_after_calc(a, o, t, false); });
+  r.both("569A", "ORDINARY BATTLE", "No new prompt or message.", [&a, t](int o, bool) { ordinary_battle(a, o, t, 0); });
+  r.both("569B", "ORDINARY BATTLE WITH TRAGOEDIA IN THE DECK", "No new prompt or message.", [&a, t](int o, bool) { ordinary_battle(a, o, t, 1); });
+  r.both("569C", "ORDINARY BATTLE WITH GORZ IN HAND", "Nothing to choose; Gorz is not Summoned.", [&a, t](int o, bool) { ordinary_battle(a, o, t, 2); });
+  r.both("569D", "GORZ THAT CANNOT BE SUMMONED IS NOT SHOWN", "Both players' messages are those of the battle without it.", [&a, t](int o, bool) { silent_substep5(a, o, t, 0); });
+  r.both("570A", "MAGICAL ARM SHIELD'S DAMAGE CALCULATION", "Unchanged; Tragoedia is Summoned afterwards.", [&a, t](int o, bool) { effect_damage_calculation(a, o, t); });
+  r.both("570B", "RED DRAGON ARCHFIEND IN MAGICAL ARM SHIELD'S DAMAGE CALCULATION", "Archfiend's effect still activates.", [&a, t](int o, bool) { rda_effect_damage_calculation(a, o, t); });
+  r.both("571A", "EHREN SHUFFLES A SET MORPHING JAR", "Both players discard and draw 5.", [&a, t](int o, bool) { ehren_flip_from_deck(a, o, t, 0); });
+  r.both("571B", "EHREN SHUFFLES A SET NIGHT ASSAILANT", "Night Assailant destroys Ehren.", [&a, t](int o, bool) { ehren_flip_from_deck(a, o, t, 1); });
+  r.both("571C", "EHREN SHUFFLES A SET SUPER-NIMBLE MEGA HAMSTER", "A Beast is Special Summoned from the Deck.", [&a, t](int o, bool) { ehren_flip_from_deck(a, o, t, 2); });
+  r.both("571D", "EHREN SHUFFLES A SET SNOWMAN EATER", "Snowman Eater destroys Ehren.", [&a, t](int o, bool) { ehren_flip_from_deck(a, o, t, 3); });
+  r.both("571E", "EHREN SHUFFLES A SET PENGUIN SOLDIER", "The optional Flip Effect is offered and returns Ehren.", [&a, t](int o, bool) { ehren_flip_from_deck(a, o, t, 4); });
+  r.both("571F", "EHREN SHUFFLES A SET MONSTER ITS OWNER DOES NOT CONTROL", "The player who controlled it is offered the Flip Effect.", [&a, t](int o, bool) { ehren_flip_swapped(a, o, t); });
+  r.both("572A", "TRAGOEDIA IN THE ATTACKER'S HAND IS NOT SHOWN", "Both players' messages are those of the battle without it.", [&a, t](int o, bool) { silent_substep5(a, o, t, 1); });
+  r.both("572B", "TRAGOEDIA WITH NO FREE MONSTER ZONE IS NOT SHOWN", "Both players' messages are those of the battle without it.", [&a, t](int o, bool) { silent_substep5(a, o, t, 2); });
+  r.both("572C", "DAMAGE CONDENSER IN HAND IS NOT SHOWN", "Both players' messages are those of the battle without it.", [&a, t](int o, bool) { silent_substep5(a, o, t, 3); });
+  r.both("572D", "SET DAMAGE CONDENSER WITHOUT A DISCARD IS NOT SHOWN", "Both players' messages are those of the battle without it.", [&a, t](int o, bool) { silent_substep5(a, o, t, 4); });
+  r.both("572E", "THE ATTACKER'S SET DAMAGE CONDENSER IS NOT SHOWN", "Both players' messages are those of the battle without it.", [&a, t](int o, bool) { silent_substep5(a, o, t, 5); });
+  r.both("573A", "GORZ DECLINED ON A DIRECT ATTACK", "Only its holder is asked; the attacker's messages are unchanged.", [&a, t](int o, bool) { declined_substep5(a, o, t, 0); });
+  r.both("573B", "SET DAMAGE CONDENSER DECLINED", "Only its holder is asked; the attacker's messages are unchanged.", [&a, t](int o, bool) { declined_substep5(a, o, t, 1); });
+  r.both("574A", "DAMAGE CONDENSER ACTIVATES IN SUB-STEP 5", "Offered once, in sub-step 5; it resolves there.", [&a, t](int o, bool) { condenser_substep5(a, o, t, true); });
+  r.both("574B", "DAMAGE CONDENSER IS NOT OFFERED AGAIN IN SUB-STEP 6", "Offered once, in sub-step 5.", [&a, t](int o, bool) { condenser_substep5(a, o, t, false); });
+  r.both("575A", "A FREE-CHAIN EFFECT CANNOT START A CHAIN IN SUB-STEP 5", "Not offered in sub-step 5; offered in sub-step 6.", [&a, t](int o, bool) { free_chain_substep5(a, o, t); });
+  r.both("576A", "WATAPON SHUFFLED BACK INTO THE DECK", "Its effect does not activate from the Deck.", [&a, t](int o, bool) { watapon_shuffled_back(a, o, t); });
+  r.both("577A", "RED DRAGON ARCHFIEND ATTACKS A SET MARSHMALLON", "Archfiend destroys it in sub-step 5; Marshmallon still inflicts 1000.", [&a, t](int o, bool) { rda_marshmallon(a, o, t); });
+  r.both("577B", "EHREN SHUFFLES A SET MARSHMALLON", "No damage calculation, so Marshmallon inflicts nothing.", [&a, t](int o, bool) { ehren_marshmallon(a, o, t); });
 }
 }  // namespace conformance

@@ -10,7 +10,8 @@ compares results against known_failures.json:
 
   0  every result is expected: fixtures pass, or fail exactly as recorded there
   1  a new [RULE] failure, a recorded failure that now passes, a [SETUP] failure,
-     a timeout or crash, or a replay that differs
+     a timeout or crash, a replay that differs, or a Rule 5 control whose observation
+     no longer matches its pin in control_observations.json
 """
 import argparse
 import json
@@ -67,6 +68,8 @@ def main():
     parser.add_argument("--test", help="Run only this three-digit number")
     parser.add_argument("--timeout", type=int, default=20)
     parser.add_argument("--known", type=Path, default=HERE / "known_failures.json")
+    parser.add_argument("--controls", type=Path, default=HERE / "control_observations.json",
+                        help="Pinned observations of Rule 5 controls; a control that drifts from its pin fails the run")
     args = parser.parse_args()
 
     listed = subprocess.run([str(args.binary), str(args.database), str(args.scripts), "--list"],
@@ -104,6 +107,20 @@ def main():
             unexpected.append(f"NEW RULE FAILURE {case['case']}: {case.get('message')}")
         if case["status"] == "PASS" and recorded:
             unexpected.append(f"RECORDED FAILURE NOW PASSES {case['case']}: update known_failures.json")
+    # A control passes whatever the rule does under Rule 5, so a change of that behaviour would be silent.
+    # The controls listed in the pin file must still observe exactly what was recorded.
+    if not args.controls.exists():
+        raise SystemExit(f"control pin file is missing: {args.controls}")
+    pinned = json.loads(args.controls.read_text())["controls"]
+    seen_controls = {c["case"]: c["observed"] for c in cases if c["kind"] == "control"}
+    control_drift = []
+    for name, observed in sorted(pinned.items()):
+        if args.test and not name.startswith(args.test):
+            continue
+        if name not in seen_controls:
+            control_drift.append(f"PINNED CONTROL DID NOT RUN {name}")
+        elif seen_controls[name] != observed:
+            control_drift.append(f"CONTROL CHANGED {name}: observed {seen_controls[name]}, pinned {observed}")
     setup_failures = [c for c in cases if c.get("failure_class") == "SETUP"]
     no_result = [c for c in cases if c["status"] == "NO_RESULT"]
     rule_cases = [c for c in cases if c["kind"] == "rule"]
@@ -116,6 +133,8 @@ def main():
         "setup_fail": len(setup_failures),
         "control_cases": sum(c["kind"] == "control" for c in cases),
         "control_failures": [c["case"] for c in cases if c["kind"] == "control" and c["status"] != "PASS"],
+        "controls_pinned": len(pinned),
+        "control_drift": control_drift,
         "infrastructure": infrastructure,
         "replay_differs": replay_differs,
         "unexpected": unexpected,
@@ -130,7 +149,7 @@ def main():
         if case["status"] == "FAIL":
             print(f"             >> {case.get('message')}")
     print(json.dumps(summary, indent=1))
-    clean = not (unexpected or setup_failures or no_result or infrastructure or replay_differs)
+    clean = not (unexpected or setup_failures or no_result or infrastructure or replay_differs or control_drift)
     print("CONFORMANCE RUN: " + ("AS RECORDED" if clean else "NEEDS REVIEW"))
     return 0 if clean else 1
 

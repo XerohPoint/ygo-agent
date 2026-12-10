@@ -41,6 +41,7 @@ class ConfAssets : public Assets {
   SQLite::Database db;
   std::map<std::string, std::vector<byte>> cache;
   std::set<std::string> loaded;
+  std::map<std::string, std::vector<byte>> planted;
 
  public:
   ConfAssets(const std::string& database, const std::string& script_dir)
@@ -50,6 +51,10 @@ class ConfAssets : public Assets {
     set_script_reader(read_any_script);
   }
   static ConfAssets* self() { return static_cast<ConfAssets*>(active); }
+  // A fixture may plant a script on one card for its own duels, for an effect no pool card has. It is read
+  // in place of the pinned script and of any override, under both rules, until it is removed.
+  void plant(const std::string& file, const std::string& text) { planted[file].assign(text.begin(), text.end()); }
+  void unplant(const std::string& file) { planted.erase(file); }
   const std::set<std::string>& loaded_scripts() const { return loaded; }
 
   static uint32 read_any_card(uint32 code, card_data* out) {
@@ -86,6 +91,11 @@ class ConfAssets : public Assets {
     *len = 0;
     auto* a = self();
     auto file = std::filesystem::path(name).filename().string();
+    auto plant = a->planted.find(file);
+    if (plant != a->planted.end()) {
+      *len = static_cast<int>(plant->second.size());
+      return plant->second.data();
+    }
     auto key = std::to_string(a->script_rule) + ":" + file;
     auto found = a->cache.find(key);
     if (found == a->cache.end()) {
@@ -240,6 +250,7 @@ class Play {
   int stop_at_turn = 0;
 
   std::vector<Event> log;
+  std::vector<std::vector<byte>> raw;  // raw[i] holds the bytes of log[i]
   std::vector<ChainLink> links;
   std::vector<Offer> offers;
   std::vector<Event> moves, damage, costs, draws, battles;
@@ -587,6 +598,7 @@ class Play {
             std::cout << ' ' << std::hex << std::setw(2) << std::setfill('0') << int(data[i]);
           std::cout << std::dec << '\n';
         }
+        raw.emplace_back(data.begin() + begin, data.begin() + reader.offset);
         if (drive(event)) return;
       }
       if ((result & PROCESSOR_FLAG) == PROCESSOR_WAITING) confirmation_wait = false;
