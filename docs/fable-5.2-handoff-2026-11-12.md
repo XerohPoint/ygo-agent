@@ -1,5 +1,8 @@
 # Fable 5.2 handoff: Edison-format AI, technical lead
 
+**Superseded on December 12, 2026, by [the Astra handoff](astra-handoff-2026-12-12.md).** This file stays as the
+dated record of November 12 to December 10.
+
 Prepared November 12, 2026, by the Opus 5.5 lead session, for Claude Fable 5.2. It replaces
 [the Opus 5.5 handoff](opus-5.5-handoff-2026-11-04.md) as the starting point. That file still holds the simulator invariants
 and the early experiment history.
